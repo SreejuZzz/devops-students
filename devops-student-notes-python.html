@@ -1,0 +1,975 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Python basics | Student notes | Synnefo Solutions</title><meta name="description" content="Student notes for Module 05 (Python basics) of the DevOps Infrastructure Specialist course. Prepared by Sreejith MS, Synnefo Solutions."><meta name="author" content="Sreejith MS"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet"><style>:root{--fhead:Lexend,Arial,sans-serif;--fbody:"Nunito Sans",-apple-system,"Segoe UI",Arial,sans-serif;--fmono:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;--bg:#ffffff;--bg2:#f4f7fb;--bg3:#e4ecf5;--fg:#1f2a36;--head:#1c3a57;--muted:#56657a;--line:#d9e2ec;--brand:#306998;--brand2:#2b5b84;--onbrand:#ffffff;--bar:#2b5b84;--barfg:#ffffff;--barline:#3d6e99;--link:#2b5b84;--code:#f6f8fa;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171f;--bg2:#18222d;--bg3:#22303e;--fg:#dde6ef;--head:#ffffff;--muted:#a2b1c2;--line:#2c3a4a;--brand:#ffd43b;--brand2:#6ea2d4;--onbrand:#10171f;--bar:#14283d;--barfg:#ffffff;--barline:#24425f;--link:#8ec0ee;--code:#18222d;color-scheme:dark}}:root[data-theme="dark"]{--bg:#10171f;--bg2:#18222d;--bg3:#22303e;--fg:#dde6ef;--head:#ffffff;--muted:#a2b1c2;--line:#2c3a4a;--brand:#ffd43b;--brand2:#6ea2d4;--onbrand:#10171f;--bar:#14283d;--barfg:#ffffff;--barline:#24425f;--link:#8ec0ee;--code:#18222d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 var(--fbody);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1,h2,h3{font-family:var(--fhead);color:var(--head);line-height:1.22}
+code,kbd,pre{font-family:var(--fmono)}
+code{font-size:.9em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.03em .3em}
+kbd{font-size:.84em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--bg)}
+.skip{position:absolute;left:-999px;top:0;background:var(--brand);color:var(--onbrand);padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+/* top bar */
+.top{background:var(--bar);color:var(--barfg);border-bottom:1px solid var(--barline)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--barfg)}
+.brand:hover{text-decoration:none}
+.logo{display:block;height:38px;aspect-ratio:518/218;background:#fff var(--logo) center/88% no-repeat;border-radius:5px;border:1px solid rgba(0,0,0,.08)}
+.bt{display:flex;flex-direction:column;line-height:1.15}
+.bt b{font-family:var(--fhead);font-size:19px}
+.bt small{font-size:13px;opacity:.8}
+.top .sp{flex:1}
+.by{font-size:14px;opacity:.9}
+.by b{font-weight:700}
+#themeBtn{font:600 13.5px var(--fbody);color:var(--barfg);background:transparent;border:1px solid var(--barline);border-radius:20px;padding:4px 12px;cursor:pointer}
+/* day strip */
+.strip{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.strip .in{max-width:1100px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:thin}
+.strip a{flex:none;padding:10px 12px;color:var(--muted);font-weight:600;font-size:14.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.strip a:hover{color:var(--fg);text-decoration:none}
+.strip a.on{color:var(--head);border-bottom-color:var(--brand)}
+.strip a .ok{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:2px;background:transparent}
+.strip a.done .ok{background:var(--brand2)}
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:780px;margin:0 auto;padding:22px 20px 40px}
+/* home */
+.hero{padding:30px 0 6px}
+.hero .kick{font-size:14px;font-weight:700;color:var(--brand);margin:0 0 6px}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{font-size:18px;color:var(--muted);margin:0 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14.5px}
+.facts li b{color:var(--head)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.how div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;min-width:0}
+.how b{display:block;color:var(--head);font-size:16px;margin-bottom:2px}
+.days{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.days a{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);background:var(--bg);min-width:0}
+.days a:hover{border-color:var(--brand);text-decoration:none}
+.days .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg3);color:var(--head);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fhead)}
+.days .done .n{background:var(--brand2);color:#fff}
+.days .tx{min-width:0}
+.days .tx b{display:block;color:var(--head);font-size:16px;line-height:1.3}
+.days .tx span{font-size:14px;color:var(--muted)}
+.days .lab .n{border:2px dashed var(--brand)}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap;font-size:15px}
+.prog .pb{flex:1;min-width:140px;height:9px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.prog .pb i{display:block;height:100%;width:0;background:var(--brand2);transition:width .3s}
+/* day page */
+.dhead .dn{font-size:14px;font-weight:700;color:var(--brand);margin:6px 0 2px}
+.dhead h1{font-size:33px;margin:0 0 8px}
+.dhead .one{font-size:18px;color:var(--muted);margin:0 0 12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.toc a{display:block;font-size:14px;border:1px solid var(--line);border-radius:16px;padding:1px 10px;color:var(--fg);background:var(--bg2)}
+.toc a:hover{border-color:var(--brand);text-decoration:none}
+.sec h2{font-size:25px;margin:30px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line)}
+.sec h3{font-size:19px;margin:20px 0 6px}
+.sec p,.sec li{max-width:44em}
+.sec ul,.sec ol{padding-left:22px}
+.sec li{margin:4px 0}
+.tbl{overflow-x:auto;margin:12px 0}
+.tbl table{border-collapse:collapse;font-size:15px;min-width:60%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2);color:var(--head)}
+.cmdt td:first-child code{white-space:nowrap}
+.cmdt td:first-child code.long{white-space:normal}
+figure{margin:14px 0}
+.sh,.out{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%}
+.sh .shc,.out .oc{display:flex;align-items:center;gap:10px;padding:4px 10px;background:var(--bg3);font-size:13.5px;color:var(--muted)}
+.sh .shc span{min-width:0;overflow-wrap:anywhere}
+.sh pre{margin:0;padding:10px 14px;background:#1e2229;color:#e8ecf1;font-size:14.5px;line-height:1.5;overflow-x:auto}
+.sh.file pre{background:var(--code);color:var(--fg)}
+.out pre{margin:0;padding:10px 14px;background:var(--code);color:var(--fg);font-size:14px;line-height:1.5;overflow-x:auto}
+.copy{margin-left:auto;font:600 12.5px var(--fbody);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:0 9px;cursor:pointer}
+.copy.ok{border-color:var(--brand2)}
+.nb{border-left:5px solid var(--brand2);background:var(--bg2);border-radius:0 8px 8px 0;padding:8px 14px;margin:14px 0;max-width:44em}
+.nb p{margin:5px 0}
+.nb .nbt{font-weight:700;color:var(--head);margin:0}
+.nb.remember{border-color:var(--brand)}
+.nb.careful{border-color:#d13212;background:color-mix(in srgb,#d13212 7%,var(--bg))}
+.nb.real{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 7%,var(--bg))}
+.nb ul{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.flow span{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-weight:600;font-size:15px}
+.flow i{font-style:normal;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cmp > div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.cmp .ct{font-weight:700;color:var(--head);margin:2px 0}
+.steps{counter-reset:s;list-style:none;padding-left:0!important}
+.steps > li{counter-increment:s;position:relative;padding-left:36px;margin:10px 0!important}
+.steps > li:before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--brand);color:var(--onbrand);
+  font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin:10px 0}
+.words div{border-bottom:1px solid var(--line);padding:4px 0;min-width:0}
+.words dt{font-weight:700;color:var(--head)}
+.words dd{margin:0;font-size:15px}
+details.q{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.q > summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none;display:flex;gap:10px}
+details.q > summary::-webkit-details-marker{display:none}
+details.q > summary > span{flex:1;min-width:0}
+details.q > summary:before{content:"?";flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand2);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+details.q[open] > summary{color:var(--head)}
+details.q > div{padding:0 12px 6px 44px}
+.donebtn{font:600 15px var(--fbody);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer;margin:22px 0 0}
+.donebtn.is{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:26px 0 0;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.pager a{display:block;max-width:48%;min-width:0}
+.pager small{display:block;color:var(--muted);font-size:13px}
+.pager .nx{text-align:right;margin-left:auto}
+/* diagrams */
+.fig svg{display:block;width:100%;height:auto;max-width:720px}
+.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:4px}
+.dg .t{font-family:var(--fbody);fill:var(--fg)}
+.dg .t.n{font-size:14.5px;font-weight:700}
+.dg .t.s{font-size:13.5px}
+.dg .t.lab{font-size:13px;font-weight:700;fill:var(--muted)}
+.dg .t.m{font-family:var(--fmono);font-size:13.5px}
+.dg .ar,.dg .ln{stroke:var(--muted);stroke-width:1.8;fill:none}
+.dg .arh{fill:var(--muted)}
+.dg .bx rect,.dg .bx polygon,.dg .bx circle{stroke-width:1.6;fill:var(--bg2);stroke:var(--line)}
+.dg .bx.b0 rect,.dg .bx.b0 circle{fill:color-mix(in srgb,var(--brand) 14%,var(--bg));stroke:var(--brand)}
+.dg .bx.b1 rect,.dg .bx.b1 circle{fill:color-mix(in srgb,var(--brand2) 14%,var(--bg));stroke:var(--brand2)}
+.dg .bx.b2 rect,.dg .bx.b2 circle{fill:color-mix(in srgb,#1f8a4c 13%,var(--bg));stroke:#1f8a4c}
+.dg .bx.b3 rect,.dg .bx.b3 circle{fill:color-mix(in srgb,#b8860b 15%,var(--bg));stroke:#b8860b}
+.dg .bx.dec polygon{fill:var(--bg);stroke:var(--brand2)}
+.dg .bx.solid rect{fill:var(--brand2);stroke:var(--brand2)}
+.dg .bx.solid text{fill:#fff}
+.dg .bx.grp rect{fill:none;stroke:var(--muted);stroke-dasharray:6 4}
+.dg .bx.bad rect{fill:color-mix(in srgb,#d13212 12%,var(--bg));stroke:#d13212}
+/* reference page */
+.ref h2{font-size:22px;margin:26px 0 6px}
+/* variants: each module keeps its tool's feel */
+.v-basics .hero h1 span{color:var(--brand)}
+.v-basics .path{display:flex;gap:0;margin:18px 0 6px;overflow-x:auto;padding-bottom:6px}
+.v-basics .path a{flex:1;min-width:84px;text-align:center;color:var(--fg);position:relative;font-size:13px;font-weight:600}
+.v-basics .path a i{display:flex;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--brand2);color:#fff;font-style:normal;align-items:center;justify-content:center;position:relative;z-index:1;border:3px solid var(--bg)}
+.v-basics .path a.lab i{background:#c46a00}
+.v-basics .path a:before{content:"";position:absolute;top:14px;left:-50%;width:100%;height:3px;background:var(--brand2)}
+.v-basics .path a:first-child:before{display:none}
+.v-linux .hero{background:var(--bar);color:#fff;margin:-22px -20px 10px;padding:30px 20px 22px;border-bottom:4px solid var(--brand)}
+.v-linux .hero h1{color:#fff;font-weight:900}
+.v-linux .hero p{color:#d2d2d2}
+.v-linux .hero .facts li{background:#292929;border-color:#383838;color:#fff}
+.v-linux .hero .facts li b{color:#fff}
+.v-linux .sec h2{border-bottom-color:var(--brand)}
+.v-linux .dhead h1{font-weight:900}
+.v-git .top .in{padding-top:12px;padding-bottom:12px}
+.v-git .hero h1{font-weight:400}
+.v-git .sec h2{font-weight:400;border-bottom:1px dashed var(--line)}
+.v-git .days a{background:var(--bg2)}
+.v-aws .strip{background:var(--bg)}
+.v-aws .strip a.on{border-bottom-color:var(--brand2)}
+.v-aws .hero{border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:10px;box-shadow:0 1px 4px rgba(0,7,22,.12)}
+.v-aws .hero .kick{color:var(--brand2)}
+.v-aws .days a{border-radius:16px;box-shadow:0 1px 3px rgba(0,7,22,.08)}
+.v-aws .donebtn.is,.v-aws .days .done .n{background:#037f0c;border-color:#037f0c}
+.v-docker .hero{background:linear-gradient(135deg,#00084d 0%,#0c2a8a 60%,#1d63ed 100%);color:#fff;border-radius:18px;padding:28px 24px 20px;margin-top:12px}
+.v-docker .hero h1{color:#fff}
+.v-docker .hero p{color:#d6e1ff}
+.v-docker .hero .kick{color:#9fc0ff}
+.v-docker .hero .facts li{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.v-docker .hero .facts li b{color:#fff}
+.v-docker .days a{border-left:4px solid var(--brand)}
+.v-docker .sec h2{border-bottom:2px solid var(--bg3)}
+.v-k8s1 .hero{border-top:6px solid var(--brand);padding-top:22px}
+.v-k8s1 .sec h2{border-bottom:0;padding-left:12px;border-left:5px solid var(--brand)}
+.v-k8s1 .days .n{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
+.v-k8s2 .top{border-bottom:3px solid var(--brand)}
+.v-k8s2 .hero{background:var(--bg2);border-left:6px solid var(--brand2);border-radius:0 14px 14px 0;padding:22px;margin-top:12px}
+.v-k8s2 .hero .kick{color:var(--brand2)}
+.v-k8s2 .days a{border-style:dashed}
+.v-k8s2 .sec h2{font-weight:800}
+.v-ansible .top{border-bottom:4px solid var(--brand)}
+.v-ansible .hero{background:#000;color:#fff;border-radius:4px;padding:26px 24px 20px;margin-top:12px;border-bottom:6px solid #ee0000}
+.v-ansible .hero h1{color:#fff;font-weight:900}
+.v-ansible .hero p{color:#e0e0e0}
+.v-ansible .hero .kick{color:#ff6b6b}
+.v-ansible .hero .facts li{background:#1f1f1f;border-color:#3a3a3a;color:#fff}
+.v-ansible .hero .facts li b{color:#fff}
+.v-ansible .days .n{background:#000;color:#fff;border-color:#000}
+.v-ansible .sec h2{border-bottom:0;padding-bottom:6px;background:linear-gradient(var(--brand),var(--brand)) left bottom/48px 3px no-repeat}
+.v-tf .top{border-bottom:3px solid var(--brand)}
+.v-tf .hero{background:#15111f;color:#fff;border-radius:14px;padding:26px 24px 20px;margin-top:12px;background-image:linear-gradient(90deg,#7b42bc 0 6px,transparent 6px)}
+.v-tf .hero h1{color:#fff;font-weight:800}
+.v-tf .hero p{color:#ddd5ec}
+.v-tf .hero .kick{color:#c3a3ff}
+.v-tf .hero .facts li{background:#241c35;border-color:#3a2f55;color:#fff}
+.v-tf .hero .facts li b{color:#fff}
+.v-tf .days a{border-radius:10px}
+.v-tf .days .n{background:var(--brand);color:#fff;border-color:var(--brand);border-radius:6px}
+.v-tf .sec h2{font-weight:800;border-bottom:1px solid var(--line)}
+.v-mon .top{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#e6522c,#f46800,#fbc55a) 1}
+.v-mon .hero{background:#181b1f;color:#fff;border-radius:6px;padding:26px 24px 20px;margin-top:12px;border-top:4px solid #f46800}
+.v-mon .hero h1{color:#fff;font-weight:800}
+.v-mon .hero p{color:#d0d3db}
+.v-mon .hero .kick{color:#ffb357}
+.v-mon .hero .facts li{background:#22252b;border-color:#343842;color:#fff}
+.v-mon .hero .facts li b{color:#fff}
+.v-mon .days a{border-top:3px solid var(--brand2)}
+.v-mon .days .n{background:#181b1f;color:#ffb357;border-color:#181b1f}
+.v-mon .sec h2{font-weight:700;border-bottom:2px solid var(--bg3)}
+.v-cicd .top{border-bottom:1px solid #32383f}
+.v-cicd .hero{background:#0d1117;color:#f0f6fc;border-radius:12px;padding:28px 24px 22px;margin-top:12px;border:1px solid #3d444d;background-image:radial-gradient(ellipse at 100% 0,rgba(63,185,80,.22),transparent 55%)}
+.v-cicd .hero h1{color:#f0f6fc;font-weight:800;letter-spacing:-.01em}
+.v-cicd .hero p{color:#c9d1d9}
+.v-cicd .hero .kick{color:#3fb950}
+.v-cicd .hero .facts li{background:#151b23;border-color:#3d444d;color:#f0f6fc;border-radius:999px}
+.v-cicd .hero .facts li b{color:#fff}
+.v-cicd .days a{border-radius:6px}
+.v-cicd .days .n{background:#1f883d;color:#fff;border-color:#1f883d;border-radius:999px}
+.v-cicd .sec h2{font-weight:600;border-bottom:1px solid var(--line)}
+.v-python .top{border-bottom:4px solid #ffd43b}
+.v-python .hero{background:linear-gradient(160deg,#2b5b84 0%,#306998 70%,#3776ab 100%);color:#fff;border-radius:14px;padding:28px 24px 20px;margin-top:12px;position:relative;overflow:hidden}
+.v-python .hero:after{content:"";position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border-radius:50%;background:#ffd43b;opacity:.9}
+.v-python .hero > *{position:relative;z-index:1}
+.v-python .hero h1{color:#fff;font-weight:700}
+.v-python .hero p{color:#e3eef8}
+.v-python .hero .kick{color:#ffd43b}
+.v-python .hero .facts li{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.v-python .hero .facts li b{color:#ffd43b}
+.v-python .days .n{background:#ffd43b;color:#1c3a57;border-radius:8px}
+.v-python .days .done .n{background:#2b5b84;color:#ffd43b}
+.v-python .sec h2{border-bottom:0;padding-bottom:6px;background:linear-gradient(90deg,#306998 0 36px,#ffd43b 36px 72px) left bottom/72px 4px no-repeat}
+.v-python .sh:not(.file) pre{background:#1d2a36}
+.v-python .py{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.v-gitops .top{border-bottom:3px solid #ef7b4d}
+.v-gitops .hero{background:#0f2733;color:#fff;border-radius:6px;padding:26px 24px 20px;margin-top:12px;border-left:6px solid #00a2b3}
+.v-gitops .hero h1{color:#fff;font-weight:600}
+.v-gitops .hero p{color:#c9d8df}
+.v-gitops .hero .kick{color:#ef7b4d}
+.v-gitops .hero .facts li{background:#173845;border-color:#25505f;color:#fff;border-radius:4px}
+.v-gitops .hero .facts li b{color:#5fd3e3}
+.v-gitops .days a{border-left:4px solid #f4c030}
+.v-gitops .days .done{border-left-color:#18be94}
+.v-gitops .days .n{background:#0f2733;color:#fff;border-radius:6px}
+.v-gitops .days .done .n{background:#18be94}
+.v-gitops .sec h2{font-weight:600;border-bottom:2px solid #dee6eb}
+[data-theme="dark"] .v-gitops .sec h2,.v-gitops .sec h2{border-bottom-color:var(--bg3)}
+.v-elk .top{border-bottom:0;box-shadow:inset 0 -4px 0 0 #00bfb3}
+.v-elk .hero{background:#0b1628;color:#fff;border-radius:10px;padding:28px 24px 20px;margin-top:12px;position:relative;overflow:hidden}
+.v-elk .hero:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#0077cc 0 25%,#00bfb3 25% 50%,#fec514 50% 75%,#f04e98 75%)}
+.v-elk .hero h1{color:#fff;font-weight:800}
+.v-elk .hero p{color:#c6d1e2}
+.v-elk .hero .kick{color:#fec514}
+.v-elk .hero .facts li{background:#14233a;border-color:#2b3c57;color:#fff;border-radius:6px}
+.v-elk .hero .facts li b{color:#48efcf}
+.v-elk .days a{border-top:4px solid #0077cc}
+.v-elk .days li:nth-child(2) a{border-top-color:#fec514}
+.v-elk .days li:nth-child(3) a{border-top-color:#00bfb3}
+.v-elk .days li:nth-child(4) a{border-top-color:#f04e98}
+.v-elk .days .n{background:#0b1628;color:#fff;border-radius:6px}
+.v-elk .sec h2{font-weight:700;border-bottom:1px solid var(--line)}
+.v-elk .sh.file pre{background:var(--code)}
+.screen{margin:14px 0}.screen img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:0 0 8px 8px}
+.screen .sbar{display:flex;gap:6px;align-items:center;background:var(--bg3);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:6px 10px;font-size:13px;color:var(--muted);overflow:hidden}
+.screen .sbar i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}.screen .sbar span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen figcaption{font-size:14.5px;color:var(--muted);margin-top:4px}
+.kbf{margin:16px 0}.kbf figcaption{font-size:14.5px;color:var(--muted);margin-top:4px}
+.kb{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden;font-size:13.5px}
+.kb-q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.kb-dv{font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--bg));border-radius:4px;padding:3px 9px}
+.kb-kql{flex:1;min-width:200px;font-family:var(--fmono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.kb-time{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:4px 9px;background:var(--bg)}
+.kb-hits{padding:8px 12px 0}
+.kb .tw{overflow-x:auto;margin:8px 10px 10px}
+.kb table{border-collapse:collapse;width:100%}.kb th,.kb td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left;font-size:13px}.kb th{background:var(--bg2);color:var(--head)}
+.kb svg.dg{display:block;width:100%;height:auto;min-width:480px;padding:4px 8px}
+.kb svg text{font-family:var(--fbody);fill:var(--muted);font-size:12px}.kb svg text.gl{font-weight:600;fill:var(--brand2)}
+.kb rect.bar{fill:#54b399}.kb rect.bar-bad{fill:#e7664c}
+.kb.dash{background:var(--bg2);padding:10px}
+.kb-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.kb-row2{margin-bottom:10px}.kb-row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kb-p{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.kb-p h5{margin:0 0 4px;font-size:13px;color:var(--head)}.kb-p .tw{margin:4px 0}
+.kb-m{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kb-m b{display:block;font-size:24px;font-weight:700;color:var(--head)}.kb-m span{color:var(--muted);font-size:13px}
+.kb-m.bad{background:color-mix(in srgb,#d13212 9%,var(--bg))}.kb-m.bad b{color:#d13212}
+.sh.dev .shc{background:color-mix(in srgb,var(--brand) 14%,var(--bg));color:var(--head)}
+@media (max-width:700px){.kb-row{grid-template-columns:repeat(2,minmax(0,1fr))}.kb-row3{grid-template-columns:minmax(0,1fr)}}
+.foot{border-top:1px solid var(--line);background:var(--bg2);font-size:14px;color:var(--muted)}
+.foot .in{max-width:1100px;margin:0 auto;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.foot .logo{height:28px}
+@media (max-width:700px){
+  body{font-size:16px}
+  .top .in,.foot .in{padding-left:16px;padding-right:16px}
+  .wrap{padding:16px 16px 36px}
+  .v-linux .hero{margin:-16px -16px 10px;padding:24px 16px 18px}
+  .by{display:none}
+  .hero h1{font-size:30px}
+  .dhead h1{font-size:27px}
+  .sec h2{font-size:22px}
+  .how,.days,.cmp,.words{grid-template-columns:minmax(0,1fr)}
+  .tbl td,.tbl th{min-width:7em}
+  :not(pre)>code{overflow-wrap:anywhere}
+  .cmdt td:first-child code{white-space:normal}
+  details.q > div{padding-left:12px}
+  .fig{overflow-x:auto}
+  .fig svg{min-width:520px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top #themeBtn,.strip,.donebtn,.pager,.copy{display:none!important}.view{display:block!important}}
+:root{--logo:url("data:image/png;base64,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")}</style></head><body class="v-python"><a class="skip" href="#main">Skip to content</a><header class="top"><div class="in"><a class="brand" href="#home"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span class="bt"><b>Python basics</b><small>Student notes · Module 05 of 15</small></span></a><span class="sp"></span><span class="by">Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span><button id="themeBtn" type="button">Dark mode</button></div></header><nav class="strip" aria-label="Days"><div class="in"><a href="#home">Home</a><a href="#day-1" data-day="1">Day 1<i class="ok"></i></a><a href="#day-2" data-day="2">Day 2<i class="ok"></i></a><a href="#day-3" data-day="3">Day 3<i class="ok"></i></a><a href="#day-4" data-day="4">Day 4<i class="ok"></i></a><a href="#day-5" data-day="5">Day 5<i class="ok"></i></a><a href="#ref">Quick reference</a></div></nav><main id="main"><section class="view" id="home" data-title="Python basics | Student notes | Synnefo Solutions"><div class="wrap"><div class="hero"><p class="kick">Module 05 of 15 · Student notes</p><h1>Python basics, day by day</h1><p>Five short days to learn to think like a programmer: break a job into steps, make decisions, repeat work with loops and put it in small functions. On Day 5 you build a real tool for Spice Cart: a log checker that counts errors, writes a report and gives an exit code that says if something is wrong.</p><ul class="facts"><li><b>5</b> days</li><li><b>2 hours</b> each</li><li><b>Python 3.9</b> on AlmaLinux 9</li><li>no install needed</li></ul></div><div class="how"><div><b>Read</b>Each day is short. Read it before or after the class.</div><div><b>Try</b>Do the "Try it yourself" part on your own machine.</div><div><b>Check</b>Answer the quick check. If one is hard, read that part again.</div></div><h2 style="font-size:24px;margin:26px 0 6px">Before Day 1</h2><div class="tbl"><table><thead><tr><th>You need</th><th>Why</th></tr></thead><tbody><tr><td>Your AlmaLinux 9 VM from the Linux module</td><td>python3 is already installed on it</td></tr><tr><td>vi or nano</td><td>to write .py files</td></tr><tr><td>Git (Module 4)</td><td>to save your work at the end of each day</td></tr></tbody></table></div><div class="nb note"><p class="nbt">Note</p><p>Every example on these pages was really run with Python 3.9.25 on an AlmaLinux VM, as a user called <b>student</b> on a host called <b>alma1</b>. Your prompt shows your own user and host name.</p></div><h2 style="font-size:24px;margin:26px 0 6px">The days</h2><ul class="days"><li><a href="#day-1" data-day="1" class=""><span class="n">1</span><span class="tx"><b>Variables & types</b><span>print, variables, str/int/float/bool, input</span></span></a></li><li><a href="#day-2" data-day="2" class=""><span class="n">2</span><span class="tx"><b>Collections</b><span>list, dict, tuple, set</span></span></a></li><li><a href="#day-3" data-day="3" class=""><span class="n">3</span><span class="tx"><b>Logic & functions</b><span>if/else, loops, functions, planning</span></span></a></li><li><a href="#day-4" data-day="4" class=""><span class="n">4</span><span class="tx"><b>Errors & the OS</b><span>tracebacks, try/except, os, sys, subprocess</span></span></a></li><li><a href="#day-5" data-day="5" class="lab"><span class="n">5</span><span class="tx"><b>Files & project</b><span>read and write files, split, count, log checker</span></span></a></li></ul><div class="prog"><b>Your progress</b><div class="pb"><i id="progBar"></i></div><span id="progTxt">0 of 5 days done</span></div><p style="color:var(--muted);font-size:14.5px">Your progress is saved only in this browser. At the end you will find a <a href="#ref">quick reference</a> with the command tables and every word from the module on one page.</p></div></section><section class="view" id="day-1" data-title="Python basics Day 1: Variables &amp; types | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 1 of 5</p><h1>Python intro, variables and data types</h1><p class="one">Run your first Python programs, store values in variables, do maths, build messages and ask the user for input.</p><ul class="toc"><li><a href="#day-1/p1-what" data-sec="p1-what">What is a program, and why Python?</a></li><li><a href="#day-1/p1-start" data-sec="p1-start">Python on your VM</a></li><li><a href="#day-1/p1-vars" data-sec="p1-vars">Variables and data types</a></li><li><a href="#day-1/p1-text" data-sec="p1-text">Maths, text and f-strings</a></li><li><a href="#day-1/p1-input" data-sec="p1-input">Asking the user: input()</a></li><li><a href="#day-1/d1-try" data-sec="d1-try">Try it yourself</a></li><li><a href="#day-1/d1-check" data-sec="d1-check">Quick check</a></li></ul></div><section class="sec" id="p1-what"><h2>What is a program, and why Python?</h2><p>A program is a list of steps for the computer, like a recipe. The computer is a very fast cook with no common sense: it does exactly what you write, from top to bottom.</p><figure class="fig"><svg viewBox="0 0 720 120" role="img" aria-label="Every program takes something in, does the steps, and gives something back" class="dg"><defs><marker id="sa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="30" width="200" height="66" rx="8"/><text x="110.0" y="59.5" class="t n" text-anchor="middle">INPUT</text><text x="110.0" y="76.5" class="t s" text-anchor="middle">price = 120, qty = 3</text></g><g class="bx b1"><rect x="260" y="30" width="200" height="66" rx="8"/><text x="360.0" y="59.5" class="t n" text-anchor="middle">PROCESS</text><text x="360.0" y="76.5" class="t s" text-anchor="middle">total = price × qty</text></g><g class="bx b2"><rect x="510" y="30" width="200" height="66" rx="8"/><text x="610.0" y="59.5" class="t n" text-anchor="middle">OUTPUT</text><text x="610.0" y="76.5" class="t s" text-anchor="middle">Total: 360</text></g><line x1="210" y1="63" x2="258" y2="63" marker-end="url(#sa1)" class="ar "/><line x1="460" y1="63" x2="508" y2="63" marker-end="url(#sa1)" class="ar "/></svg></figure><p>Before you write any code, answer three questions in plain English: what goes in, what steps happen, what comes out? That habit is called <b>coding logic</b>, and it is the real skill of this module.</p><div class="tbl"><table><thead><tr><th>Tool in this course</th><th>Written in Python?</th></tr></thead><tbody><tr><td>Ansible (Module 3)</td><td>yes</td></tr><tr><td>dnf on AlmaLinux 9</td><td>yes</td></tr><tr><td>AWS CLI (next module)</td><td>yes</td></tr></tbody></table></div><div class="nb real"><p class="nbt">In real jobs</p><p>A DevOps engineer writes small scripts for boring jobs: check if servers are up, count errors in a log, clean old files, send a report. You do not need to be a software developer.</p></div></section><section class="sec" id="p1-start"><h2>Python on your VM</h2><p>Nothing to install: AlmaLinux 9 already has Python 3, because tools like dnf need it. Make a folder for today, go into it, and check the version:</p><figure class="sh"><div class="shc"><span>Terminal on your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir -p ~/python-basics/day1
+cd ~/python-basics/day1">Copy</button></div><pre>mkdir -p ~/python-basics/day1
+cd ~/python-basics/day1</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day1]$ python3 --version
+Python 3.9.25
+[student@alma1 day1]$ pwd
+/home/student/python-basics/day1</pre></figure><p>The last number of the version can be different on your VM.</p><div class="nb careful"><p class="nbt">Careful</p><p>Type <code>python3</code>, not <code>python</code>. On many AlmaLinux 9 machines plain <code>python</code> gives "command not found".</p></div><figure class="fig"><svg viewBox="0 0 720 125" role="img" aria-label="Two ways to run Python" class="dg"><defs><marker id="sa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="20" width="330" height="90" rx="8"/><text x="175.0" y="53.0" class="t n" text-anchor="middle">Python shell</text><text x="175.0" y="70.0" class="t s" text-anchor="middle">type python3, then one line at a time</text><text x="175.0" y="87.0" class="t s" text-anchor="middle">good for quick tries</text></g><g class="bx b1"><rect x="380" y="20" width="330" height="90" rx="8"/><text x="545.0" y="53.0" class="t n" text-anchor="middle">A script file</text><text x="545.0" y="70.0" class="t s" text-anchor="middle">save hello.py, then python3 hello.py</text><text x="545.0" y="87.0" class="t s" text-anchor="middle">the real program you keep</text></g></svg></figure><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; 10 + 5
+15
+&gt;&gt;&gt; print("Hello")
+Hello
+&gt;&gt;&gt; "web" + "1"
+'web1'</pre></figure><p>Leave the shell with <code>exit()</code> or <kbd>Ctrl</kbd>+<kbd>D</kbd>. Now a real file. Open it with <code>vi hello.py</code>, type, save:</p><figure class="sh file"><div class="shc"><span>File: <b>hello.py</b></span><button class="copy" type="button" data-copy="# My first Python program
+print(&quot;Hello, Spice Cart!&quot;)
+print(&quot;Today we learn Python.&quot;)   # a comment can be here too
+print()
+print(&quot;Server:&quot;, &quot;web1&quot;, &quot;Status:&quot;, &quot;running&quot;)">Copy</button></div><pre># My first Python program
+print("Hello, Spice Cart!")
+print("Today we learn Python.")   # a comment can be here too
+print()
+print("Server:", "web1", "Status:", "running")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day1]$ python3 hello.py
+Hello, Spice Cart!
+Today we learn Python.
+
+Server: web1 Status: running</pre></figure><ul><li>Python runs the lines from top to bottom.</li><li><code>#</code> starts a comment: a note for humans. Python ignores it.</li><li><code>print()</code> alone prints an empty line. With commas, it puts one space between the parts.</li></ul></section><section class="sec" id="p1-vars"><h2>Variables and data types</h2><p>A variable is a name that holds a value, so you can use it later. <code>=</code> means "put the value on the right into the box on the left".</p><figure class="fig"><svg viewBox="0 0 720 115" role="img" aria-label="A variable is a label (the name) on a box (the value). The type says what kind of value it is" class="dg"><defs><marker id="sa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx solid"><rect x="10" y="20" width="160" height="34" rx="8"/><text x="90.0" y="42.0" class="t n" text-anchor="middle">server</text></g><g class="bx b0"><rect x="10" y="54" width="160" height="46" rx="8"/><text x="90.0" y="73.5" class="t n" text-anchor="middle">"web1"</text><text x="90.0" y="90.5" class="t s" text-anchor="middle">str</text></g><g class="bx solid"><rect x="188" y="20" width="160" height="34" rx="8"/><text x="268.0" y="42.0" class="t n" text-anchor="middle">cpu</text></g><g class="bx b1"><rect x="188" y="54" width="160" height="46" rx="8"/><text x="268.0" y="73.5" class="t n" text-anchor="middle">65</text><text x="268.0" y="90.5" class="t s" text-anchor="middle">int</text></g><g class="bx solid"><rect x="366" y="20" width="160" height="34" rx="8"/><text x="446.0" y="42.0" class="t n" text-anchor="middle">price</text></g><g class="bx b2"><rect x="366" y="54" width="160" height="46" rx="8"/><text x="446.0" y="73.5" class="t n" text-anchor="middle">99.5</text><text x="446.0" y="90.5" class="t s" text-anchor="middle">float</text></g><g class="bx solid"><rect x="544" y="20" width="160" height="34" rx="8"/><text x="624.0" y="42.0" class="t n" text-anchor="middle">is_up</text></g><g class="bx b3"><rect x="544" y="54" width="160" height="46" rx="8"/><text x="624.0" y="73.5" class="t n" text-anchor="middle">True</text><text x="624.0" y="90.5" class="t s" text-anchor="middle">bool</text></g></svg></figure><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; server = "web1"
+&gt;&gt;&gt; cpu = 65
+&gt;&gt;&gt; server
+'web1'
+&gt;&gt;&gt; cpu
+65
+&gt;&gt;&gt; type("web1")
+&lt;class 'str'&gt;
+&gt;&gt;&gt; type(65)
+&lt;class 'int'&gt;
+&gt;&gt;&gt; type(99.5)
+&lt;class 'float'&gt;
+&gt;&gt;&gt; type(True)
+&lt;class 'bool'&gt;
+&gt;&gt;&gt; type("8080")
+&lt;class 'str'&gt;</pre></figure><p>Look at the last one: <code>"8080"</code> in quotes is text (str), not a number. Quotes make text.</p><div class="tbl"><table><thead><tr><th>Type</th><th>What it is</th><th>DevOps example</th></tr></thead><tbody><tr><td>str</td><td>text, in quotes</td><td>a server name, an IP address, a log line</td></tr><tr><td>int</td><td>whole number</td><td>a port, number of errors</td></tr><tr><td>float</td><td>number with a dot</td><td>disk size 17.5 GB</td></tr><tr><td>bool</td><td>True or False</td><td>is the server up?</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Good name</th><th>Bad name</th><th>Why bad</th></tr></thead><tbody><tr><td>server_name</td><td>server name</td><td>no spaces</td></tr><tr><td>disk2</td><td>2disk</td><td>cannot start with a number</td></tr><tr><td>total_price</td><td>total-price</td><td>- means minus</td></tr></tbody></table></div><p>Use small letters joined with <code>_</code>. <code>cpu</code> and <code>CPU</code> are two different names.</p></section><section class="sec" id="p1-text"><h2>Maths, text and f-strings</h2><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; 7 + 2
+9
+&gt;&gt;&gt; 7 / 2
+3.5
+&gt;&gt;&gt; 7 // 2
+3
+&gt;&gt;&gt; 7 % 2
+1
+&gt;&gt;&gt; 2 ** 3
+8
+&gt;&gt;&gt; (2 + 3) * 4
+20</pre></figure><div class="tbl"><table><thead><tr><th>Sign</th><th>Meaning</th></tr></thead><tbody><tr><td>+ - *</td><td>add, subtract, multiply</td></tr><tr><td>/</td><td>divide (always gives a float)</td></tr><tr><td>//</td><td>divide, keep only the whole number</td></tr><tr><td>%</td><td>remainder</td></tr><tr><td>**</td><td>power</td></tr></tbody></table></div><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; line = "  ERROR: disk full on web1  "
+&gt;&gt;&gt; line.strip()
+'ERROR: disk full on web1'
+&gt;&gt;&gt; line.lower()
+'  error: disk full on web1  '
+&gt;&gt;&gt; "ERROR" in line
+True
+&gt;&gt;&gt; host = "web1"
+&gt;&gt;&gt; host[0]
+'w'
+&gt;&gt;&gt; host[-1]
+'1'
+&gt;&gt;&gt; len(host)
+4</pre></figure><p>Positions start at <b>0</b>; <code>-1</code> is the last one. Put <code>f</code> before the quotes and write names inside <code>{ }</code>:</p><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; server = "web1"
+&gt;&gt;&gt; cpu = 65
+&gt;&gt;&gt; print(f"Server {server} is using {cpu}% CPU")
+Server web1 is using 65% CPU
+&gt;&gt;&gt; print("CPU: " + cpu)
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+TypeError: can only concatenate str (not "int") to str</pre></figure><p>The last line fails: you cannot <code>+</code> text and a number. Use an f-string, or <code>str(cpu)</code>.</p></section><section class="sec" id="p1-input"><h2>Asking the user: input()</h2><p><code>input()</code> shows a question, waits for the user to type and press Enter, and gives back what they typed. Spice Cart's first real program:</p><figure class="sh file"><div class="shc"><span>File: <b>bill.py</b></span><button class="copy" type="button" data-copy="item = input(&quot;Item name: &quot;)
+price = int(input(&quot;Price of one packet: &quot;))
+qty = int(input(&quot;How many packets: &quot;))
+total = price * qty
+print(f&quot;{qty} x {item} = Rs {total}&quot;)">Copy</button></div><pre>item = input("Item name: ")
+price = int(input("Price of one packet: "))
+qty = int(input("How many packets: "))
+total = price * qty
+print(f"{qty} x {item} = Rs {total}")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day1]$ python3 bill.py
+Item name: Cardamom
+Price of one packet: 250
+How many packets: 2
+2 x Cardamom = Rs 500</pre></figure><div class="nb careful"><p class="nbt">Careful</p><code>input()</code> always gives <b>text</b>, even when the user types a number. Change it with <code>int()</code> or <code>float()</code> first:</div><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; "120" * 3
+'120120120'
+&gt;&gt;&gt; int("120") * 3
+360
+&gt;&gt;&gt; int("five")
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+ValueError: invalid literal for int() with base 10: 'five'</pre></figure><h3>Comparing gives True or False</h3><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; cpu = 85
+&gt;&gt;&gt; cpu &gt; 80
+True
+&gt;&gt;&gt; cpu == 85
+True
+&gt;&gt;&gt; cpu != 85
+False
+&gt;&gt;&gt; "web1" == "Web1"
+False</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>One <code>=</code> stores a value. Two <code>==</code> compare. Mixing them up is the most common beginner mistake.</p></div><div class="tbl cmdt"><table><thead><tr><th>Write</th><th>What it does</th></tr></thead><tbody><tr><td><code>python3 --version</code></td><td>which Python you have</td></tr><tr><td><code>python3 file.py</code></td><td>run a script</td></tr><tr><td><code>print(a, b)</code></td><td>show values, with a space between</td></tr><tr><td><code># text</code></td><td>a comment</td></tr><tr><td><code>type(x)</code></td><td>the type of a value</td></tr><tr><td><code>input("Question: ")</code></td><td>ask the user (gives text)</td></tr><tr><td><code>int(x) / float(x) / str(x)</code></td><td>change the type</td></tr><tr><td><code>f"Hi {name}"</code></td><td>build text with values</td></tr><tr><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td>compare (True or False)</td></tr></tbody></table></div></section><section class="sec" id="d1-words"><h2>Words to know</h2><dl class="words"><div><dt>program</dt><dd>a list of steps for the computer</dd></div><div><dt>script</dt><dd>a Python program saved in a .py file</dd></div><div><dt>variable</dt><dd>a name that holds a value</dd></div><div><dt>data type</dt><dd>the kind of value: str, int, float, bool</dd></div><div><dt>string</dt><dd>text, inside quotes</dd></div><div><dt>f-string</dt><dd>text with f in front; {name} is filled in</dd></div><div><dt>comment</dt><dd>a note after # that Python ignores</dd></div><div><dt>bool</dt><dd>True or False</dd></div></dl></section><section class="sec" id="d1-try"><h2>Try it yourself</h2><ol class="steps"><li>Make ~/python-basics/day1 and run hello.py. Change the text and run it again.</li><li>about_me.py: store your name, city and the year in three variables. Print three sentences with f-strings.</li><li>disk.py: ask for the disk size and the used space in GB. Print the free space. First write input, process and output in plain English.</li><li>In the shell, try <code>print(Hello)</code> without quotes. Read the last line of the error.</li><li>Save your work: <code>cd ~/python-basics</code>, <code>git init</code>, <code>git add day1</code>, <code>git commit -m "Day 1: first Python programs"</code>.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Type python3, not python.</li><li>input() always gives text: use int() for numbers.</li><li>= stores, == compares.</li><li>Positions start at 0.</li></ul></div><section class="sec" id="d1-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>What does <code>print(10 / 4)</code> show? And <code>10 // 4</code>?</span></summary><div><p>2.5 and 2.</p></div></details><details class="q"><summary><span>The user types 3 into <code>qty = input("Qty: ")</code>. What type is qty?</span></summary><div><p>str (text). Use int(input(...)).</p></div></details><details class="q"><summary><span>Which name is allowed: 2server, server-2, server_2?</span></summary><div><p>Only server_2.</p></div></details><details class="q"><summary><span><code>host = "db01"</code>. What is <code>host[-1]</code>?</span></summary><div><p>"1", the last character.</p></div></details></section><button class="donebtn" type="button" data-mark="1">Mark Day 1 as done</button><nav class="pager" aria-label="Days"><a class="nx" href="#day-2"><small>Next</small>Day 2: Collections</a></nav></div></section><section class="view" id="day-2" data-title="Python basics Day 2: Collections | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 2 of 5</p><h1>Collections: lists, dictionaries, tuples and sets</h1><p class="one">Keep many values in one variable, find them by position or by name, and pick the right collection.</p><ul class="toc"><li><a href="#day-2/p2-why" data-sec="p2-why">One name, many values</a></li><li><a href="#day-2/p2-list" data-sec="p2-list">Lists</a></li><li><a href="#day-2/p2-dict" data-sec="p2-dict">Dictionaries</a></li><li><a href="#day-2/p2-tuple" data-sec="p2-tuple">Tuples, sets, and which one to use</a></li><li><a href="#day-2/p2-inv" data-sec="p2-inv">A list of dictionaries</a></li><li><a href="#day-2/d2-try" data-sec="d2-try">Try it yourself</a></li><li><a href="#day-2/d2-check" data-sec="d2-check">Quick check</a></li></ul></div><section class="sec" id="p2-why"><h2>One name, many values</h2><p>Today's folder:</p><figure class="sh"><div class="shc"><span>Terminal on your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir -p ~/python-basics/day2
+cd ~/python-basics/day2">Copy</button></div><pre>mkdir -p ~/python-basics/day2
+cd ~/python-basics/day2</pre></figure><p>Spice Cart has many servers. <code>server1 = "web1"</code>, <code>server2 = "web2"</code>… gets messy fast. A <b>collection</b> is one variable that holds many values.</p><figure class="fig"><svg viewBox="0 0 720 115" role="img" aria-label="The four collections. Lists and dicts are the ones you will use most" class="dg"><defs><marker id="sa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="10" width="170" height="92" rx="8"/><text x="95.0" y="44.0" class="t n" text-anchor="middle">list  [ ]</text><text x="95.0" y="61.0" class="t s" text-anchor="middle">web1, web2, db1</text><text x="95.0" y="78.0" class="t s" text-anchor="middle">in order, can change</text></g><g class="bx b1"><rect x="190" y="10" width="170" height="92" rx="8"/><text x="275.0" y="44.0" class="t n" text-anchor="middle">dict  {k: v}</text><text x="275.0" y="61.0" class="t s" text-anchor="middle">ssh: 22, http: 80</text><text x="275.0" y="78.0" class="t s" text-anchor="middle">find by a name (key)</text></g><g class="bx b2"><rect x="370" y="10" width="170" height="92" rx="8"/><text x="455.0" y="44.0" class="t n" text-anchor="middle">tuple  ( )</text><text x="455.0" y="61.0" class="t s" text-anchor="middle">"192.168.56.10", 22</text><text x="455.0" y="78.0" class="t s" text-anchor="middle">fixed, cannot change</text></g><g class="bx b3"><rect x="550" y="10" width="160" height="92" rx="8"/><text x="630.0" y="44.0" class="t n" text-anchor="middle">set  { }</text><text x="630.0" y="61.0" class="t s" text-anchor="middle">22  80  443</text><text x="630.0" y="78.0" class="t s" text-anchor="middle">no repeats, no order</text></g></svg></figure></section><section class="sec" id="p2-list"><h2>Lists</h2><p>A list keeps values in order inside <code>[ ]</code>. Each item has an index starting at 0, like the characters of a string.</p><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; servers = ["web1", "web2", "db1"]
+&gt;&gt;&gt; servers[0]
+'web1'
+&gt;&gt;&gt; servers[-1]
+'db1'
+&gt;&gt;&gt; len(servers)
+3
+&gt;&gt;&gt; "db1" in servers
+True
+&gt;&gt;&gt; servers.append("web3")
+&gt;&gt;&gt; servers.remove("web2")
+&gt;&gt;&gt; servers
+['web1', 'db1', 'web3']
+&gt;&gt;&gt; servers[5]
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+IndexError: list index out of range</pre></figure><div class="tbl"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td>list.append(x)</td><td>add x at the end</td></tr><tr><td>list.remove(x)</td><td>delete the first x</td></tr><tr><td>list[i] = x</td><td>replace the item at position i</td></tr><tr><td>list.sort()</td><td>sort the list itself</td></tr><tr><td>x in list</td><td>True if x is in the list</td></tr></tbody></table></div><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; times = [120, 95, 310, 88, 140]
+&gt;&gt;&gt; max(times)
+310
+&gt;&gt;&gt; min(times)
+88
+&gt;&gt;&gt; sum(times) / len(times)
+150.6
+&gt;&gt;&gt; sorted(times)
+[88, 95, 120, 140, 310]</pre></figure></section><section class="sec" id="p2-dict"><h2>Dictionaries</h2><p>A dictionary (dict) stores pairs, <code>key: value</code>, inside <code>{ }</code>. You find a value by its key, like finding a phone number by the name.</p><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; ports = {"ssh": 22, "http": 80, "https": 443}
+&gt;&gt;&gt; ports["ssh"]
+22
+&gt;&gt;&gt; ports["mysql"] = 3306
+&gt;&gt;&gt; ports
+{'ssh': 22, 'http': 80, 'https': 443, 'mysql': 3306}
+&gt;&gt;&gt; "http" in ports
+True
+&gt;&gt;&gt; ports["ftp"]
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+KeyError: 'ftp'
+&gt;&gt;&gt; ports.get("ftp", "unknown")
+'unknown'</pre></figure><p>A missing key stops the program with <b>KeyError</b>. If a key may be missing, use <code>get()</code>. <code>in</code> checks the keys, not the values.</p><div class="nb real"><p class="nbt">In real jobs</p><p>The AWS CLI shows its answers as JSON, and boto3 (AWS for Python) gives them to you as dicts and lists. Learn dicts well now and the AWS module becomes easy.</p></div></section><section class="sec" id="p2-tuple"><h2>Tuples, sets, and which one to use</h2><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; address = ("192.168.56.10", 22)
+&gt;&gt;&gt; ip, port = address
+&gt;&gt;&gt; port
+22
+&gt;&gt;&gt; address[1] = 2222
+Traceback (most recent call last):
+  File "&lt;stdin&gt;", line 1, in &lt;module&gt;
+TypeError: 'tuple' object does not support item assignment</pre></figure><p>A tuple is a list that can never change. Taking it apart into variables is called <b>unpacking</b>.</p><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; visits = ["10.0.0.5", "10.0.0.7", "10.0.0.5", "10.0.0.5"]
+&gt;&gt;&gt; unique = set(visits)
+&gt;&gt;&gt; len(visits)
+4
+&gt;&gt;&gt; len(unique)
+2</pre></figure><p>A set keeps each value only once and has no order. Careful: <code>{}</code> is an empty dict; an empty set is <code>set()</code>.</p><div class="tbl"><table><thead><tr><th></th><th>list</th><th>dict</th><th>tuple</th><th>set</th></tr></thead><tbody><tr><td>Brackets</td><td>[1, 2]</td><td>{"a": 1}</td><td>(1, 2)</td><td>{1, 2}</td></tr><tr><td>Can change?</td><td>yes</td><td>yes</td><td>no</td><td>yes</td></tr><tr><td>Repeats?</td><td>allowed</td><td>keys unique</td><td>allowed</td><td>never</td></tr><tr><td>Get an item by</td><td>index [0]</td><td>key ["ssh"]</td><td>index [0]</td><td>only in</td></tr></tbody></table></div><div class="nb tip"><p class="nbt">Tip</p><p>Not sure? Find by a name → dict. Must be unique → set. Must never change → tuple. Otherwise → list.</p></div></section><section class="sec" id="p2-inv"><h2>A list of dictionaries</h2><p>Real data mixes them: one dict per server, all servers in one list. You saw the same idea in the Ansible inventory.</p><figure class="sh file"><div class="shc"><span>File: <b>inventory.py</b></span><button class="copy" type="button" data-copy="inventory = [
+    {&quot;name&quot;: &quot;web1&quot;, &quot;ip&quot;: &quot;192.168.56.10&quot;, &quot;disk&quot;: 45},
+    {&quot;name&quot;: &quot;web2&quot;, &quot;ip&quot;: &quot;192.168.56.11&quot;, &quot;disk&quot;: 91},
+    {&quot;name&quot;: &quot;db1&quot;, &quot;ip&quot;: &quot;192.168.56.20&quot;, &quot;disk&quot;: 83},
+]
+print(&quot;Servers:&quot;, len(inventory))
+print(&quot;First server:&quot;, inventory[0][&quot;name&quot;])
+print(&quot;IP of db1:&quot;, inventory[2][&quot;ip&quot;])">Copy</button></div><pre>inventory = [
+    {"name": "web1", "ip": "192.168.56.10", "disk": 45},
+    {"name": "web2", "ip": "192.168.56.11", "disk": 91},
+    {"name": "db1", "ip": "192.168.56.20", "disk": 83},
+]
+print("Servers:", len(inventory))
+print("First server:", inventory[0]["name"])
+print("IP of db1:", inventory[2]["ip"])</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day2]$ python3 inventory.py
+Servers: 3
+First server: web1
+IP of db1: 192.168.56.20</pre></figure><p>Read <code>inventory[2]["ip"]</code> from left to right: the list, item number 2, then the key "ip". A long list can be split over many lines inside the brackets.</p><div class="tbl cmdt"><table><thead><tr><th>Write</th><th>What it does</th></tr></thead><tbody><tr><td><code>[a, b, c]</code></td><td>a list</td></tr><tr><td><code>lst[0] / lst[-1]</code></td><td>first / last item</td></tr><tr><td><code>lst.append(x)</code></td><td>add at the end</td></tr><tr><td><code>len(x)</code></td><td>how many items</td></tr><tr><td><code>{"k": v}</code></td><td>a dict</td></tr><tr><td><code>d["k"] / d.get("k", default)</code></td><td>value of a key</td></tr><tr><td><code>d["k"] = v</code></td><td>add or change a pair</td></tr><tr><td><code>(a, b)</code></td><td>a tuple</td></tr><tr><td><code>set(lst)</code></td><td>unique values</td></tr></tbody></table></div></section><section class="sec" id="d2-words"><h2>Words to know</h2><dl class="words"><div><dt>list</dt><dd>values in order, inside [ ], can change</dd></div><div><dt>index</dt><dd>the position of an item, from 0</dd></div><div><dt>dict</dt><dd>key: value pairs inside { }</dd></div><div><dt>key</dt><dd>the name you use to find a value in a dict</dd></div><div><dt>tuple</dt><dd>fixed values inside ( )</dd></div><div><dt>set</dt><dd>unique values, no order</dd></div><div><dt>method</dt><dd>a tool used with a dot: servers.append("x")</dd></div></dl></section><section class="sec" id="d2-try"><h2>Try it yourself</h2><ol class="steps"><li>cart.py: a list of three spices. Add one, remove one, print the list, its length and the first item.</li><li>ports.py: a dict of services and ports. Ask for a name and print its port, or "unknown service" (use get).</li><li>For the codes [500, 404, 500, 503, 404, 500], print how many errors, how many different codes, and whether 503 is there.</li><li>Make inventory.py and print the disk of web2.</li><li>Commit day2 in ~/python-basics.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>List: in order. Dict: by name. Tuple: fixed. Set: unique.</li><li>Missing key: KeyError; use get().</li><li>{} is an empty dict.</li></ul></div><section class="sec" id="d2-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span><code>nums = [10, 20, 30]</code>. What is <code>nums[-1]</code>?</span></summary><div><p>30.</p></div></details><details class="q"><summary><span>Which collection stores the port of each service name?</span></summary><div><p>A dict.</p></div></details><details class="q"><summary><span>What is <code>len(set([1, 1, 2, 2, 3]))</code>?</span></summary><div><p>3.</p></div></details><details class="q"><summary><span><code>inventory = [{"name": "web1"}, {"name": "db1"}]</code>. How do you get "db1"?</span></summary><div><p>inventory[1]["name"].</p></div></details></section><button class="donebtn" type="button" data-mark="2">Mark Day 2 as done</button><nav class="pager" aria-label="Days"><a href="#day-1"><small>Previous</small>Day 1: Variables & types</a><a class="nx" href="#day-3"><small>Next</small>Day 3: Logic & functions</a></nav></div></section><section class="view" id="day-3" data-title="Python basics Day 3: Logic &amp; functions | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 3 of 5</p><h1>Logic: if/else, loops and functions</h1><p class="one">Make decisions, repeat work with loops, put steps into functions, and plan a program before you type it.</p><ul class="toc"><li><a href="#day-3/p3-if" data-sec="p3-if">Decisions: if, elif, else</a></li><li><a href="#day-3/p3-indent" data-sec="p3-indent">Indentation: the spaces matter</a></li><li><a href="#day-3/p3-loops" data-sec="p3-loops">Loops: for, range and while</a></li><li><a href="#day-3/p3-func" data-sec="p3-func">Functions: give a job a name</a></li><li><a href="#day-3/d3-try" data-sec="d3-try">Try it yourself</a></li><li><a href="#day-3/d3-check" data-sec="d3-check">Quick check</a></li></ul></div><section class="sec" id="p3-if"><h2>Decisions: if, elif, else</h2><p>Today's folder:</p><figure class="sh"><div class="shc"><span>Terminal on your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir -p ~/python-basics/day3
+cd ~/python-basics/day3">Copy</button></div><pre>mkdir -p ~/python-basics/day3
+cd ~/python-basics/day3</pre></figure><figure class="fig"><svg viewBox="0 0 720 200" role="img" aria-label="if / elif / else as a flowchart. A diamond is a yes/no question; only the first &quot;yes&quot; runs" class="dg"><defs><marker id="sa5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="60" width="120" height="44" rx="8"/><text x="70.0" y="87.0" class="t n" text-anchor="middle">read used %</text></g><g class="bx dec"><polygon points="230,47.0 305.0,82 230,117.0 155.0,82"/><text x="230" y="87.0" class="t n" text-anchor="middle">used &gt;= 90 ?</text></g><g class="bx dec"><polygon points="450,47.0 525.0,82 450,117.0 375.0,82"/><text x="450" y="87.0" class="t n" text-anchor="middle">used &gt;= 80 ?</text></g><g class="bx bad"><rect x="160" y="150" width="140" height="40" rx="8"/><text x="230.0" y="175.0" class="t n" text-anchor="middle">CRITICAL</text></g><g class="bx b3"><rect x="380" y="150" width="140" height="40" rx="8"/><text x="450.0" y="175.0" class="t n" text-anchor="middle">WARNING</text></g><g class="bx b2"><rect x="580" y="62" width="130" height="40" rx="8"/><text x="645.0" y="87.0" class="t n" text-anchor="middle">OK</text></g><line x1="130" y1="82" x2="153" y2="82" marker-end="url(#sa5)" class="ar "/><line x1="305" y1="82" x2="373" y2="82" marker-end="url(#sa5)" class="ar "/><text x="340" y="74" class="t lab" text-anchor="middle">no</text><line x1="525" y1="82" x2="578" y2="82" marker-end="url(#sa5)" class="ar "/><text x="552" y="74" class="t lab" text-anchor="middle">no</text><line x1="230" y1="117" x2="230" y2="148" marker-end="url(#sa5)" class="ar "/><text x="248" y="136" class="t lab" text-anchor="middle">yes</text><line x1="450" y1="117" x2="450" y2="148" marker-end="url(#sa5)" class="ar "/><text x="468" y="136" class="t lab" text-anchor="middle">yes</text></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>disk_check.py</b></span><button class="copy" type="button" data-copy="used = int(input(&quot;Disk used %: &quot;))
+if used &gt;= 90:
+    print(&quot;CRITICAL: clean the disk now!&quot;)
+elif used &gt;= 80:
+    print(&quot;WARNING: disk is getting full&quot;)
+else:
+    print(&quot;OK&quot;)
+print(&quot;Check finished&quot;)">Copy</button></div><pre>used = int(input("Disk used %: "))
+if used &gt;= 90:
+    print("CRITICAL: clean the disk now!")
+elif used &gt;= 80:
+    print("WARNING: disk is getting full")
+else:
+    print("OK")
+print("Check finished")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day3]$ python3 disk_check.py
+Disk used %: 95
+CRITICAL: clean the disk now!
+Check finished
+[student@alma1 day3]$ python3 disk_check.py
+Disk used %: 85
+WARNING: disk is getting full
+Check finished
+[student@alma1 day3]$ python3 disk_check.py
+Disk used %: 40
+OK
+Check finished</pre></figure><ul><li><code>if</code> asks a question; when the answer is True, the indented lines run.</li><li><code>elif</code> asks another question, only if the ones above were False.</li><li><code>else</code> runs when every question above was False.</li><li>Each of these lines ends with a colon <code>:</code>.</li></ul><div class="nb tip"><p class="nbt">Tip</p><p>Order matters: 95 is also >= 80. Put the biggest limit first.</p></div></section><section class="sec" id="p3-indent"><h2>Indentation: the spaces matter</h2><p>The spaces at the start of a line show which lines belong to the <code>if</code>. Use <b>4 spaces</b>, the same for every line of the block.</p><figure class="sh file"><div class="shc"><span>File: <b>indent_error.py</b></span><button class="copy" type="button" data-copy="cpu = 95
+if cpu &gt; 80:
+print(&quot;High CPU&quot;)">Copy</button></div><pre>cpu = 95
+if cpu &gt; 80:
+print("High CPU")</pre></figure><figure class="out"><div class="oc">Run it on your VM (this file has a mistake on purpose)</div><pre>[student@alma1 day3]$ python3 indent_error.py
+  File "/home/student/python-basics/day3/indent_error.py", line 3
+    print("High CPU")
+    ^
+IndentationError: expected an indented block</pre></figure><p>Python wanted the line after the colon pushed in. The error gives the file, the line number and a <code>^</code> under the problem. Add 4 spaces before <code>print</code> and it works.</p><h3>and, or, not</h3><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; cpu = 85
+&gt;&gt;&gt; mem = 60
+&gt;&gt;&gt; cpu &gt; 80 and mem &gt; 80
+False
+&gt;&gt;&gt; cpu &gt; 80 or mem &gt; 80
+True
+&gt;&gt;&gt; not (cpu &gt; 80)
+False</pre></figure><div class="nb careful"><p class="nbt">Careful</p><code>if day == "Saturday" or "Sunday":</code> is always True. Write the full question twice: <code>day == "Saturday" or day == "Sunday"</code>.</div></section><section class="sec" id="p3-loops"><h2>Loops: for, range and while</h2><figure class="fig"><svg viewBox="0 0 720 190" role="img" aria-label="A for loop takes the items one by one and runs the indented lines for each" class="dg"><defs><marker id="sa6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="50" width="150" height="46" rx="8"/><text x="85.0" y="78.0" class="t n" text-anchor="middle">servers list</text></g><g class="bx dec"><polygon points="290,35.0 375.0,73 290,111.0 205.0,73"/><text x="290" y="70.0" class="t n" text-anchor="middle">any item</text><text x="290" y="86.0" class="t n" text-anchor="middle">left?</text></g><g class="bx b1"><rect x="430" y="50" width="150" height="46" rx="8"/><text x="505.0" y="69.5" class="t n" text-anchor="middle">run the body</text><text x="505.0" y="86.5" class="t s" text-anchor="middle">for this item</text></g><g class="bx b2"><rect x="220" y="140" width="140" height="40" rx="8"/><text x="290.0" y="165.0" class="t n" text-anchor="middle">go on after</text></g><line x1="160" y1="73" x2="203" y2="73" marker-end="url(#sa6)" class="ar "/><line x1="376" y1="73" x2="428" y2="73" marker-end="url(#sa6)" class="ar "/><text x="402" y="65" class="t lab" text-anchor="middle">yes</text><line x1="290" y1="112" x2="290" y2="138" marker-end="url(#sa6)" class="ar "/><text x="306" y="128" class="t lab" text-anchor="middle">no</text><path d="M505 50 L505 18 L290 18 L290 33" marker-end="url(#sa6)" class="ar "/><text x="400" y="12" class="t lab" text-anchor="middle">next item</text></svg></figure><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; servers = ["web1", "web2", "db1"]
+&gt;&gt;&gt; for s in servers:
+...     print("Checking", s)
+...
+Checking web1
+Checking web2
+Checking db1</pre></figure><p>The most common DevOps loop: go through every server, act only on some. Counting the matches is how a log checker works:</p><figure class="sh file"><div class="shc"><span>File: <b>count_full.py</b></span><button class="copy" type="button" data-copy="servers = [{&quot;name&quot;: &quot;web1&quot;, &quot;disk&quot;: 45}, {&quot;name&quot;: &quot;web2&quot;, &quot;disk&quot;: 91}, {&quot;name&quot;: &quot;db1&quot;, &quot;disk&quot;: 83}]
+full = 0
+for s in servers:
+    if s[&quot;disk&quot;] &gt;= 80:
+        print(s[&quot;name&quot;], &quot;needs attention:&quot;, s[&quot;disk&quot;], &quot;%&quot;)
+        full = full + 1
+print(&quot;Servers to fix:&quot;, full)">Copy</button></div><pre>servers = [{"name": "web1", "disk": 45}, {"name": "web2", "disk": 91}, {"name": "db1", "disk": 83}]
+full = 0
+for s in servers:
+    if s["disk"] &gt;= 80:
+        print(s["name"], "needs attention:", s["disk"], "%")
+        full = full + 1
+print("Servers to fix:", full)</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day3]$ python3 count_full.py
+web2 needs attention: 91 %
+db1 needs attention: 83 %
+Servers to fix: 2</pre></figure><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; list(range(1, 6))
+[1, 2, 3, 4, 5]
+&gt;&gt;&gt; for n in range(1, 4):
+...     print("Attempt", n)
+...
+Attempt 1
+Attempt 2
+Attempt 3</pre></figure><p><code>range(1, 6)</code> stops <b>before</b> 6. With one number, it starts at 0: <code>range(3)</code> gives 0, 1, 2. A <code>while</code> loop repeats as long as a question is True; use it when you do not know how many rounds:</p><figure class="sh file"><div class="shc"><span>File: <b>ask.py</b></span><button class="copy" type="button" data-copy="answer = &quot;&quot;
+while answer != &quot;yes&quot; and answer != &quot;no&quot;:
+    answer = input(&quot;Restart the server? (yes/no): &quot;)
+print(&quot;You said&quot;, answer)">Copy</button></div><pre>answer = ""
+while answer != "yes" and answer != "no":
+    answer = input("Restart the server? (yes/no): ")
+print("You said", answer)</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day3]$ python3 ask.py
+Restart the server? (yes/no): maybe
+Restart the server? (yes/no): YES
+Restart the server? (yes/no): yes
+You said yes</pre></figure><div class="tbl"><table><thead><tr><th>Word</th><th>What it does</th></tr></thead><tbody><tr><td>break</td><td>stop the loop now</td></tr><tr><td>continue</td><td>skip the rest of this round, start the next</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>If the question never becomes False, the loop never stops. Press <kbd>Ctrl</kbd>+<kbd>C</kbd>, then check what should change inside the loop.</p></div></section><section class="sec" id="p3-func"><h2>Functions: give a job a name</h2><figure class="fig"><svg viewBox="0 0 720 125" role="img" aria-label="Values go in, the steps run, one value comes out" class="dg"><defs><marker id="sa7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="40" width="160" height="56" rx="8"/><text x="90.0" y="64.5" class="t n" text-anchor="middle">arguments</text><text x="90.0" y="81.5" class="t s" text-anchor="middle">"web1", 85</text></g><g class="bx b1"><rect x="195" y="30" width="330" height="76" rx="8"/><text x="360.0" y="64.5" class="t n" text-anchor="middle">def check_disk(name, used, limit=80):</text><text x="360.0" y="81.5" class="t s" text-anchor="middle">the steps inside</text></g><g class="bx b2"><rect x="550" y="40" width="160" height="56" rx="8"/><text x="630.0" y="64.5" class="t n" text-anchor="middle">return value</text><text x="630.0" y="81.5" class="t s" text-anchor="middle">"web1 WARNING"</text></g><line x1="170" y1="68" x2="193" y2="68" marker-end="url(#sa7)" class="ar "/><line x1="525" y1="68" x2="548" y2="68" marker-end="url(#sa7)" class="ar "/></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>check_fn.py</b></span><button class="copy" type="button" data-copy="def check_disk(name, used, limit=80):
+    if used &gt;= limit:
+        return name + &quot; WARNING&quot;
+    return name + &quot; OK&quot;
+
+print(check_disk(&quot;web1&quot;, 45))
+print(check_disk(&quot;db1&quot;, 83))
+print(check_disk(&quot;db1&quot;, 83, limit=90))">Copy</button></div><pre>def check_disk(name, used, limit=80):
+    if used &gt;= limit:
+        return name + " WARNING"
+    return name + " OK"
+
+print(check_disk("web1", 45))
+print(check_disk("db1", 83))
+print(check_disk("db1", 83, limit=90))</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day3]$ python3 check_fn.py
+web1 OK
+db1 WARNING
+db1 OK</pre></figure><ul><li><code>def</code>, the name, the parameters in brackets, a colon. The indented lines are the body.</li><li><b>Parameters</b> are the names in <code>def</code> (name, used). <b>Arguments</b> are the values you pass when you call it ("web1", 45).</li><li>Defining a function does not run it. It runs when you <b>call</b> it.</li><li><code>return</code> hands a value back. A function with no return gives back <code>None</code>. <code>limit=80</code> is used when the caller gives no limit.</li></ul><h3>Solve it step by step</h3><div class="flow"><span>Understand</span><i aria-hidden="true">→</i><span>Plan in plain English (pseudo-code)</span><i aria-hidden="true">→</i><span>Code</span><i aria-hidden="true">→</i><span>Dry run</span><i aria-hidden="true">→</i><span>Test</span></div><p>Example: find the slowest response time without <code>max()</code>. The plan: remember the first number as "biggest so far"; look at each number; if it is bigger, remember it instead; print it at the end.</p><figure class="sh file"><div class="shc"><span>File: <b>biggest.py</b></span><button class="copy" type="button" data-copy="times = [120, 95, 310, 88, 140]
+biggest = times[0]
+for n in times:
+    if n &gt; biggest:
+        biggest = n
+print(&quot;Slowest:&quot;, biggest)">Copy</button></div><pre>times = [120, 95, 310, 88, 140]
+biggest = times[0]
+for n in times:
+    if n &gt; biggest:
+        biggest = n
+print("Slowest:", biggest)</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day3]$ python3 biggest.py
+Slowest: 310</pre></figure><div class="nb tip"><p class="nbt">Tip</p><p>Wrong answer? Do a dry run on paper: write the value of each variable after every round. You will see where it goes wrong.</p></div><div class="tbl cmdt"><table><thead><tr><th>Write</th><th>What it does</th></tr></thead><tbody><tr><td><code>if x: / elif y: / else:</code></td><td>decisions</td></tr><tr><td><code>and / or / not</code></td><td>combine questions</td></tr><tr><td><code>for item in lst:</code></td><td>repeat for each item</td></tr><tr><td><code>range(1, 6)</code></td><td>1 2 3 4 5</td></tr><tr><td><code>while condition:</code></td><td>repeat as long as the condition is True</td></tr><tr><td><code>break / continue</code></td><td>stop / next round</td></tr><tr><td><code>def name(a, b):</code></td><td>make a function</td></tr><tr><td><code>return value</code></td><td>give a value back</td></tr></tbody></table></div></section><section class="sec" id="d3-words"><h2>Words to know</h2><dl class="words"><div><dt>condition</dt><dd>a question that is True or False</dd></div><div><dt>indentation</dt><dd>the spaces at the start of a line</dd></div><div><dt>loop</dt><dd>lines that repeat</dd></div><div><dt>function</dt><dd>a named set of steps</dd></div><div><dt>argument</dt><dd>a value you give to a function</dd></div><div><dt>return</dt><dd>the value a function gives back</dd></div><div><dt>pseudo-code</dt><dd>the plan, in plain English</dd></div><div><dt>None</dt><dd>Python's value for "nothing here"</dd></div><div><dt>dry run</dt><dd>following the code by hand, tracking the variables</dd></div></dl></section><section class="sec" id="d3-try"><h2>Try it yourself</h2><ol class="steps"><li>even_odd.py: ask for a number and say even or odd (hint: % 2).</li><li>grade.py: 90+ is A, 75–89 B, 50–74 C, below 50 Fail. Draw the flowchart first.</li><li>Add all numbers from 1 to 100 with a for loop. The answer is 5050.</li><li>Write <code>is_valid_port(port)</code> that returns True for 1 to 65535. Test 22, 0 and 70000.</li><li>Do a dry-run table for biggest.py on paper.</li><li>Commit day3.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>A colon, then 4 spaces.</li><li>Most specific question first.</li><li>for: each item. while: until something changes.</li><li>Plan first, then code.</li></ul></div><section class="sec" id="d3-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>What does <code>range(3)</code> give?</span></summary><div><p>0, 1, 2.</p></div></details><details class="q"><summary><span>A function has no return. What does it give back?</span></summary><div><p>None.</p></div></details><details class="q"><summary><span>Why check >= 90 before >= 80?</span></summary><div><p>95 is also >= 80; the first True block wins.</p></div></details><details class="q"><summary><span>Your loop never stops. What do you press?</span></summary><div><p>Ctrl+C.</p></div></details></section><button class="donebtn" type="button" data-mark="3">Mark Day 3 as done</button><nav class="pager" aria-label="Days"><a href="#day-2"><small>Previous</small>Day 2: Collections</a><a class="nx" href="#day-4"><small>Next</small>Day 4: Errors & the OS</a></nav></div></section><section class="view" id="day-4" data-title="Python basics Day 4: Errors &amp; the OS | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 4 of 5</p><h1>Errors (try/except), os, sys and subprocess</h1><p class="one">Read error messages calmly, plan for problems with try/except, and let Python work with files, arguments and Linux commands.</p><ul class="toc"><li><a href="#day-4/p4-read" data-sec="p4-read">Reading an error message</a></li><li><a href="#day-4/p4-try" data-sec="p4-try">try and except</a></li><li><a href="#day-4/p4-mod" data-sec="p4-mod">Modules: os and sys</a></li><li><a href="#day-4/p4-sub" data-sec="p4-sub">subprocess: run Linux commands from Python</a></li><li><a href="#day-4/d4-try" data-sec="d4-try">Try it yourself</a></li><li><a href="#day-4/d4-check" data-sec="d4-check">Quick check</a></li></ul></div><section class="sec" id="p4-read"><h2>Reading an error message</h2><p>Today's folder:</p><figure class="sh"><div class="shc"><span>Terminal on your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir -p ~/python-basics/day4
+cd ~/python-basics/day4">Copy</button></div><pre>mkdir -p ~/python-basics/day4
+cd ~/python-basics/day4</pre></figure><p>Errors are normal. The trick is to read them instead of panicking. This program has a bug:</p><figure class="sh file"><div class="shc"><span>File: <b>average.py</b></span><button class="copy" type="button" data-copy="def average(numbers):
+    return sum(numbers) / len(numbers)
+
+times = []
+print(&quot;Average:&quot;, average(times))">Copy</button></div><pre>def average(numbers):
+    return sum(numbers) / len(numbers)
+
+times = []
+print("Average:", average(times))</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ python3 average.py
+Traceback (most recent call last):
+  File "/home/student/python-basics/day4/average.py", line 5, in &lt;module&gt;
+    print("Average:", average(times))
+  File "/home/student/python-basics/day4/average.py", line 2, in average
+    return sum(numbers) / len(numbers)
+ZeroDivisionError: division by zero</pre></figure><p>This is a <b>traceback</b>. Read it from the <b>bottom up</b>: the last line says what went wrong (the list is empty, so we divide by 0); the lines above say where (line 2, called from line 5).</p><div class="tbl"><table><thead><tr><th>Error</th><th>Usually means</th></tr></thead><tbody><tr><td>SyntaxError</td><td>Python cannot read the line: a missing bracket, quote or colon</td></tr><tr><td>NameError</td><td>a name that does not exist (a typo?)</td></tr><tr><td>TypeError</td><td>wrong type, like text + number</td></tr><tr><td>ValueError</td><td>right type, wrong value, like int("abc")</td></tr><tr><td>IndexError / KeyError</td><td>a list position / dict key that does not exist</td></tr><tr><td>FileNotFoundError</td><td>the file is not there</td></tr></tbody></table></div><div class="nb tip"><p class="nbt">Tip</p><p>Copy the last line of the error into a search engine. Many people had the same error before you.</p></div></section><section class="sec" id="p4-try"><h2>try and except</h2><figure class="fig"><svg viewBox="0 0 720 155" role="img" aria-label="try and except plan for problems. else and finally are optional" class="dg"><defs><marker id="sa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="50" width="150" height="46" rx="8"/><text x="85.0" y="69.5" class="t n" text-anchor="middle">try:</text><text x="85.0" y="86.5" class="t s" text-anchor="middle">lines that may fail</text></g><g class="bx dec"><polygon points="270,38.0 340.0,73 270,108.0 200.0,73"/><text x="270" y="78.0" class="t n" text-anchor="middle">an error?</text></g><g class="bx bad"><rect x="400" y="10" width="150" height="46" rx="8"/><text x="475.0" y="29.5" class="t n" text-anchor="middle">except:</text><text x="475.0" y="46.5" class="t s" text-anchor="middle">handle it</text></g><g class="bx b2"><rect x="400" y="96" width="150" height="46" rx="8"/><text x="475.0" y="115.5" class="t n" text-anchor="middle">else:</text><text x="475.0" y="132.5" class="t s" text-anchor="middle">success part</text></g><g class="bx b1"><rect x="600" y="50" width="110" height="46" rx="8"/><text x="655.0" y="69.5" class="t n" text-anchor="middle">finally:</text><text x="655.0" y="86.5" class="t s" text-anchor="middle">always</text></g><line x1="160" y1="73" x2="198" y2="73" marker-end="url(#sa8)" class="ar "/><line x1="330" y1="55" x2="398" y2="33" marker-end="url(#sa8)" class="ar "/><text x="362" y="34" class="t lab" text-anchor="middle">yes</text><line x1="330" y1="91" x2="398" y2="119" marker-end="url(#sa8)" class="ar "/><text x="360" y="122" class="t lab" text-anchor="middle">no</text><line x1="550" y1="33" x2="598" y2="63" marker-end="url(#sa8)" class="ar "/><line x1="550" y1="119" x2="598" y2="85" marker-end="url(#sa8)" class="ar "/></svg></figure><p>Some problems are not bugs: the user types letters, a file is missing. Plan for them:</p><figure class="sh file"><div class="shc"><span>File: <b>safe_qty.py</b></span><button class="copy" type="button" data-copy="try:
+    qty = int(input(&quot;How many packets: &quot;))
+    print(&quot;Total:&quot;, qty * 120)
+except ValueError:
+    print(&quot;Please type a number, like 3&quot;)
+print(&quot;Thank you&quot;)">Copy</button></div><pre>try:
+    qty = int(input("How many packets: "))
+    print("Total:", qty * 120)
+except ValueError:
+    print("Please type a number, like 3")
+print("Thank you")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ python3 safe_qty.py
+How many packets: three
+Please type a number, like 3
+Thank you
+[student@alma1 day4]$ python3 safe_qty.py
+How many packets: 3
+Total: 360
+Thank you</pre></figure><p>When the line inside <code>try</code> fails, Python jumps to <code>except</code> instead of stopping. When nothing fails, <code>except</code> is skipped.</p><div class="tbl"><table><thead><tr><th>Part</th><th>When it runs</th></tr></thead><tbody><tr><td>try:</td><td>always first</td></tr><tr><td>except ValueError as err:</td><td>only when that error happens; <code>print(err)</code> shows the error message</td></tr><tr><td>else:</td><td>only when nothing failed</td></tr><tr><td>finally:</td><td>always, at the end (good for closing or cleaning up)</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>Catch only the error you expect (<code>except ValueError:</code>). Never write <code>except: pass</code>: it hides every problem, even your own typos.</p></div></section><section class="sec" id="p4-mod"><h2>Modules: os and sys</h2><p>A module is a toolbox of ready code. Load it with <code>import</code> at the top of the file. First make a small test folder with one file in it:</p><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ mkdir logs
+[student@alma1 day4]$ printf 'started\nERROR disk\nok\n' &gt; logs/app.log
+[student@alma1 day4]$ ls logs
+app.log</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>files.py</b></span><button class="copy" type="button" data-copy="import os
+print(&quot;I am in:&quot;, os.getcwd())
+print(&quot;User:&quot;, os.environ.get(&quot;USER&quot;))
+for name in os.listdir(&quot;logs&quot;):
+    print(name, os.path.getsize(os.path.join(&quot;logs&quot;, name)), &quot;bytes&quot;)
+os.makedirs(&quot;backup&quot;, exist_ok=True)
+print(&quot;backup exists:&quot;, os.path.exists(&quot;backup&quot;))">Copy</button></div><pre>import os
+print("I am in:", os.getcwd())
+print("User:", os.environ.get("USER"))
+for name in os.listdir("logs"):
+    print(name, os.path.getsize(os.path.join("logs", name)), "bytes")
+os.makedirs("backup", exist_ok=True)
+print("backup exists:", os.path.exists("backup"))</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ python3 files.py
+I am in: /home/student/python-basics/day4
+User: student
+app.log 22 bytes
+backup exists: True</pre></figure><div class="tbl"><table><thead><tr><th>Python</th><th>Like the Linux command</th></tr></thead><tbody><tr><td>os.getcwd()</td><td>pwd</td></tr><tr><td>os.listdir(folder)</td><td>ls</td></tr><tr><td>os.path.exists(path)</td><td>test -e</td></tr><tr><td>os.makedirs(path, exist_ok=True)</td><td>mkdir -p</td></tr><tr><td>os.environ.get("HOME")</td><td>echo $HOME</td></tr></tbody></table></div><figure class="fig"><svg viewBox="0 0 720 96" role="img" aria-label="sys.argv is the list of words after python3. The first real argument is sys.argv[1]" class="dg"><defs><marker id="sa9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx solid"><rect x="20" y="20" width="150" height="40" rx="8"/><text x="95.0" y="45.0" class="t n" text-anchor="middle">python3</text></g><g class="bx b1"><rect x="192" y="20" width="150" height="40" rx="8"/><text x="267.0" y="45.0" class="t n" text-anchor="middle">greet.py</text></g><text x="95" y="82" class="t m" text-anchor="middle">(not in sys.argv)</text><text x="267" y="82" class="t m" text-anchor="middle">sys.argv[0]</text><g class="bx b2"><rect x="364" y="20" width="150" height="40" rx="8"/><text x="439.0" y="45.0" class="t n" text-anchor="middle">Asha</text></g><text x="439" y="82" class="t m" text-anchor="middle">sys.argv[1]</text><g class="bx b3"><rect x="536" y="20" width="150" height="40" rx="8"/><text x="611.0" y="45.0" class="t n" text-anchor="middle">web1</text></g><text x="611" y="82" class="t m" text-anchor="middle">sys.argv[2]</text></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>greet.py</b></span><button class="copy" type="button" data-copy="import sys
+if len(sys.argv) != 3:
+    print(&quot;Usage: python3 greet.py NAME SERVER&quot;)
+    sys.exit(1)
+print(f&quot;Hello {sys.argv[1]}, you are logged in to {sys.argv[2]}&quot;)">Copy</button></div><pre>import sys
+if len(sys.argv) != 3:
+    print("Usage: python3 greet.py NAME SERVER")
+    sys.exit(1)
+print(f"Hello {sys.argv[1]}, you are logged in to {sys.argv[2]}")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ python3 greet.py Asha web1
+Hello Asha, you are logged in to web1
+[student@alma1 day4]$ echo $?
+0
+[student@alma1 day4]$ python3 greet.py Asha
+Usage: python3 greet.py NAME SERVER
+[student@alma1 day4]$ echo $?
+1</pre></figure><p><code>sys.exit(1)</code> stops the script with exit code 1. Remember from Linux: 0 means success, anything else means a problem. <code>echo $?</code> shows it.</p><div class="nb real"><p class="nbt">In real jobs</p><p>Ansible and CI/CD pipelines read exit codes: 0 means "go on", anything else means "stop, something failed". cron does not check exit codes, so your script must also write its own report or log.</p></div></section><section class="sec" id="p4-sub"><h2>subprocess: run Linux commands from Python</h2><figure class="sh file"><div class="shc"><span>File: <b>run_cmd.py</b></span><button class="copy" type="button" data-copy="import subprocess
+result = subprocess.run([&quot;hostname&quot;], capture_output=True, text=True)
+print(&quot;Host name:&quot;, result.stdout.strip())
+print(&quot;Exit code:&quot;, result.returncode)
+result = subprocess.run([&quot;ls&quot;, &quot;/no-such-folder&quot;], capture_output=True, text=True)
+print(&quot;Exit code:&quot;, result.returncode)
+print(&quot;Error text:&quot;, result.stderr.strip())">Copy</button></div><pre>import subprocess
+result = subprocess.run(["hostname"], capture_output=True, text=True)
+print("Host name:", result.stdout.strip())
+print("Exit code:", result.returncode)
+result = subprocess.run(["ls", "/no-such-folder"], capture_output=True, text=True)
+print("Exit code:", result.returncode)
+print("Error text:", result.stderr.strip())</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day4]$ python3 run_cmd.py
+Host name: alma1
+Exit code: 0
+Exit code: 2
+Error text: ls: cannot access '/no-such-folder': No such file or directory</pre></figure><ul><li>Write the command as a list: <code>["ls", "-l", "/var/log"]</code>.</li><li><code>capture_output=True, text=True</code>: keep the output in Python, as normal text.</li><li><code>.stdout</code> the output, <code>.stderr</code> the errors, <code>.returncode</code> the exit code.</li></ul><div class="nb note"><p class="nbt">Note</p><p>If one bash line does the job, use bash. Use Python when you need decisions, loops and error handling around the commands.</p></div><div class="tbl cmdt"><table><thead><tr><th>Write</th><th>What it does</th></tr></thead><tbody><tr><td><code>try: / except ValueError:</code></td><td>plan for an error</td></tr><tr><td><code>except ValueError as err:</code></td><td>keep the message in err</td></tr><tr><td><code>finally:</code></td><td>runs always, at the end</td></tr><tr><td><code>import os</code></td><td>load a module</td></tr><tr><td><code>os.path.exists(p)</code></td><td>is it there?</td></tr><tr><td><code>sys.argv[1]</code></td><td>the first argument</td></tr><tr><td><code>sys.exit(1)</code></td><td>stop with exit code 1</td></tr><tr><td><code>subprocess.run([...], capture_output=True, text=True)</code></td><td>run a Linux command</td></tr></tbody></table></div></section><section class="sec" id="d4-words"><h2>Words to know</h2><dl class="words"><div><dt>traceback</dt><dd>the error report; read it bottom up</dd></div><div><dt>exception</dt><dd>an error that happens while the program runs</dd></div><div><dt>try / except</dt><dd>plan for an error</dd></div><div><dt>module</dt><dd>a toolbox of ready code you import</dd></div><div><dt>sys.argv</dt><dd>the words typed after the script name</dd></div><div><dt>exit code</dt><dd>0 = success, other = problem</dd></div><div><dt>subprocess</dt><dd>the module that runs Linux commands</dd></div></dl></section><section class="sec" id="d4-try"><h2>Try it yourself</h2><ol class="steps"><li>In the shell, cause a NameError, TypeError, ValueError, ZeroDivisionError, IndexError and KeyError on purpose. Read each last line aloud.</li><li>safe_divide(a, b): return a / b, but print a message and return None when b is 0.</li><li>Keep asking for a CPU limit until the user types a whole number from 1 to 100 (while True, try/except, break).</li><li>check_file.py PATH: print the size if it exists, else a message and exit code 1. Check with echo $?.</li><li>Run hostname, whoami and pwd from Python in a loop.</li><li>Commit day4.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Read errors bottom up.</li><li>Catch the error you expect, never except: pass.</li><li>Exit 0 for success.</li><li>Commands as a list.</li></ul></div><section class="sec" id="d4-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which line of a traceback tells you what went wrong?</span></summary><div><p>The last one.</p></div></details><details class="q"><summary><span>Which error does <code>int("abc")</code> give?</span></summary><div><p>ValueError.</p></div></details><details class="q"><summary><span><code>python3 greet.py Asha web1</code>: what is sys.argv[1]?</span></summary><div><p>"Asha".</p></div></details><details class="q"><summary><span>What does <code>.returncode</code> 0 mean?</span></summary><div><p>The command worked.</p></div></details></section><button class="donebtn" type="button" data-mark="4">Mark Day 4 as done</button><nav class="pager" aria-label="Days"><a href="#day-3"><small>Previous</small>Day 3: Logic & functions</a><a class="nx" href="#day-5"><small>Next</small>Day 5: Files & project</a></nav></div></section><section class="view" id="day-5" data-title="Python basics Day 5: Files &amp; project | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 5 of 5 · lab day</p><h1>Working with files and the mini automation project</h1><p class="one">Read and write files, cut lines into parts, count with a dictionary, and build the Spice Cart log checker.</p><ul class="toc"><li><a href="#day-5/p5-read" data-sec="p5-read">Reading a file</a></li><li><a href="#day-5/p5-write" data-sec="p5-write">Writing and appending</a></li><li><a href="#day-5/p5-split" data-sec="p5-split">Splitting lines, counting with a dict</a></li><li><a href="#day-5/p5-project" data-sec="p5-project">Mini project: the Spice Cart log checker</a></li><li><a href="#day-5/d5-try" data-sec="d5-try">Try it yourself</a></li><li><a href="#day-5/d5-check" data-sec="d5-check">Quick check</a></li></ul></div><section class="sec" id="p5-read"><h2>Reading a file</h2><p>Today's folder:</p><figure class="sh"><div class="shc"><span>Terminal on your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir -p ~/python-basics/day5
+cd ~/python-basics/day5">Copy</button></div><pre>mkdir -p ~/python-basics/day5
+cd ~/python-basics/day5</pre></figure><figure class="fig"><svg viewBox="0 0 720 135" role="img" aria-label="Input files come in, output files go out" class="dg"><defs><marker id="sa10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="20" width="150" height="40" rx="8"/><text x="85.0" y="45.0" class="t n" text-anchor="middle">servers.txt</text></g><g class="bx b0"><rect x="10" y="80" width="150" height="40" rx="8"/><text x="85.0" y="105.0" class="t n" text-anchor="middle">app.log</text></g><g class="bx solid"><rect x="270" y="40" width="180" height="60" rx="8"/><text x="360.0" y="75.0" class="t n" text-anchor="middle">your script</text></g><g class="bx b2"><rect x="560" y="20" width="150" height="40" rx="8"/><text x="635.0" y="45.0" class="t n" text-anchor="middle">report.txt</text></g><g class="bx b3"><rect x="560" y="80" width="150" height="40" rx="8"/><text x="635.0" y="105.0" class="t n" text-anchor="middle">history.log</text></g><line x1="160" y1="40" x2="268" y2="60" marker-end="url(#sa10)" class="ar "/><text x="210" y="40" class="t lab" text-anchor="middle">read</text><line x1="160" y1="100" x2="268" y2="82" marker-end="url(#sa10)" class="ar "/><line x1="450" y1="60" x2="558" y2="40" marker-end="url(#sa10)" class="ar "/><text x="505" y="40" class="t lab" text-anchor="middle">write "w"</text><line x1="450" y1="82" x2="558" y2="100" marker-end="url(#sa10)" class="ar "/><text x="505" y="110" class="t lab" text-anchor="middle">append "a"</text></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>servers.txt</b></span><button class="copy" type="button" data-copy="web1
+web2
+db1">Copy</button></div><pre>web1
+web2
+db1</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>read_servers.py</b></span><button class="copy" type="button" data-copy="with open(&quot;servers.txt&quot;) as f:
+    for line in f:
+        name = line.strip()
+        print(&quot;Checking&quot;, name)">Copy</button></div><pre>with open("servers.txt") as f:
+    for line in f:
+        name = line.strip()
+        print("Checking", name)</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day5]$ python3 read_servers.py
+Checking web1
+Checking web2
+Checking db1</pre></figure><ul><li><code>open()</code> opens the file; <code>with</code> closes it for you when the block ends, even after an error.</li><li><code>for line in f</code> gives one line at a time. Each line ends with a new-line; <code>strip()</code> removes it.</li><li>A file that is not there gives <b>FileNotFoundError</b>.</li></ul></section><section class="sec" id="p5-write"><h2>Writing and appending</h2><div class="tbl"><table><thead><tr><th>Mode</th><th>Meaning</th><th>If the file exists</th><th>If not</th></tr></thead><tbody><tr><td>"r" (default)</td><td>read</td><td>reads it</td><td>FileNotFoundError</td></tr><tr><td>"w"</td><td>write</td><td><b>empties it first!</b></td><td>creates it</td></tr><tr><td>"a"</td><td>append</td><td>adds at the end</td><td>creates it</td></tr></tbody></table></div><figure class="sh file"><div class="shc"><span>File: <b>write_demo.py</b></span><button class="copy" type="button" data-copy="with open(&quot;checks.txt&quot;, &quot;w&quot;) as f:
+    f.write(&quot;web1 OK\n&quot;)
+    f.write(&quot;web2 OK\n&quot;)
+with open(&quot;checks.txt&quot;, &quot;a&quot;) as f:
+    f.write(&quot;db1 WARNING\n&quot;)">Copy</button></div><pre>with open("checks.txt", "w") as f:
+    f.write("web1 OK\n")
+    f.write("web2 OK\n")
+with open("checks.txt", "a") as f:
+    f.write("db1 WARNING\n")</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day5]$ python3 write_demo.py
+[student@alma1 day5]$ python3 write_demo.py
+[student@alma1 day5]$ cat checks.txt
+web1 OK
+web2 OK
+db1 WARNING</pre></figure><p>We ran it twice and still have 3 lines, not 6: <code>"w"</code> empties the file every time. <code>write()</code> does not add a new-line by itself: put <code>\n</code> at the end.</p><div class="nb careful"><p class="nbt">Careful</p><p>"w" deletes everything in the file without asking. Use "a" to keep a history.</p></div></section><section class="sec" id="p5-split"><h2>Splitting lines, counting with a dict</h2><figure class="out"><div class="oc">Python shell: type the lines after &gt;&gt;&gt;</div><pre>&gt;&gt;&gt; line = "web1,192.168.56.10,45"
+&gt;&gt;&gt; line.split(",")
+['web1', '192.168.56.10', '45']
+&gt;&gt;&gt; log = "2026-10-21 09:05:17 ERROR database connection refused"
+&gt;&gt;&gt; log.split(maxsplit=3)
+['2026-10-21', '09:05:17', 'ERROR', 'database connection refused']</pre></figure><p><code>split(",")</code> cuts at commas; <code>split()</code> cuts at spaces; <code>maxsplit=3</code> cuts only at the first three spaces, so the message stays in one piece.</p><p>To count many kinds of things, use a dict: the key is the thing, the value is how many times you saw it.</p><figure class="sh file"><div class="shc"><span>File: <b>count_levels.py</b></span><button class="copy" type="button" data-copy="levels = [&quot;INFO&quot;, &quot;ERROR&quot;, &quot;INFO&quot;, &quot;WARNING&quot;, &quot;ERROR&quot;, &quot;INFO&quot;]
+counts = {}
+for level in levels:
+    counts[level] = counts.get(level, 0) + 1
+print(counts)">Copy</button></div><pre>levels = ["INFO", "ERROR", "INFO", "WARNING", "ERROR", "INFO"]
+counts = {}
+for level in levels:
+    counts[level] = counts.get(level, 0) + 1
+print(counts)</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day5]$ python3 count_levels.py
+{'INFO': 3, 'ERROR': 2, 'WARNING': 1}</pre></figure><p><code>counts.get(level, 0)</code> gives the count so far, or 0 the first time. This one line is one of the most useful patterns in scripting.</p></section><section class="sec" id="p5-project"><h2>Mini project: the Spice Cart log checker</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Your team lead: "Every morning someone opens the Spice Cart log and counts the errors by hand. Write a script that takes the log file name, counts INFO, WARNING and ERROR, lists the different error messages, saves report.txt, and exits with code 1 if there were errors."</p></div><p><b>1. Understand.</b> A sample log: date, time, level, message on each line.</p><figure class="sh file"><div class="shc"><span>File: <b>app.log</b></span><button class="copy" type="button" data-copy="2026-10-21 09:00:01 INFO server started on port 8000
+2026-10-21 09:00:05 INFO GET /api/products 200
+2026-10-21 09:01:12 INFO GET /api/products/7 200
+2026-10-21 09:02:40 WARNING slow response 2.4s on /api/cart
+2026-10-21 09:03:02 INFO POST /api/cart 201
+2026-10-21 09:05:17 ERROR database connection refused
+2026-10-21 09:05:20 ERROR database connection refused
+2026-10-21 09:05:31 INFO database reconnected
+2026-10-21 09:07:45 INFO GET /api/products 200
+2026-10-21 09:09:03 WARNING disk usage 82% on /var
+2026-10-21 09:11:28 ERROR payment gateway timeout
+2026-10-21 09:12:00 INFO POST /api/orders 201">Copy</button></div><pre>2026-10-21 09:00:01 INFO server started on port 8000
+2026-10-21 09:00:05 INFO GET /api/products 200
+2026-10-21 09:01:12 INFO GET /api/products/7 200
+2026-10-21 09:02:40 WARNING slow response 2.4s on /api/cart
+2026-10-21 09:03:02 INFO POST /api/cart 201
+2026-10-21 09:05:17 ERROR database connection refused
+2026-10-21 09:05:20 ERROR database connection refused
+2026-10-21 09:05:31 INFO database reconnected
+2026-10-21 09:07:45 INFO GET /api/products 200
+2026-10-21 09:09:03 WARNING disk usage 82% on /var
+2026-10-21 09:11:28 ERROR payment gateway timeout
+2026-10-21 09:12:00 INFO POST /api/orders 201</pre></figure><p>By hand: 7 INFO, 2 WARNING, 3 ERROR lines, 2 different error messages. The script must find the same.</p><p><b>2. Plan.</b> One small function for each step:</p><figure class="fig"><svg viewBox="0 0 720 160" role="img" aria-label="The log checker: one small function per step" class="dg"><defs><marker id="sa11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="10" width="210" height="56" rx="8"/><text x="115.0" y="34.5" class="t n" text-anchor="middle">log file given and found?</text><text x="115.0" y="51.5" class="t s" text-anchor="middle">no: message, exit 2</text></g><g class="bx b1"><rect x="250" y="10" width="210" height="56" rx="8"/><text x="355.0" y="34.5" class="t n" text-anchor="middle">read_lines()</text><text x="355.0" y="51.5" class="t s" text-anchor="middle">the non-empty lines</text></g><line x1="220" y1="38" x2="248" y2="38" marker-end="url(#sa11)" class="ar "/><g class="bx b2"><rect x="490" y="10" width="210" height="56" rx="8"/><text x="595.0" y="34.5" class="t n" text-anchor="middle">parse()</text><text x="595.0" y="51.5" class="t s" text-anchor="middle">each line into a dict</text></g><line x1="460" y1="38" x2="488" y2="38" marker-end="url(#sa11)" class="ar "/><g class="bx b3"><rect x="10" y="100" width="210" height="56" rx="8"/><text x="115.0" y="124.5" class="t n" text-anchor="middle">count_levels()</text><text x="115.0" y="141.5" class="t s" text-anchor="middle">error_messages()</text></g><g class="bx b0"><rect x="250" y="100" width="210" height="56" rx="8"/><text x="355.0" y="124.5" class="t n" text-anchor="middle">write_report()</text><text x="355.0" y="141.5" class="t s" text-anchor="middle">report.txt</text></g><line x1="220" y1="128" x2="248" y2="128" marker-end="url(#sa11)" class="ar "/><g class="bx solid"><rect x="490" y="100" width="210" height="56" rx="8"/><text x="595.0" y="124.5" class="t n" text-anchor="middle">exit 1 if errors</text><text x="595.0" y="141.5" class="t s" text-anchor="middle">else exit 0</text></g><line x1="460" y1="128" x2="488" y2="128" marker-end="url(#sa11)" class="ar "/><path d="M565 66 L565 80 L115 80 L115 98" marker-end="url(#sa11)" class="ar "/></svg></figure><p><b>3. Code.</b> You know almost every line of it:</p><figure class="sh file"><div class="shc"><span>File: <b>log_check.py</b></span><button class="copy" type="button" data-copy="#!/usr/bin/env python3
+# log_check.py - count INFO, WARNING and ERROR lines in a Spice Cart log
+# Usage: python3 log_check.py LOGFILE
+# Exit code: 0 = no errors, 1 = errors found, 2 = could not run
+import os
+import sys
+
+REPORT = &quot;report.txt&quot;
+
+
+def read_lines(path):
+    lines = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                lines.append(line)
+    return lines
+
+
+def parse(line):
+    parts = line.split(maxsplit=3)
+    if len(parts) &lt; 4:
+        return None
+    return {&quot;time&quot;: parts[0] + &quot; &quot; + parts[1], &quot;level&quot;: parts[2], &quot;message&quot;: parts[3]}
+
+
+def count_levels(entries):
+    counts = {&quot;INFO&quot;: 0, &quot;WARNING&quot;: 0, &quot;ERROR&quot;: 0}
+    for e in entries:
+        counts[e[&quot;level&quot;]] = counts.get(e[&quot;level&quot;], 0) + 1
+    return counts
+
+
+def error_messages(entries):
+    messages = set()
+    for e in entries:
+        if e[&quot;level&quot;] == &quot;ERROR&quot;:
+            messages.add(e[&quot;message&quot;])
+    return sorted(messages)
+
+
+def write_report(log_path, counts, errors):
+    with open(REPORT, &quot;w&quot;) as f:
+        f.write(f&quot;Log report for {log_path}\n&quot;)
+        for level in counts:
+            f.write(f&quot;{level}: {counts[level]}\n&quot;)
+        if errors:
+            f.write(&quot;Errors seen:\n&quot;)
+            for msg in errors:
+                f.write(f&quot;  - {msg}\n&quot;)
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(&quot;Usage: python3 log_check.py LOGFILE&quot;)
+        sys.exit(2)
+    log_path = sys.argv[1]
+    if not os.path.exists(log_path):
+        print(&quot;Log file not found:&quot;, log_path)
+        sys.exit(2)
+    entries = []
+    for line in read_lines(log_path):
+        entry = parse(line)
+        if entry is None:
+            print(&quot;Skipping a broken line:&quot;, line)
+            continue
+        entries.append(entry)
+    counts = count_levels(entries)
+    errors = error_messages(entries)
+    write_report(log_path, counts, errors)
+    print(f&quot;Checked {len(entries)} lines: {counts[&#x27;ERROR&#x27;]} errors, {counts[&#x27;WARNING&#x27;]} warnings&quot;)
+    print(&quot;Report written to&quot;, REPORT)
+    if counts[&quot;ERROR&quot;] &gt; 0:
+        sys.exit(1)
+
+
+main()">Copy</button></div><pre>#!/usr/bin/env python3
+# log_check.py - count INFO, WARNING and ERROR lines in a Spice Cart log
+# Usage: python3 log_check.py LOGFILE
+# Exit code: 0 = no errors, 1 = errors found, 2 = could not run
+import os
+import sys
+
+REPORT = "report.txt"
+
+
+def read_lines(path):
+    lines = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                lines.append(line)
+    return lines
+
+
+def parse(line):
+    parts = line.split(maxsplit=3)
+    if len(parts) &lt; 4:
+        return None
+    return {"time": parts[0] + " " + parts[1], "level": parts[2], "message": parts[3]}
+
+
+def count_levels(entries):
+    counts = {"INFO": 0, "WARNING": 0, "ERROR": 0}
+    for e in entries:
+        counts[e["level"]] = counts.get(e["level"], 0) + 1
+    return counts
+
+
+def error_messages(entries):
+    messages = set()
+    for e in entries:
+        if e["level"] == "ERROR":
+            messages.add(e["message"])
+    return sorted(messages)
+
+
+def write_report(log_path, counts, errors):
+    with open(REPORT, "w") as f:
+        f.write(f"Log report for {log_path}\n")
+        for level in counts:
+            f.write(f"{level}: {counts[level]}\n")
+        if errors:
+            f.write("Errors seen:\n")
+            for msg in errors:
+                f.write(f"  - {msg}\n")
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 log_check.py LOGFILE")
+        sys.exit(2)
+    log_path = sys.argv[1]
+    if not os.path.exists(log_path):
+        print("Log file not found:", log_path)
+        sys.exit(2)
+    entries = []
+    for line in read_lines(log_path):
+        entry = parse(line)
+        if entry is None:
+            print("Skipping a broken line:", line)
+            continue
+        entries.append(entry)
+    counts = count_levels(entries)
+    errors = error_messages(entries)
+    write_report(log_path, counts, errors)
+    print(f"Checked {len(entries)} lines: {counts['ERROR']} errors, {counts['WARNING']} warnings")
+    print("Report written to", REPORT)
+    if counts["ERROR"] &gt; 0:
+        sys.exit(1)
+
+
+main()</pre></figure><div class="nb note"><p class="nbt">New small things</p><ul><li><code>if line:</code> is False when the line is empty.</li><li><code>entry is None</code> checks for "nothing here".</li><li><code>messages.add(x)</code> puts x into a set.</li><li><code>not os.path.exists(f)</code> is True when the file is missing.</li></ul></div><p><b>4. Run and test</b>: once with a good log, then with the problem cases. For the last test, make a log with one broken line:</p><figure class="sh file"><div class="shc"><span>File: <b>quiet.log</b></span><button class="copy" type="button" data-copy="2026-10-21 10:00:00 INFO all good
+oops
+2026-10-21 10:05:00 INFO still good">Copy</button></div><pre>2026-10-21 10:00:00 INFO all good
+oops
+2026-10-21 10:05:00 INFO still good</pre></figure><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day5]$ python3 log_check.py app.log
+Checked 12 lines: 3 errors, 2 warnings
+Report written to report.txt
+[student@alma1 day5]$ echo $?
+1
+[student@alma1 day5]$ cat report.txt
+Log report for app.log
+INFO: 7
+WARNING: 2
+ERROR: 3
+Errors seen:
+  - database connection refused
+  - payment gateway timeout
+[student@alma1 day5]$ python3 log_check.py
+Usage: python3 log_check.py LOGFILE
+[student@alma1 day5]$ echo $?
+2
+[student@alma1 day5]$ python3 log_check.py today.log
+Log file not found: today.log
+[student@alma1 day5]$ echo $?
+2
+[student@alma1 day5]$ python3 log_check.py quiet.log
+Skipping a broken line: oops
+Checked 2 lines: 0 errors, 0 warnings
+Report written to report.txt
+[student@alma1 day5]$ echo $?
+0</pre></figure><p>Every case gives a clear message and the right exit code. Make it a real tool and run it every hour with cron (Linux module):</p><figure class="out"><div class="oc">Run it on your VM</div><pre>[student@alma1 day5]$ chmod +x log_check.py
+[student@alma1 day5]$ ./log_check.py app.log
+Checked 12 lines: 3 errors, 2 warnings
+Report written to report.txt</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>crontab -e (one line)</b></span><button class="copy" type="button" data-copy="0 * * * * cd /home/student/python-basics/day5 &amp;&amp; ./log_check.py app.log &gt;&gt; check_history.log 2&gt;&amp;1">Copy</button></div><pre>0 * * * * cd /home/student/python-basics/day5 &amp;&amp; ./log_check.py app.log &gt;&gt; check_history.log 2&gt;&amp;1</pre></figure><div class="nb real"><p class="nbt">In real jobs</p><p>This is a real pattern: a small script checks something, writes a report, and its exit code tells the next tool what to do. In CI/CD a pipeline stops when a check exits with 1.</p></div><div class="tbl"><table><thead><tr><th>Next</th><th>Where Python comes back</th></tr></thead><tbody><tr><td>AWS module</td><td>boto3, the AWS library for Python (it needs Python 3.10 or newer, so you add Python 3.12 there)</td></tr><tr><td>Docker module</td><td>the Spice Cart API in a container is a Python program</td></tr><tr><td>CI/CD module</td><td>pipelines run Python tests and read their exit codes</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Write</th><th>What it does</th></tr></thead><tbody><tr><td><code>with open("f.txt") as f:</code></td><td>open a file, closed automatically</td></tr><tr><td><code>for line in f:</code></td><td>one line at a time</td></tr><tr><td><code>open("f.txt", "w") / "a"</code></td><td>write (empties first) / append</td></tr><tr><td><code>f.write("text\n")</code></td><td>write a line</td></tr><tr><td><code>line.split(",")</code></td><td>cut into a list</td></tr><tr><td><code>d[k] = d.get(k, 0) + 1</code></td><td>count with a dict</td></tr><tr><td><code>chmod +x script.py</code></td><td>make it runnable</td></tr></tbody></table></div></section><section class="sec" id="d5-words"><h2>Words to know</h2><dl class="words"><div><dt>open()</dt><dd>opens a file to read or write</dd></div><div><dt>with</dt><dd>closes the file automatically</dd></div><div><dt>mode</dt><dd>"r" read, "w" write, "a" append</dd></div><div><dt>split()</dt><dd>cuts a string into a list</dd></div><div><dt>shebang</dt><dd>the first line #!/usr/bin/env python3</dd></div><div><dt>report</dt><dd>a file a script writes for people to read</dd></div></dl></section><section class="sec" id="d5-try"><h2>Try it yourself</h2><ol class="steps"><li>Build app.log and log_check.py and run all four tests. Check echo $? each time.</li><li>count_lines.py FILE: print how many lines it has. Compare with <code>wc -l</code>.</li><li>Count how many times each IP appears in ["10.0.0.5", "10.0.0.7", "10.0.0.5", "10.0.0.9"].</li><li>history.py: append the date and "check ran" to history.log each run.</li><li>Add a check: if WARNING is more than 5, print "too many warnings".</li><li>Commit day5. Your module is done!</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Always use with open().</li><li>"w" empties the file.</li><li>Count with d.get(k, 0) + 1.</li><li>Small functions, clear exit codes.</li></ul></div><section class="sec" id="d5-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which mode keeps the old lines and adds new ones?</span></summary><div><p>"a" (append).</p></div></details><details class="q"><summary><span>What does <code>"a,b,c".split(",")</code> give?</span></summary><div><p>['a', 'b', 'c'].</p></div></details><details class="q"><summary><span>Why does log_check.py exit with 1 when it finds errors?</span></summary><div><p>So a pipeline, Ansible or another script knows something is wrong.</p></div></details><details class="q"><summary><span>What does <code>with</code> do for you?</span></summary><div><p>Closes the file automatically.</p></div></details></section><button class="donebtn" type="button" data-mark="5">Mark Day 5 as done</button><nav class="pager" aria-label="Days"><a href="#day-4"><small>Previous</small>Day 4: Errors & the OS</a><a class="nx" href="#ref"><small>Next</small>Quick reference</a></nav></div></section><section class="view ref" id="ref" data-title="Python basics quick reference | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Quick reference</p><h1>Everything on one page</h1><p class="one">The tools of each day, and every word from the five days.</p></div><h2>Day 1: Variables & types</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>python3 --version</code></td><td>which Python you have</td></tr><tr><td><code>python3 file.py</code></td><td>run a script</td></tr><tr><td><code>print(a, b)</code></td><td>show values, with a space between</td></tr><tr><td><code># text</code></td><td>a comment</td></tr><tr><td><code>type(x)</code></td><td>the type of a value</td></tr><tr><td><code>input("Question: ")</code></td><td>ask the user (gives text)</td></tr><tr><td><code>int(x) / float(x) / str(x)</code></td><td>change the type</td></tr><tr><td><code>f"Hi {name}"</code></td><td>build text with values</td></tr><tr><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td>compare (True or False)</td></tr></tbody></table></div><h2>Day 2: Collections</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>[a, b, c]</code></td><td>a list</td></tr><tr><td><code>lst[0] / lst[-1]</code></td><td>first / last item</td></tr><tr><td><code>lst.append(x)</code></td><td>add at the end</td></tr><tr><td><code>len(x)</code></td><td>how many items</td></tr><tr><td><code>{"k": v}</code></td><td>a dict</td></tr><tr><td><code>d["k"] / d.get("k", default)</code></td><td>value of a key</td></tr><tr><td><code>d["k"] = v</code></td><td>add or change a pair</td></tr><tr><td><code>(a, b)</code></td><td>a tuple</td></tr><tr><td><code>set(lst)</code></td><td>unique values</td></tr></tbody></table></div><h2>Day 3: Logic & functions</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>if x: / elif y: / else:</code></td><td>decisions</td></tr><tr><td><code>and / or / not</code></td><td>combine questions</td></tr><tr><td><code>for item in lst:</code></td><td>repeat for each item</td></tr><tr><td><code>range(1, 6)</code></td><td>1 2 3 4 5</td></tr><tr><td><code>while condition:</code></td><td>repeat as long as the condition is True</td></tr><tr><td><code>break / continue</code></td><td>stop / next round</td></tr><tr><td><code>def name(a, b):</code></td><td>make a function</td></tr><tr><td><code>return value</code></td><td>give a value back</td></tr></tbody></table></div><h2>Day 4: Errors & the OS</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>try: / except ValueError:</code></td><td>plan for an error</td></tr><tr><td><code>except ValueError as err:</code></td><td>keep the message in err</td></tr><tr><td><code>finally:</code></td><td>runs always, at the end</td></tr><tr><td><code>import os</code></td><td>load a module</td></tr><tr><td><code>os.path.exists(p)</code></td><td>is it there?</td></tr><tr><td><code>sys.argv[1]</code></td><td>the first argument</td></tr><tr><td><code>sys.exit(1)</code></td><td>stop with exit code 1</td></tr><tr><td><code class="long">subprocess.run([...], capture_output=True, text=True)</code></td><td>run a Linux command</td></tr></tbody></table></div><h2>Day 5: Files & project</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>with open("f.txt") as f:</code></td><td>open a file, closed automatically</td></tr><tr><td><code>for line in f:</code></td><td>one line at a time</td></tr><tr><td><code>open("f.txt", "w") / "a"</code></td><td>write (empties first) / append</td></tr><tr><td><code>f.write("text\n")</code></td><td>write a line</td></tr><tr><td><code>line.split(",")</code></td><td>cut into a list</td></tr><tr><td><code>d[k] = d.get(k, 0) + 1</code></td><td>count with a dict</td></tr><tr><td><code>chmod +x script.py</code></td><td>make it runnable</td></tr></tbody></table></div><h2>All the words</h2><dl class="words"><div><dt>argument <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a value you give to a function</dd></div><div><dt>bool <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>True or False</dd></div><div><dt>comment <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a note after # that Python ignores</dd></div><div><dt>condition <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a question that is True or False</dd></div><div><dt>data type <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>the kind of value: str, int, float, bool</dd></div><div><dt>dict <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>key: value pairs inside { }</dd></div><div><dt>dry run <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>following the code by hand, tracking the variables</dd></div><div><dt>exception <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>an error that happens while the program runs</dd></div><div><dt>exit code <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>0 = success, other = problem</dd></div><div><dt>f-string <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>text with f in front; {name} is filled in</dd></div><div><dt>function <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a named set of steps</dd></div><div><dt>indentation <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>the spaces at the start of a line</dd></div><div><dt>index <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>the position of an item, from 0</dd></div><div><dt>key <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>the name you use to find a value in a dict</dd></div><div><dt>list <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>values in order, inside [ ], can change</dd></div><div><dt>loop <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>lines that repeat</dd></div><div><dt>method <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a tool used with a dot: servers.append("x")</dd></div><div><dt>mode <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>"r" read, "w" write, "a" append</dd></div><div><dt>module <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>a toolbox of ready code you import</dd></div><div><dt>None <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>Python's value for "nothing here"</dd></div><div><dt>open() <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>opens a file to read or write</dd></div><div><dt>program <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a list of steps for the computer</dd></div><div><dt>pseudo-code <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>the plan, in plain English</dd></div><div><dt>report <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>a file a script writes for people to read</dd></div><div><dt>return <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>the value a function gives back</dd></div><div><dt>script <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a Python program saved in a .py file</dd></div><div><dt>set <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>unique values, no order</dd></div><div><dt>shebang <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>the first line #!/usr/bin/env python3</dd></div><div><dt>split() <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>cuts a string into a list</dd></div><div><dt>string <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>text, inside quotes</dd></div><div><dt>subprocess <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>the module that runs Linux commands</dd></div><div><dt>sys.argv <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>the words typed after the script name</dd></div><div><dt>traceback <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>the error report; read it bottom up</dd></div><div><dt>try / except <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>plan for an error</dd></div><div><dt>tuple <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>fixed values inside ( )</dd></div><div><dt>variable <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a name that holds a value</dd></div><div><dt>with <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>closes the file automatically</dd></div></dl></div></section></main><footer class="foot"><div class="in"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span>Python basics · Student notes · DevOps Infrastructure Specialist · Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span></div></footer><script>
+(function(){
+  var P = 'st-python.';
+  function get(k){ try { return localStorage.getItem(P + k); } catch(e) { return null; } }
+  function put(k, v){ try { if (v === null) localStorage.removeItem(P + k); else localStorage.setItem(P + k, v); } catch(e) {} }
+  var root = document.documentElement, tb = document.getElementById('themeBtn');
+  function cur(){ var t = root.getAttribute('data-theme'); if (t) return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  function apply(t){ if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); tb.textContent = cur() === 'dark' ? 'Light mode' : 'Dark mode'; }
+  apply(get('theme'));
+  tb.addEventListener('click', function(){ var n = cur() === 'dark' ? 'light' : 'dark'; put('theme', n); apply(n); });
+  var views = [].slice.call(document.querySelectorAll('.view')), links = [].slice.call(document.querySelectorAll('.strip a'));
+  function show(id, sec){
+    var v = document.getElementById(id); if (!v || !v.classList.contains('view')) v = document.getElementById('home');
+    views.forEach(function(x){ x.classList.toggle('on', x === v); });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + v.id);
+      if (a.classList.contains('on')) { try { a.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch(e) {} } });
+    document.title = v.getAttribute('data-title');
+    var el = sec ? document.getElementById(sec) : null;
+    function go(){ if (el) el.scrollIntoView(); else window.scrollTo(0, 0); }
+    go(); setTimeout(go, 0);
+  }
+  function route(){
+    var h = decodeURIComponent(location.hash.slice(1)) || 'home', parts = h.split('/');
+    var el = document.getElementById(parts[0]);
+    if (el && !el.classList.contains('view')) { var v = el.closest('.view'); if (v) { show(v.id, parts[0]); return; } }
+    show(parts[0], parts[1]);
+  }
+  window.addEventListener('hashchange', route);
+  document.querySelectorAll('a[data-sec]').forEach(function(a){
+    a.addEventListener('click', function(e){ var el = document.getElementById(a.getAttribute('data-sec'));
+      if (el) { e.preventDefault(); el.scrollIntoView({behavior: 'smooth'}); history.replaceState(null, '', a.getAttribute('href')); } });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.copy'); if (!b) return;
+    var txt = b.getAttribute('data-copy');
+    function ok(){ b.textContent = 'Copied'; b.classList.add('ok'); setTimeout(function(){ b.textContent = 'Copy'; b.classList.remove('ok'); }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ fb(txt); ok(); }); else { fb(txt); ok(); }
+  });
+  function fb(t){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch(e) {} document.body.removeChild(a); }
+  var N = 5;
+  function state(){
+    var n = 0;
+    for (var d = 1; d <= N; d++) {
+      var done = get('day.' + d) === '1'; if (done) n++;
+      document.querySelectorAll('[data-day="' + d + '"]').forEach(function(x){ x.classList.toggle('done', done); });
+      var b = document.querySelector('.donebtn[data-mark="' + d + '"]');
+      if (b) { b.classList.toggle('is', done); b.textContent = done ? '✓ Day ' + d + ' done' : 'Mark Day ' + d + ' as done'; }
+    }
+    var pb = document.getElementById('progBar'); if (pb) pb.style.width = Math.round(n * 100 / N) + '%';
+    var pt = document.getElementById('progTxt'); if (pt) pt.textContent = n + ' of ' + N + ' days done';
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest('.donebtn'); if (!b) return;
+    var d = b.getAttribute('data-mark'); put('day.' + d, get('day.' + d) === '1' ? null : '1'); state(); });
+  state(); route();
+  window.addEventListener('load', function(){ setTimeout(route, 0); });
+})();
+</script></body></html>

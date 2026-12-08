@@ -1,0 +1,1751 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CI/CD | Student notes | Synnefo Solutions</title><meta name="description" content="Student notes for Module 08 (CI/CD with GitHub Actions and Jenkins) of the DevOps Infrastructure Specialist course. Prepared by Sreejith MS, Synnefo Solutions."><meta name="author" content="Sreejith MS"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"><style>:root{--fhead:"Mona Sans",-apple-system,"Segoe UI",Arial,sans-serif;--fbody:"Mona Sans",-apple-system,"Segoe UI","Noto Sans",Arial,sans-serif;--fmono:"Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--bg:#ffffff;--bg2:#f6f8fa;--bg3:#eaeef2;--fg:#1f2328;--head:#1f2328;--muted:#59636e;--line:#d1d9e0;--brand:#1f883d;--brand2:#0969da;--onbrand:#ffffff;--bar:#1f2328;--barfg:#ffffff;--barline:#32383f;--link:#0969da;--code:#f6f8fa;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--bg2:#151b23;--bg3:#212830;--fg:#d1d7e0;--head:#f0f6fc;--muted:#9198a1;--line:#3d444d;--brand:#3fb950;--brand2:#4493f8;--onbrand:#0d1117;--bar:#010409;--barfg:#f0f6fc;--barline:#3d444d;--link:#4493f8;--code:#151b23;color-scheme:dark}}:root[data-theme="dark"]{--bg:#0d1117;--bg2:#151b23;--bg3:#212830;--fg:#d1d7e0;--head:#f0f6fc;--muted:#9198a1;--line:#3d444d;--brand:#3fb950;--brand2:#4493f8;--onbrand:#0d1117;--bar:#010409;--barfg:#f0f6fc;--barline:#3d444d;--link:#4493f8;--code:#151b23;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 var(--fbody);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1,h2,h3{font-family:var(--fhead);color:var(--head);line-height:1.22}
+code,kbd,pre{font-family:var(--fmono)}
+code{font-size:.9em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.03em .3em}
+kbd{font-size:.84em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--bg)}
+.skip{position:absolute;left:-999px;top:0;background:var(--brand);color:var(--onbrand);padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+/* top bar */
+.top{background:var(--bar);color:var(--barfg);border-bottom:1px solid var(--barline)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--barfg)}
+.brand:hover{text-decoration:none}
+.logo{display:block;height:38px;aspect-ratio:518/218;background:#fff var(--logo) center/88% no-repeat;border-radius:5px;border:1px solid rgba(0,0,0,.08)}
+.bt{display:flex;flex-direction:column;line-height:1.15}
+.bt b{font-family:var(--fhead);font-size:19px}
+.bt small{font-size:13px;opacity:.8}
+.top .sp{flex:1}
+.by{font-size:14px;opacity:.9}
+.by b{font-weight:700}
+#themeBtn{font:600 13.5px var(--fbody);color:var(--barfg);background:transparent;border:1px solid var(--barline);border-radius:20px;padding:4px 12px;cursor:pointer}
+/* day strip */
+.strip{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.strip .in{max-width:1100px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:thin}
+.strip a{flex:none;padding:10px 12px;color:var(--muted);font-weight:600;font-size:14.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.strip a:hover{color:var(--fg);text-decoration:none}
+.strip a.on{color:var(--head);border-bottom-color:var(--brand)}
+.strip a .ok{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:2px;background:transparent}
+.strip a.done .ok{background:var(--brand2)}
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:780px;margin:0 auto;padding:22px 20px 40px}
+/* home */
+.hero{padding:30px 0 6px}
+.hero .kick{font-size:14px;font-weight:700;color:var(--brand);margin:0 0 6px}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{font-size:18px;color:var(--muted);margin:0 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14.5px}
+.facts li b{color:var(--head)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.how div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;min-width:0}
+.how b{display:block;color:var(--head);font-size:16px;margin-bottom:2px}
+.days{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.days a{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);background:var(--bg);min-width:0}
+.days a:hover{border-color:var(--brand);text-decoration:none}
+.days .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg3);color:var(--head);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fhead)}
+.days .done .n{background:var(--brand2);color:#fff}
+.days .tx{min-width:0}
+.days .tx b{display:block;color:var(--head);font-size:16px;line-height:1.3}
+.days .tx span{font-size:14px;color:var(--muted)}
+.days .lab .n{border:2px dashed var(--brand)}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap;font-size:15px}
+.prog .pb{flex:1;min-width:140px;height:9px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.prog .pb i{display:block;height:100%;width:0;background:var(--brand2);transition:width .3s}
+/* day page */
+.dhead .dn{font-size:14px;font-weight:700;color:var(--brand);margin:6px 0 2px}
+.dhead h1{font-size:33px;margin:0 0 8px}
+.dhead .one{font-size:18px;color:var(--muted);margin:0 0 12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.toc a{display:block;font-size:14px;border:1px solid var(--line);border-radius:16px;padding:1px 10px;color:var(--fg);background:var(--bg2)}
+.toc a:hover{border-color:var(--brand);text-decoration:none}
+.sec h2{font-size:25px;margin:30px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line)}
+.sec h3{font-size:19px;margin:20px 0 6px}
+.sec p,.sec li{max-width:44em}
+.sec ul,.sec ol{padding-left:22px}
+.sec li{margin:4px 0}
+.tbl{overflow-x:auto;margin:12px 0}
+.tbl table{border-collapse:collapse;font-size:15px;min-width:60%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2);color:var(--head)}
+.cmdt td:first-child code{white-space:nowrap}
+.cmdt td:first-child code.long{white-space:normal}
+figure{margin:14px 0}
+.sh,.out{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%}
+.sh .shc,.out .oc{display:flex;align-items:center;gap:10px;padding:4px 10px;background:var(--bg3);font-size:13.5px;color:var(--muted)}
+.sh .shc span{min-width:0;overflow-wrap:anywhere}
+.sh pre{margin:0;padding:10px 14px;background:#1e2229;color:#e8ecf1;font-size:14.5px;line-height:1.5;overflow-x:auto}
+.sh.file pre{background:var(--code);color:var(--fg)}
+.out pre{margin:0;padding:10px 14px;background:var(--code);color:var(--fg);font-size:14px;line-height:1.5;overflow-x:auto}
+.copy{margin-left:auto;font:600 12.5px var(--fbody);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:0 9px;cursor:pointer}
+.copy.ok{border-color:var(--brand2)}
+.nb{border-left:5px solid var(--brand2);background:var(--bg2);border-radius:0 8px 8px 0;padding:8px 14px;margin:14px 0;max-width:44em}
+.nb p{margin:5px 0}
+.nb .nbt{font-weight:700;color:var(--head);margin:0}
+.nb.remember{border-color:var(--brand)}
+.nb.careful{border-color:#d13212;background:color-mix(in srgb,#d13212 7%,var(--bg))}
+.nb.real{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 7%,var(--bg))}
+.nb ul{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.flow span{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-weight:600;font-size:15px}
+.flow i{font-style:normal;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cmp > div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.cmp .ct{font-weight:700;color:var(--head);margin:2px 0}
+.steps{counter-reset:s;list-style:none;padding-left:0!important}
+.steps > li{counter-increment:s;position:relative;padding-left:36px;margin:10px 0!important}
+.steps > li:before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--brand);color:var(--onbrand);
+  font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin:10px 0}
+.words div{border-bottom:1px solid var(--line);padding:4px 0;min-width:0}
+.words dt{font-weight:700;color:var(--head)}
+.words dd{margin:0;font-size:15px}
+details.q{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.q > summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none;display:flex;gap:10px}
+details.q > summary::-webkit-details-marker{display:none}
+details.q > summary > span{flex:1;min-width:0}
+details.q > summary:before{content:"?";flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand2);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+details.q[open] > summary{color:var(--head)}
+details.q > div{padding:0 12px 6px 44px}
+.donebtn{font:600 15px var(--fbody);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer;margin:22px 0 0}
+.donebtn.is{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:26px 0 0;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.pager a{display:block;max-width:48%;min-width:0}
+.pager small{display:block;color:var(--muted);font-size:13px}
+.pager .nx{text-align:right;margin-left:auto}
+/* diagrams */
+.fig svg{display:block;width:100%;height:auto;max-width:720px}
+.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:4px}
+.dg .t{font-family:var(--fbody);fill:var(--fg)}
+.dg .t.n{font-size:14.5px;font-weight:700}
+.dg .t.s{font-size:13.5px}
+.dg .t.lab{font-size:13px;font-weight:700;fill:var(--muted)}
+.dg .t.m{font-family:var(--fmono);font-size:13.5px}
+.dg .ar,.dg .ln{stroke:var(--muted);stroke-width:1.8;fill:none}
+.dg .arh{fill:var(--muted)}
+.dg .bx rect,.dg .bx polygon,.dg .bx circle{stroke-width:1.6;fill:var(--bg2);stroke:var(--line)}
+.dg .bx.b0 rect,.dg .bx.b0 circle{fill:color-mix(in srgb,var(--brand) 14%,var(--bg));stroke:var(--brand)}
+.dg .bx.b1 rect,.dg .bx.b1 circle{fill:color-mix(in srgb,var(--brand2) 14%,var(--bg));stroke:var(--brand2)}
+.dg .bx.b2 rect,.dg .bx.b2 circle{fill:color-mix(in srgb,#1f8a4c 13%,var(--bg));stroke:#1f8a4c}
+.dg .bx.b3 rect,.dg .bx.b3 circle{fill:color-mix(in srgb,#b8860b 15%,var(--bg));stroke:#b8860b}
+.dg .bx.dec polygon{fill:var(--bg);stroke:var(--brand2)}
+.dg .bx.solid rect{fill:var(--brand2);stroke:var(--brand2)}
+.dg .bx.solid text{fill:#fff}
+.dg .bx.grp rect{fill:none;stroke:var(--muted);stroke-dasharray:6 4}
+.dg .bx.bad rect{fill:color-mix(in srgb,#d13212 12%,var(--bg));stroke:#d13212}
+/* reference page */
+.ref h2{font-size:22px;margin:26px 0 6px}
+/* variants: each module keeps its tool's feel */
+.v-basics .hero h1 span{color:var(--brand)}
+.v-basics .path{display:flex;gap:0;margin:18px 0 6px;overflow-x:auto;padding-bottom:6px}
+.v-basics .path a{flex:1;min-width:84px;text-align:center;color:var(--fg);position:relative;font-size:13px;font-weight:600}
+.v-basics .path a i{display:flex;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--brand2);color:#fff;font-style:normal;align-items:center;justify-content:center;position:relative;z-index:1;border:3px solid var(--bg)}
+.v-basics .path a.lab i{background:#c46a00}
+.v-basics .path a:before{content:"";position:absolute;top:14px;left:-50%;width:100%;height:3px;background:var(--brand2)}
+.v-basics .path a:first-child:before{display:none}
+.v-linux .hero{background:var(--bar);color:#fff;margin:-22px -20px 10px;padding:30px 20px 22px;border-bottom:4px solid var(--brand)}
+.v-linux .hero h1{color:#fff;font-weight:900}
+.v-linux .hero p{color:#d2d2d2}
+.v-linux .hero .facts li{background:#292929;border-color:#383838;color:#fff}
+.v-linux .hero .facts li b{color:#fff}
+.v-linux .sec h2{border-bottom-color:var(--brand)}
+.v-linux .dhead h1{font-weight:900}
+.v-git .top .in{padding-top:12px;padding-bottom:12px}
+.v-git .hero h1{font-weight:400}
+.v-git .sec h2{font-weight:400;border-bottom:1px dashed var(--line)}
+.v-git .days a{background:var(--bg2)}
+.v-aws .strip{background:var(--bg)}
+.v-aws .strip a.on{border-bottom-color:var(--brand2)}
+.v-aws .hero{border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:10px;box-shadow:0 1px 4px rgba(0,7,22,.12)}
+.v-aws .hero .kick{color:var(--brand2)}
+.v-aws .days a{border-radius:16px;box-shadow:0 1px 3px rgba(0,7,22,.08)}
+.v-aws .donebtn.is,.v-aws .days .done .n{background:#037f0c;border-color:#037f0c}
+.v-docker .hero{background:linear-gradient(135deg,#00084d 0%,#0c2a8a 60%,#1d63ed 100%);color:#fff;border-radius:18px;padding:28px 24px 20px;margin-top:12px}
+.v-docker .hero h1{color:#fff}
+.v-docker .hero p{color:#d6e1ff}
+.v-docker .hero .kick{color:#9fc0ff}
+.v-docker .hero .facts li{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.v-docker .hero .facts li b{color:#fff}
+.v-docker .days a{border-left:4px solid var(--brand)}
+.v-docker .sec h2{border-bottom:2px solid var(--bg3)}
+.v-k8s1 .hero{border-top:6px solid var(--brand);padding-top:22px}
+.v-k8s1 .sec h2{border-bottom:0;padding-left:12px;border-left:5px solid var(--brand)}
+.v-k8s1 .days .n{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
+.v-k8s2 .top{border-bottom:3px solid var(--brand)}
+.v-k8s2 .hero{background:var(--bg2);border-left:6px solid var(--brand2);border-radius:0 14px 14px 0;padding:22px;margin-top:12px}
+.v-k8s2 .hero .kick{color:var(--brand2)}
+.v-k8s2 .days a{border-style:dashed}
+.v-k8s2 .sec h2{font-weight:800}
+.v-ansible .top{border-bottom:4px solid var(--brand)}
+.v-ansible .hero{background:#000;color:#fff;border-radius:4px;padding:26px 24px 20px;margin-top:12px;border-bottom:6px solid #ee0000}
+.v-ansible .hero h1{color:#fff;font-weight:900}
+.v-ansible .hero p{color:#e0e0e0}
+.v-ansible .hero .kick{color:#ff6b6b}
+.v-ansible .hero .facts li{background:#1f1f1f;border-color:#3a3a3a;color:#fff}
+.v-ansible .hero .facts li b{color:#fff}
+.v-ansible .days .n{background:#000;color:#fff;border-color:#000}
+.v-ansible .sec h2{border-bottom:0;padding-bottom:6px;background:linear-gradient(var(--brand),var(--brand)) left bottom/48px 3px no-repeat}
+.v-tf .top{border-bottom:3px solid var(--brand)}
+.v-tf .hero{background:#15111f;color:#fff;border-radius:14px;padding:26px 24px 20px;margin-top:12px;background-image:linear-gradient(90deg,#7b42bc 0 6px,transparent 6px)}
+.v-tf .hero h1{color:#fff;font-weight:800}
+.v-tf .hero p{color:#ddd5ec}
+.v-tf .hero .kick{color:#c3a3ff}
+.v-tf .hero .facts li{background:#241c35;border-color:#3a2f55;color:#fff}
+.v-tf .hero .facts li b{color:#fff}
+.v-tf .days a{border-radius:10px}
+.v-tf .days .n{background:var(--brand);color:#fff;border-color:var(--brand);border-radius:6px}
+.v-tf .sec h2{font-weight:800;border-bottom:1px solid var(--line)}
+.v-mon .top{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#e6522c,#f46800,#fbc55a) 1}
+.v-mon .hero{background:#181b1f;color:#fff;border-radius:6px;padding:26px 24px 20px;margin-top:12px;border-top:4px solid #f46800}
+.v-mon .hero h1{color:#fff;font-weight:800}
+.v-mon .hero p{color:#d0d3db}
+.v-mon .hero .kick{color:#ffb357}
+.v-mon .hero .facts li{background:#22252b;border-color:#343842;color:#fff}
+.v-mon .hero .facts li b{color:#fff}
+.v-mon .days a{border-top:3px solid var(--brand2)}
+.v-mon .days .n{background:#181b1f;color:#ffb357;border-color:#181b1f}
+.v-mon .sec h2{font-weight:700;border-bottom:2px solid var(--bg3)}
+.v-cicd .top{border-bottom:1px solid #32383f}
+.v-cicd .hero{background:#0d1117;color:#f0f6fc;border-radius:12px;padding:28px 24px 22px;margin-top:12px;border:1px solid #3d444d;background-image:radial-gradient(ellipse at 100% 0,rgba(63,185,80,.22),transparent 55%)}
+.v-cicd .hero h1{color:#f0f6fc;font-weight:800;letter-spacing:-.01em}
+.v-cicd .hero p{color:#c9d1d9}
+.v-cicd .hero .kick{color:#3fb950}
+.v-cicd .hero .facts li{background:#151b23;border-color:#3d444d;color:#f0f6fc;border-radius:999px}
+.v-cicd .hero .facts li b{color:#fff}
+.v-cicd .days a{border-radius:6px}
+.v-cicd .days .n{background:#1f883d;color:#fff;border-color:#1f883d;border-radius:999px}
+.v-cicd .sec h2{font-weight:600;border-bottom:1px solid var(--line)}
+.foot{border-top:1px solid var(--line);background:var(--bg2);font-size:14px;color:var(--muted)}
+.foot .in{max-width:1100px;margin:0 auto;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.foot .logo{height:28px}
+@media (max-width:700px){
+  body{font-size:16px}
+  .top .in,.foot .in{padding-left:16px;padding-right:16px}
+  .wrap{padding:16px 16px 36px}
+  .v-linux .hero{margin:-16px -16px 10px;padding:24px 16px 18px}
+  .by{display:none}
+  .hero h1{font-size:30px}
+  .dhead h1{font-size:27px}
+  .sec h2{font-size:22px}
+  .how,.days,.cmp,.words{grid-template-columns:minmax(0,1fr)}
+  .tbl td,.tbl th{min-width:7em}
+  :not(pre)>code{overflow-wrap:anywhere}
+  .cmdt td:first-child code{white-space:normal}
+  details.q > div{padding-left:12px}
+  .fig{overflow-x:auto}
+  .fig svg{min-width:520px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top #themeBtn,.strip,.donebtn,.pager,.copy{display:none!important}.view{display:block!important}}
+:root{--logo:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgYAAADaCAMAAADqgnrvAAAAYFBMVEXrnhy5eAGqqgB4cwDpaQ01KwBhMADxnxr/uiD/zAAAAAD2pBwAAAAAAAD8qAgAAAAAAAAAAAD/fwD//wAAAAAAAAD2pBv2oxv2pBv1oxv1oxv2pBv/AAD/sB7+vgHymheVMTQwAAAAIHRSTlMSBAMDBAcGTv8FAP79Vggv0K4CAZBw0XKvMU6QAf4EEJJiDvwAAB67SURBVHja7Z2Jlqsot4BN5XT3vVZkEJyiSd7/LX9wYkZMNKbqwOrVJxWNInxs9gQmaSyxpElsglgOxABmWVFQijGSC8a0KDIY++W3YwCzgrKuv/gLA6LIYu/8RgwYAHip+zUYaBQMvwkDmFF8ea6gIpLwGzCAxbMECBJiP/1oDF5HYCw0ioQfigHMNkJgBCH21c/DABbosnWJlsPPwmAPBnjBsbt+DAZ7MdDrilFD+BkYbKsPRA5+IgZ7CoKJg9hjH44BpJc3lKgffDQGO88GokRX0udi8DYIWIl99qEYvBOC6Ef6UAzgWyGI4uAzMaCXd5eoHXwcBhl6OwXRaPw4DPDliBJ9SB+FQXY5pkQl8ZMwoAdREGeFT8IAXw4rsds+BQOIjqMgZh58CgbwcmSJJuNnYHAsBc74Ek+AHhe9/PzMdjiULMuCT4TWNinGRqGelR/JD6TAoSNqYW5kpLFSzBdF+fnI+pP4OZD212PN5+0HyBdfoPkO4639d+nXa2hX9aziybQbOk8szKfRTsSOij2FweUDMSiWM9uX7c1CangaYqKOnnRkDg+cLdxE7g9/VEY60x/Nz7zjwlexZzBAR2NwCbZbFBDokv8Jy5jRAHUEqrMUDJm6sFGJpahMsI0Ol8bF+HjZFhjQwykw+tFjt0jPDBccD1jpcxrgs0I+DOwpc4XxDDBYE8LhQtJvyWH4MgbZ5fMwQGFOR+zt00xtTrqslxYXLwZWsWOOcRT6sEuemiJEFNjnj+QHTgnGQ+DA4QS9YQmkNidd9mHjJQwunkEUKlyL0PGHV7n2itcwKC4fh0GmKEBwNJOk1dOzdMYhQ/vi6p7CObKdGCD3jBqobxeh44+6KJiaRFtISF/CAH0eBsgxG0NDJ8w84gBp7UOX56JlDAwRgnUM5GGFtMLMW7uVjowzZUMQu9hV7Qz6AgafoBloGGQ+GYxVOJBTwhvSmi4bqgEY6OgYGOBQ32gRGmHFHgoVo6R4HgP8eRhQb/tAxQuXOYkxAKHL/pkQDNACBig0fI4DA6yFP/hCrYgmP3FOUB8PrQk5IUePmtPF3F4Yu8SNGwPq6goDg+BASSAvcCkEV9gQ/QXSYFXk0SUOkKE8UuF5cIkDNwZSch7yYgCDMQicE9Bic1DLnLEWA/jJGOD0WXFg0R0FBnLTBmIAC0dl98YgC/CAI3NaWG0pQPy5GIREoAtrj1osSQmDwnEHDwapQzvYGwMUkKMFTVSecCZDeriCAF2BrgAObOfaDEkJA1efeiYFWfTC92GQBc2QZt2eTDvhYVGMPgMDtOj6X3Dg2N1KMgYOEe+TBtA+V+2MAQ4QBjZx8OpylSHfoegLpXzX03Hf0/dFGOlyPGdBHEBbJ8sYOPQPHwayMg3fhQEMlIsGLTvuhNYTUuwiNrxaKw0VB8hrkiun2UW8FwO44OfdA4PCF4u3zx3wBQxIDvJ7Ln1xPiVTaRKQAHCXT//3nyEVaqe0E7To/HdgU3iEgYqBXcR7MbDbF24M6AYY4FCjSW+rtRh0ObgDMnwGSdNcq7at67L81kpZlnXdVv8lyWn+7T8vbJbqi/lCf7bJoj+OWvFSv7WKeD8GVnfDvhgE68o6L2swIOAEhk8P3v113/e3b0/pD5ZtdU08+XEvY2B1/xch4iDzOPJUDKz2uB8Dq/FGnRhgaBa7WeI8EXozHXyzRxKMwDAJJOBaBfS/Ucq6Svi9TkPM8zUSaIiL2wOCKg7oguaJ9FuEYmCzL9wYLOEeMEtmgaqBqRwEYZCf+mkAND0B6/pfRqG9cmlyPqcvbo2RhYU6UBYkDhyCVMPAJuJ9fgO159BTGNBQDLA+xpfW98G1GHSglwJcCHxvUFo+P5z+eQ2ELDTkRZfEAXa5Fc0Os4j4JQwsAaZVGBShGBgpEovLPLWaLWDw1SsDDUfg9r1NKSt2zfyfVxKZYHDMy+FFyGxeX+rHwCLilzCw2BerMEhDMYArDQVDmfRhkHM5kDRt+b1xadldwfPxCbQmO65YiNo6MxCoMyQ8V2AJA4t9sQYDGooBTldjgEIxALyjdmCgL1WSgi59Mtnd8YxwxcSQLZ9HPelIWSAGpjhYgQFOAzFA6V4YEM5AUu3DADczymvakSc5oOvSZXFY+gxcwsDs00UMTHEQjgFNAzHA6U4Y9BBc6+9dS5un+XN5LEVQ7MyPTbEIi2lHGn26jIHhbnBjgLBczLWGUlVdJ26KQcd657GfIJgFQv3oOUCbaIgiCh7IDVq6qImB0afLGBjuBvp6TAG/7ksOUBHBWyDobYaEc7A+13l9XgxcFAc4JCCt92kABnrGyq4YbGcw5uf0z3sg4ByAnKxXDxYf0dylD3sbwg6KBQPdhRSAgW5f7IrBU+4jGwZMFFzfBQGfF3q7cSsN0TPzZwvn4LD0FM2FFIKBZl/Q10NLOMRF/IozmY3Npv5+Z6k4ByvFQdDOR3SdOMjCMNBcSCEYaPaF2xuBX8dgm9AS65Hq+80FkH/XZjuHbWeTLf6I+ucZa8RJ/Ykbg8Lq3oSWq6INMdgk0Jynj/rdFNxaDh/eVDWwepOy5fkxBAM1CwmFYKBmIRVODNAGGGyQdgLS6/cBBaT/rAsuhL9fBS0oFMg7k1oxUEV8EAapsuiJuuMAG2DwehIaeP+EMGoHf9YpieG74cEFePwDkfoXNPCvwzBQ7AvqDjJkr2PwakpqB9L2EAq+y4SscyGt2OmuCMQgXBqoIj4MA8W+KPTnyFbLcbymf5doURLUu/woCr6/m/TfNbbCmg2T4fYYKOIgEANZBBsYwFAjLwiD15ar5AfNCMOscFrjSVy1fTraWjdQRXwgBtKNsIHBQh1XYrB28dp0reRA7XAodbrKZMyewyDbCgO5oUMxkCcnAwMaON+FYfDCUtY8bb4PLI9VjsT0uUkBboZB5rZenJ5h5NFxssAJL1CHeH5he57WR2LQpCRcR1z1Os4iNOdgDQa2ui5hUPhUXbSYM7cGA7ikTRe2MZUcPCWwcmXKAX7FXIQwLIy2EQbZegxs6EArIxS+iMHSpjf2wwwDkpSHYsB1RPqCuch/i7Mn1KUnMbD06SIGhe9J1Othc6NzuCr4gH2jhtoPJocLg1ubnoMxQM6nRnq+TraoV4ZiAD1y14FBwIIa6BMv8mZ3Y/2eySzS12oULscqx+BQzYCbCudgd3Lhk/xIvEVBXReFl4aNX7jCxVQ3rNeFpovowIXUOV0vRuHqEVJXb02OKurWspIuvX8fjUF4VAEuhhItmyugJS8K8pte0Ct35Sb17FZW+B4lZE9svEJLRhbh4vW/JOBYa5G7k9PglSsoMNk8zO+Y+a1QH3vIjgH12OzURzRdNo+yNcYSXSlWk9OBDsTVGBQBIeUVJibyYlD4gtTIeg/oc91Qn2ArlmUgWuNO948NwzBlGLQ/BwO4Hv4ixMb26w7Zkj4uUMt8HrzC9yyeFVxUrW1gVGVVmyT50RriCgzwurz05QjE1Pb+lswWE1+R/i1eTpqG5jMsLLsaRVBw3o29TawL/j8EA/rCnDCNNWM44SykrZBHygwGh+u284YdSstmfHMf5LzguPUPwvbDFPleHDbccYUbVW8T5GiThPwgDBYnRDo38tIb1oK8kEFHbcef+Y163NztJOzaZpsU43vavG3CMCh/Cgar4gmxrCkfIA243yAophDfybsfBvkHYBAWWoovat8Rg9PhGPAcdfSqghjLqxgc7De4tSlJt1AQY3kJg6O9iFXYWxqigrgnBkfHmXnaSRAGMHbWriri0aGlJmiPg6gg7ooB++9gDECQLzlai/ticLTFWAYtbY/CYHcM2oPdBucAt0G0FnfG4GgdsQ3KT489tTMG5GDlIMhepLGn9lYRD1YOriGGQuyo3TE42IGUBBgKURjsj8GxSaklCUzQjmVfDNi0UB6pIX4taohRGLwDg0NNxiogsBS76R0YHDorNMuGQhQGb8GgO3Ixa4ArOfbSm3SD42yFenkda3Qgvg2D5jjVIF/QEGM04V0YHOhBYqpBGkOLH4LB6ai4QpksaYgx6eh9GJDuUR6mGhQx6ehDMDhMSbwuaYjRWHwvBuAgc9GvIa7RDzvSl9Dzuh/SQ5vW1nWxaevsY/ZM5nNCuol+SIZ3CPNPOfCgkAMwfQQn87wuz0+55y6n/E5c978D/RtP0S/DT+4stT2JE77M48MtTsAKScePyl985efpdyC3Y0C65hBz0b9RbuiU0IHh4QBIhk/2riR53/gJP3E4Jbd1au7AKHfjBcyT1wzSL0c3Tk811vbkrIAFBL1K/eB4zBfLlZ9IG+nXR5iL/3o1xMBW5G8MvI7vjy2H98Lnub2vhpfO9yfWVaM1IElB3X9LHHdpqrZuLD1M+P3rNhE/HL7xlEq6TH/lum6U+5q1zXUQCP9V3VZNYmKXp6crOwqmaxL+it1afXQbBgeIg5I/FX55SgDpH03BbRtzgPRvl9RQL6uH3IBk0JBaYONgfA/V7WoOfdK/p+xWyh3b+E2v/2vTk/g5d+bfvmXASJ4mV6O2QO47XtvbdOSPVqt8qFKvfPU6gf4qtfqa9G/c1DBggql+/5yQ+96lQEMlqiUkwoaWOkD4i6RsPVMlcn88+uV0JTDn6ZyMjZ4YA+9PWt0GTWfWTwgoF22k+1yzcQA+xJVdb8BrH6K7iaTW38pE4YBMjqBHTzTJc1P1KysBVSI9TPP+OeHscR6h0BnBXu9W6S+QJg7Ky2ZujCkt81aZgp/p0Lex0rleATApvNOFTiMYPhupI5PhMlEs5pST67VX/N3WgJgYsPKfIiiSOfufAd39IfXN7rz70jFI377TQckfO3vRcURy3fN1m1oMiA778rlJq6kBpdbTjSrR5omJQaVjsLx3yHXucjJjPGPgjfEwRDsbBnLF5mzzknAMyISwUf4bfyNh8PVu7aDicrF4WTGYH7G+Ng1orkIBaDpi8Y4x/YgVWU2YBr9I0gZ6X8udlRs10DFIv7690qD8T2gf4iVXEwbKkoGhtlch0/nL6jobBsM7bsfnHc8v7wwDKZ+krK6siZimW6pDILE9z9uSUXO3hkhDpwQgR6nGB+mVq1v5IGa7tsJvUOnyQGDQ6Hog8GFQGxiQRi7lpLhORdZb7joGJ0kWtPNDPSqZAxsG0/cGBkLMV2dRwXaUSl86BlwLeqvvyPPC9tCIkkirZl2ZM1UoB/d8MLVmhV/SekpuQty/cnYmazKhzQ8y+lkMTGmglnLSOIRrKXViIPfClZ16B72HiN2nFl8DCwZSrRUMxEgp2d1A30T8vPtV2KiJ+kDvjCxcexX9RSeycHc0wmc0uRSJrj2Uj/QuBsQ9FWoF4I4GLwbXNdKAVWEqOXhMGIBE8gW5MJAcOI3k/iAPiYOGizmBQTt3c27FYKw6q8Af4VE/yV6uRFW33pmNlnDtBb4YV+xmZUztnvz0NWnUQKjtzWylTQZiOSdIg00xkGuYz9IgsRzXMJBi/ok2SEUYuB5qO2HQqGJCw0AIzFa5YE9qasHgresZh5kse5UCIprGLpNJB0xbfZ5SGjHyTp+AAaut0N4eromp72+BAZi05Mlz4cCA3eHhjTAeYDQO9nfxYo6BkAbfdZLeO6sp8a02kqJhthKVH4CB+KsERqDgLh6F5LI0kNTkLx8GTDX6ygMw+HqbD2nsE/pipokcCun1P7MXRBt1xtETmZ/3wUNHx0uDc6kJeLsO33D/8IzB3AhjFRQMFBFfpaktAJs4x85bFESbvbgq30hNn+MhAmf/lbk1UlALL4bA4L+DMJCG4aMjHsnW8trOGJCrQD3XMRhd5EJmWiKVesXOOXiLlljeh6fEi1v9LzgRO8VqKq9nxRqTW66yBX/zuQVrPr4S11B8Ewa5pM4BWzz5KjywuSQNgKLqGu4jxYnIPSe6REhM4N6iJVajtoZezUDV61te+3iaZP2U6rzpdD9xz+HRGIg57toBm+xKRG2BhIFohD5WoWJg+INaQ2gm3tl2v/IYjXr8cuohq+/NAAEIt+rjW3fZq510LiV9wInB6S0Y5CJY2lgTV8QcduUb1Yhzk1LK5NEwsAztCkhRZisGOXnD7iezyFMwQM+sSSA50Lnl858RpSmJwxtdS+akE4P77HxIzHDDhiriQzi6SOoxe/qLCQwSYWAkpNMxsPkFK3vayXunhTnoU7yehczazgijtlP4XTxMbc8Lu88TJ2/YZzCYnMUbYCA8A2XqMOymarSqNOgesnNEx8C2lQmzq/4QDwZvmBbqGXUY8FragPBSa3nIXMVASvex2+JHY1CCZWhzxSMoMPgSmnBJzqLXJwysC5IqoUQl1tTLvUNMUtZdYX+n6kp5YMnVGXryJ2Ggyi6yCoNc8TCaGHCF0hjc7WkSykmI9r2T62iUB0WRvbo0iWnVj9bKwQoM2h+LAU8iIpIL6WTBwJbXdqvvOXFjsLcTqXFFZJ8vPGzcWjJ8/gppwJMGgBweSaSJZvZI58wO0dIx5xSFxKV9l28SBlsV7jRqNLEHeFbBChXxfjQG5DkVsa/tOS0lQgQGRBkrSWVNwEtcg6v5UcKgp90AoeZhgrlhO7JsMP5/6YhFvoJB8h2KgZQhIg1jxX0xQqsYjNr09w3Os9BQ7U7uktLUaUDObgz23CzRIe82AuGqAneXvYTEM1YHOu/zwL2HehHJ7PKx+n9FIDBIGoDS5+xyuI96DKSti6p07j39oQ2hOVQ6cVth9c8SBtMqD5l2Jh673OuXI6ozmSxj0OgNO88kr2PQybIJ2KAFcisqGEgjt7w7MeDrMFNliPfZP24M9lIParuqtqGuKB6yzKWMgqq7Wx6zk3QH0QutmYXeqKFRS1Sisj7ZGgyU/Afb8rtO8onmGgZyfg2pPCKQz5SlalAlnvbcRz1oyNeeGKTnXJoYeB6XFJTzucqq3vtWOwY2kWb4uyN1/fo6BpIqk3SdTTUQgeazhoFk35WpD4M0fUhZmD28ic85t4d60O44JcwP2dpE55DI6UnkkESHaVZ0QhFUr3KfR54rGrQCg7RLRNqJcTUiwj1N+kV0DEgnDk8KrR0D1kRNKAaSLbVlIirJ98YA5JIJnXuT0O7qwZNDw1bE9cOhtZXA4eJcg4EYe7W5Wl0cLBnRBgZS4KldwIBdqgzFoAN/NlcTq/2FgRyVZ72Zd823a7j+kX0uQJ4Ir+Tk0hFV5Y3pUH45tw4DQtwJtFLsV01JnWokppQ5Z92FAcjbUAy4ErKxmlgmZGtrkeT6XgY5aWR1QCTflA+1pyQ1uB7Xq4D57yR3KOllKm9VIqREswUGcjr9Q6WWCDOiX3JtYmBZlT5gAO6AuAzB3vJJFjL9NlYTtzcWyWANE2WMV3KOE5nH63cN1FXOkhIxZGHIqYl8V5w8J9OOSifJ6wzGpa4dkDRQx14kKzHoRAYJo/Yh5gX2iIrKY8XAWIYqpIGySAaQObGhn3r8GGy9YWK7AwWPati6A7AeSzvW57nuMZL8azWfJXLSdb0METG3aa76EmpxBZxZj9Ugc3rBdv32GfrrMZCXM/NU6/tQW/ZUXxMFt0pbvCa0SSNHgLUA6+ZrNewAA/jFOkLuaarMCUsYbGwuDJ7LLSkgTXnja5llvW0yiufASS4ELc9Qm8occLvNRvo5vYsJrL02TQPAAyRNo4rr+jrqZGKlsW1rjAnUVRgo8d0qMZ7q+1aTfgQTyWFxn1ltdAxY5/NJsRSrYlPJo1yCHuYlDOQm3CApfWthMPvYy/raPJI0AY3YKqZ8jFpDJ+fmllWTJOw8sbL9VnPrK9WnZt0BTpSN5ku+gZEy3TksoE7yUC9gYFmGz2oLkuSh1HZcqG3DQM9CZhjcZ+nC18gDAtizt3qXLGLA5sytzMZ6eyvhrOwuU7KiuEktmwiMJ6pTlRjInXUZ5+Az8u0+4SF80saWMBAzplHbUs4R+DMC180xLQkD/aUIgKtGcgeqF/MHmtVgBNnIbGx2cBnwzctuAeqoJ5OmUhLauXVkXhB05172JE/IOTIJGLtmNGMgXYOp5uXNVdtZ7MwDVHZsatYd1w2Ic2JvpxTuJGT+TerbR04Jw2OfrA9Za0aJLT9pOq9TL2juOzRuBsEvYhkS/YZEPov2MfSpF4NbLe+PCdLEVVvB7ORUVMWMyjFXkrvcvp9WKVTLJKSlyaPeYkq47xNdtuQdMR3OsorNdp5l2SO7INcvbnJzTWGQL1vWY/XwAz6aJLfagUE/ppkte16s7TVVwhbnQW+8qQvWcwH8bbaV/uh5R0zrkCbNJKylN3AjPXbzIgNpd8xRFbLtj8mHEbjWpVDyKvs+mryizAaoy77UlezGOZM0ke/FzInEscup4ttgvylbRwoBP3RNLYkBwHgqrQ35Hpj9hYHGcVK1Q91PQ/ZKv9emUW2QrsJA3g/is6YEkW6SMqvuykrTPKZvrIlqKQDjeff+DztYk84+NPuXBh37X3+Na9OfCMjyvJraN24dnZmpuuBOeqp0qm1ifao8tV14WMWZy8wMS+GSqdqpVu0kVPKCl+aFW5XuGlEicn/m9zzoPJK763QG97Fjcn0hdKf640CQdxyAJw4HPFXn+OVATK6AcFcYUxSiQAzSP5alQWsUAwL23ri+y8eNhUjgea9UiBDLLkZLFXziCOdxsbbhD0K++ouRxYXtHkfNCxyUgJA0ls8twRgwod49vXgheUN4OZa3YMBT2Npn1cM8tvRvwYAroE/FmaqdPAaxHIKBtptSqJHQ7puKHMu7MRic3esp6GI7/y4MeHRllQPhVufRSPh9GHCXZxUp+Osx4G5tZxTUnBFIHin4lRj0E0Og5dimURb8WgycL4QyLcWvSMHvxYB7EJYFQtlE3+HvxmBIi/CbDPUj+g5/PQZ9TPta+yaEKAv+AgyGYLYLhPYRlcO/BIMhf0VObZohaKIo+IswGEBQMuZ4zhwIycuK5RdhMOXHNdeq7V8e3q/qAlE3/Nsw0DLm+HvtoiT4GzEYZMLpxN8aeYqC4G/GIJaIQSwRg1giBrFEDGKJGMQSMYglYhBLxCCWiEEsvx2DLJa/uERpEEucFGKJGMQSMYglYhBLxMBZirlA13F2ACFUhF0PslND3z0Ni6W7LxaKEI4YvFzgRRSU2Y+zr9n/AzHI2KmhXUqlm2fP1R+zakcMNsXA1tVw6NXw4cpHeLAkeh2DrCiyiMEmGBTcl1Kgi20crxnc6yck3v2zLyfqBsdiAIWIpkP3YMYELiYM+DFKYVpQOvQWZH/2/7DTEO1/zo7BDLHfj8f6cws8H5+uekEYQ3lSkKDobzJcnf2b0eH8+feZqBW/G8QX3H8qUrMu2r35H+yv+TPCWcTANdrROM+iUU7jGYNBQ5jnYdp/yOSphJ/e/6QYupb9gaepHw6qoyn/VQz49dBwLyxdfZqq8KTBDDXEw0ckqjmfy7/D0r3nW0PpM40YODCgw2fe27Bvr6I/jiaZMZ/bdyUc2rIYvuxbF7EBJzDov5havNdBaNEPS4c06H9aTDD2ULAfoJEb2quwEPfdPl4d9/elqa0u0r35B8xUFi6G+MfhSbKIgYqB3A1w/gb2/xYSBulAxvgdHkcU7f9F06gdDvYdxZs9k8ZvOiIEJTWf9VZfxN/jCXPFkFyD8fd4nr+GKpl1wePzjHKlEODhsZY4YuDDYGrSocEVDMZG7Jt+7pehRS9TNxdzt18ki66Y/oQ6BmORzZZsrBiS5NXUf/zC2Tx92euCJIKwalOi8epw+C5iIHW9KqORZMVNzT/CAmdFQZm7eYvOU77AgErjD0+9COV5YJ7up34qhCpQzJ036SWSbjFffcBAq8t8FE9UUJt5HDFQMJCHytChVFhxCgbDYKLzPFyMp0FJ1ssSQ/w9/ylLHzFTKF4MmEpie8KAnypqNV9uOGjWJZswoIrrC0onRt1AdeQhSTBQqRGlXpw6r+BnDJ8L1X2nYyB3BRbCWJE+JgZoMgWk6w8SHym+rflyMwZaXTwYRL+BF4PsMuuBVHHWYtF5fEothuOqX0m0rwUDqspp5MQAS7bcbEUM98bKqRoGZl2gem9sEBIxSLWWR5CVDE8doFpxeJ4BxHCdVXZqwWDoL70rqKT/I3nYYjiW8c59PTLZmYVmeQRN2SNCHtSCwSBCqNT3GngRA1NZlywEHmSCGZUxQEKHw2IOgX0QwYfB0BX9pF9k9KJjcBGuqtGwG8/oT8VZMWE3WaQZhSYGRl2MezN1hw5ukN6OhVkRMdBnYzXAmMm69AAHVky6TBgWEz1C89MH72X2NfT3kHQRRW/HQw+Nt8eDCwBLXkThhZw7fzw5s9RFuXcmeUULibuIgeLI70smBZD69ke9+572cYRiCBSk8qfRyc/Og3OUYf6B/jc/mesVkgEwnDTfXlx5iC1g3oVFbyCoMQk6hThSEX9w1wWKgAMWn6egQsTgOJU0LE0EB2c4vFAiBsdNQjj0xIjB75MC/dTAI0OBvRsx+K0WCUKqoeAtl4jBb1RFZw0dBmOQRQx+X2GmelFk8KPqFDGIJWIQy1D+BzIz4kSooTT8AAAAAElFTkSuQmCC")}</style></head><body class="v-cicd"><a class="skip" href="#main">Skip to content</a><header class="top"><div class="in"><a class="brand" href="#home"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span class="bt"><b>CI/CD</b><small>Student notes · Module 08 of 15</small></span></a><span class="sp"></span><span class="by">Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span><button id="themeBtn" type="button">Dark mode</button></div></header><nav class="strip" aria-label="Days"><div class="in"><a href="#home">Home</a><a href="#day-1" data-day="1">Day 1<i class="ok"></i></a><a href="#day-2" data-day="2">Day 2<i class="ok"></i></a><a href="#day-3" data-day="3">Day 3<i class="ok"></i></a><a href="#day-4" data-day="4">Day 4<i class="ok"></i></a><a href="#day-5" data-day="5">Day 5<i class="ok"></i></a><a href="#day-6" data-day="6">Day 6<i class="ok"></i></a><a href="#day-7" data-day="7">Day 7<i class="ok"></i></a><a href="#day-8" data-day="8">Day 8<i class="ok"></i></a><a href="#day-9" data-day="9">Day 9<i class="ok"></i></a><a href="#day-10" data-day="10">Day 10<i class="ok"></i></a><a href="#ref">Quick reference</a></div></nav><main id="main"><section class="view" id="home" data-title="CI/CD | Student notes | Synnefo Solutions"><div class="wrap"><div class="hero"><p class="kick">Module 08 of 15 · Student notes</p><h1>CI/CD, day by day</h1><p>Ten short days to let machines test, build and release Spice Cart for you. Days 1 to 8 use GitHub Actions: workflows, triggers, secrets, your own runner, matrix builds, reusable parts, approvals, and a full release pipeline to Amazon ECR. On Days 9 and 10 Jenkins tests, builds and pushes the image. The pages of GitHub are shown as simple text; your IDs, times and numbers will be different.</p><ul class="facts"><li><b>10</b> days</li><li><b>2 hours</b> each</li><li><b>GitHub Actions</b> + Jenkins</li><li>Jenkins <b>2.580</b> LTS</li></ul></div><div class="how"><div><b>Read</b>Each day is short. Read it before or after the class.</div><div><b>Try</b>Do the "Try it yourself" part on your own machine.</div><div><b>Check</b>Answer the quick check. If one is hard, read that part again.</div></div><h2 style="font-size:24px;margin:26px 0 6px">Before Day 1</h2><div class="tbl"><table><thead><tr><th>You need</th><th>Why</th></tr></thead><tbody><tr><td>The ~/spicecart Git repository from the Docker module, everything committed</td><td>it becomes the GitHub repository</td></tr><tr><td>A GitHub account and a personal access token for git push (Git module)</td><td>Days 1–8</td></tr><tr><td>Your AlmaLinux 9 VM with Docker, 2 CPUs and at least 4 GB of memory</td><td>your own runner, deployments, Jenkins</td></tr><tr><td>Your AWS account and the AWS CLI on the VM (AWS module)</td><td>Days 8 and 10 push to Amazon ECR in ap-south-1</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>Use your own values everywhere: your GitHub user name for <b>yourname</b>, your AWS account ID for <b>123456789012</b>, and your VM's IP address for <b>192.168.56.10</b>. Your VM's hostname may also differ from docker1.</p></div><h2 style="font-size:24px;margin:26px 0 6px">The days</h2><ul class="days"><li><a href="#day-1" data-day="1" class=""><span class="n">1</span><span class="tx"><b>CI/CD & first workflow</b><span>CI vs CD, workflows, jobs, steps</span></span></a></li><li><a href="#day-2" data-day="2" class=""><span class="n">2</span><span class="tx"><b>Events & triggers</b><span>push, pull_request, workflow_dispatch, schedule</span></span></a></li><li><a href="#day-3" data-day="3" class=""><span class="n">3</span><span class="tx"><b>Contexts & secrets</b><span>${{ }}, env, vars, secrets, GITHUB_TOKEN</span></span></a></li><li><a href="#day-4" data-day="4" class=""><span class="n">4</span><span class="tx"><b>Runners</b><span>GitHub-hosted vs self-hosted, your VM</span></span></a></li><li><a href="#day-5" data-day="5" class=""><span class="n">5</span><span class="tx"><b>Matrix & caching</b><span>Many versions at once, faster installs</span></span></a></li><li><a href="#day-6" data-day="6" class=""><span class="n">6</span><span class="tx"><b>Reusable workflows</b><span>Composite actions, workflow_call</span></span></a></li><li><a href="#day-7" data-day="7" class=""><span class="n">7</span><span class="tx"><b>Environments & approvals</b><span>Artifacts, staging, production, reviewers</span></span></a></li><li><a href="#day-8" data-day="8" class=""><span class="n">8</span><span class="tx"><b>Release pipeline</b><span>Build, test, push to ECR, deploy, roll back</span></span></a></li><li><a href="#day-9" data-day="9" class=""><span class="n">9</span><span class="tx"><b>Jenkins basics</b><span>Install, plugins, the Jenkinsfile</span></span></a></li><li><a href="#day-10" data-day="10" class=""><span class="n">10</span><span class="tx"><b>Jenkins lab</b><span>Credentials, Jenkinsfile, push to ECR</span></span></a></li></ul><div class="prog"><b>Your progress</b><div class="pb"><i id="progBar"></i></div><span id="progTxt">0 of 10 days done</span></div><p style="color:var(--muted);font-size:14.5px">Your progress is saved only in this browser. At the end you will find a <a href="#ref">quick reference</a> with the command tables and every word from the module on one page.</p></div></section><section class="view" id="day-1" data-title="CI/CD Day 1: CI/CD &amp; first workflow | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 1 of 10</p><h1>CI/CD ideas, and GitHub Actions: workflows, jobs and steps</h1><p class="one">See why teams let machines test and release their code, and run your first GitHub Actions workflow.</p><ul class="toc"><li><a href="#day-1/c1-why" data-sec="c1-why">Why CI/CD?</a></li><li><a href="#day-1/c1-parts" data-sec="c1-parts">GitHub Actions and Jenkins</a></li><li><a href="#day-1/c1-first" data-sec="c1-first">Your first workflow</a></li><li><a href="#day-1/d1-try" data-sec="d1-try">Try it yourself</a></li><li><a href="#day-1/d1-check" data-sec="d1-check">Quick check</a></li></ul></div><section class="sec" id="c1-why"><h2>Why CI/CD?</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart's developer built the API image on his laptop on Friday evening, forgot to run the tests, and pushed it to ECR. A small bug in the price code went live: customers saw "Rs 0" for cardamom all weekend. The tools were fine; a person skipped a step.</p></div><div class="tbl"><table><thead><tr><th>By hand</th><th>With CI/CD</th></tr></thead><tbody><tr><td>someone remembers to run the tests</td><td>tests run on every push, automatically</td></tr><tr><td>"it works on my laptop"</td><td>built on a clean machine every time</td></tr><tr><td>release steps live in one person's head</td><td>the steps are a file in Git</td></tr><tr><td>bugs are found days later</td><td>you know in minutes which commit broke what</td></tr></tbody></table></div><figure class="fig"><svg viewBox="0 0 720 126" role="img" aria-label="The pipeline: code goes in on the left, a running app comes out on the right. In continuous deployment there is no approve box." class="dg"><defs><marker id="sa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="8" y="40" width="92" height="46" rx="8"/><text x="54.0" y="68.0" class="t n" text-anchor="middle">push code</text></g><g class="bx b1"><rect x="110" y="40" width="92" height="46" rx="8"/><text x="156.0" y="68.0" class="t n" text-anchor="middle">build</text></g><line x1="100" y1="63" x2="109" y2="63" marker-end="url(#sa1)" class="ar "/><g class="bx b1"><rect x="212" y="40" width="92" height="46" rx="8"/><text x="258.0" y="68.0" class="t n" text-anchor="middle">test</text></g><line x1="202" y1="63" x2="211" y2="63" marker-end="url(#sa1)" class="ar "/><g class="bx b2"><rect x="314" y="40" width="92" height="46" rx="8"/><text x="360.0" y="59.5" class="t n" text-anchor="middle">package</text><text x="360.0" y="76.5" class="t s" text-anchor="middle">the image</text></g><line x1="304" y1="63" x2="313" y2="63" marker-end="url(#sa1)" class="ar "/><g class="bx b3"><rect x="416" y="40" width="92" height="46" rx="8"/><text x="462.0" y="68.0" class="t n" text-anchor="middle">staging</text></g><line x1="406" y1="63" x2="415" y2="63" marker-end="url(#sa1)" class="ar "/><g class="bx bad"><rect x="518" y="40" width="92" height="46" rx="8"/><text x="564.0" y="68.0" class="t n" text-anchor="middle">approve</text></g><line x1="508" y1="63" x2="517" y2="63" marker-end="url(#sa1)" class="ar "/><g class="bx solid"><rect x="620" y="40" width="92" height="46" rx="8"/><text x="666.0" y="68.0" class="t n" text-anchor="middle">production</text></g><line x1="610" y1="63" x2="619" y2="63" marker-end="url(#sa1)" class="ar "/><line x1="110" y1="94" x2="304" y2="94" class="ln"/><line x1="110" y1="90" x2="110" y2="98" class="ln"/><line x1="304" y1="90" x2="304" y2="98" class="ln"/><line x1="314" y1="94" x2="508" y2="94" class="ln"/><line x1="314" y1="90" x2="314" y2="98" class="ln"/><line x1="508" y1="90" x2="508" y2="98" class="ln"/><text x="207" y="114" class="t lab" text-anchor="middle">CI: build and test every change</text><text x="411" y="114" class="t lab" text-anchor="middle">Delivery: ready to release</text></svg></figure><div class="tbl"><table><thead><tr><th>Name</th><th>What happens by itself</th><th>Spice Cart example</th></tr></thead><tbody><tr><td>Continuous Integration</td><td>build and test every change</td><td>every push runs the API tests</td></tr><tr><td>Continuous Delivery</td><td>also package, ready to release; a person approves</td><td>the image goes to ECR; you click Approve for production</td></tr><tr><td>Continuous Deployment</td><td>also release to production, with no person</td><td>every green build goes live by itself</td></tr></tbody></table></div></section><section class="sec" id="c1-parts"><h2>GitHub Actions and Jenkins</h2><div class="tbl"><table><thead><tr><th></th><th>GitHub Actions (Days 1–8)</th><th>Jenkins (Days 9–10)</th></tr></thead><tbody><tr><td>What it is</td><td>a service inside GitHub</td><td>a program you install on your own server</td></tr><tr><td>Pipelines in</td><td>YAML files in .github/workflows/</td><td>a Jenkinsfile</td></tr><tr><td>Machines</td><td>GitHub's VMs, or your own</td><td>your own servers</td></tr><tr><td>Cost</td><td>free for public repositories</td><td>free software; you pay for the server</td></tr></tbody></table></div><figure class="fig"><svg viewBox="0 0 720 200" role="img" aria-label="One event starts a workflow; a workflow has jobs; a job has steps that run in order" class="dg"><defs><marker id="sa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="70" width="120" height="50" rx="8"/><text x="70.0" y="91.5" class="t n" text-anchor="middle">event</text><text x="70.0" y="108.5" class="t s" text-anchor="middle">push, PR …</text></g><g class="bx grp"><rect x="160" y="10" width="550" height="180" rx="10"/></g><text x="172" y="30" class="t lab" text-anchor="start">workflow: .github/workflows/ci.yml</text><g class="bx grp"><rect x="180" y="48" width="245" height="130" rx="10"/></g><text x="192" y="68" class="t lab" text-anchor="start">job: test (one runner)</text><g class="bx grp"><rect x="445" y="48" width="245" height="130" rx="10"/></g><text x="457" y="68" class="t lab" text-anchor="start">job: build (another runner)</text><g class="bx b1"><rect x="195" y="78" width="215" height="36" rx="8"/><text x="302.5" y="101.0" class="t n" text-anchor="middle">step: checkout</text></g><g class="bx b1"><rect x="195" y="124" width="215" height="36" rx="8"/><text x="302.5" y="147.0" class="t n" text-anchor="middle">step: run pytest</text></g><g class="bx b2"><rect x="460" y="78" width="215" height="36" rx="8"/><text x="567.5" y="101.0" class="t n" text-anchor="middle">step: checkout</text></g><g class="bx b2"><rect x="460" y="124" width="215" height="36" rx="8"/><text x="567.5" y="147.0" class="t n" text-anchor="middle">step: docker build</text></g><line x1="130" y1="95" x2="158" y2="95" marker-end="url(#sa2)" class="ar "/></svg></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>Event</td><td>what starts the workflow: a push, a pull request, a button, a time</td></tr><tr><td>Workflow</td><td>one YAML file in .github/workflows/</td></tr><tr><td>Job</td><td>steps that run on one runner; jobs run in parallel unless linked</td></tr><tr><td>Step</td><td>one command (run:) or one action (uses:); steps run in order</td></tr><tr><td>Action</td><td>a ready-made step, like actions/checkout</td></tr><tr><td>Runner</td><td>the machine that runs a job</td></tr></tbody></table></div></section><section class="sec" id="c1-first"><h2>Your first workflow</h2><p>On github.com click <b>+ › New repository</b>, name it spicecart, choose <b>Public</b>, and leave "Add README" off. Then push your folder (use your GitHub user name everywhere instead of yourname):</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="cd ~/spicecart
+git status
+git branch -M main
+git remote add origin https://github.com/yourname/spicecart.git
+git push -u origin main">Copy</button></div><pre>cd ~/spicecart
+git status
+git branch -M main
+git remote add origin https://github.com/yourname/spicecart.git
+git push -u origin main</pre></figure><figure class="out"><div class="oc">The end of the output is similar to this (git asks for your GitHub user name and token, as in the Git module)</div><pre>To https://github.com/yourname/spicecart.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</pre></figure><div class="nb note"><p class="nbt">Note</p><p>A public repository makes GitHub Actions free with no limit. .env with the database password is in .gitignore, so it is not uploaded: check on github.com.</p></div><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/hello.yml</b></span><button class="copy" type="button" data-copy="name: Hello
+
+on: push
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo &quot;Hello from GitHub Actions&quot;
+
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: List the files
+        run: ls">Copy</button></div><pre>name: Hello
+
+on: push
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Hello from GitHub Actions"
+
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: List the files
+        run: ls</pre></figure><div class="tbl"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td>on: push</td><td>run on every push, to any branch</td></tr><tr><td>runs-on: ubuntu-latest</td><td>a fresh Ubuntu VM from GitHub</td></tr><tr><td>run:</td><td>a shell command</td></tr><tr><td>uses: actions/checkout@v7</td><td>copy your repository onto the runner; @v7 means the newest v7 release (the v7 tag moves when fixes come out)</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="mkdir -p .github/workflows
+vi .github/workflows/hello.yml
+git add .github/workflows/hello.yml
+git commit -m &quot;Add my first workflow&quot;
+git push">Copy</button></div><pre>mkdir -p .github/workflows
+vi .github/workflows/hello.yml
+git add .github/workflows/hello.yml
+git commit -m "Add my first workflow"
+git push</pre></figure><figure class="out"><div class="oc">The Actions tab after the push (simplified)</div><pre>github.com/yourname/spicecart/actions
+All workflows
+✓ Add my first workflow
+    Hello #1: Commit 781b743 pushed by yourname
+    branch: main · now</pre></figure><p>Click the run, then the job say-hello:</p><figure class="out"><div class="oc">The job page: one line per step. Click a step to see its log (simplified)</div><pre>github.com/yourname/spicecart/actions/runs/...
+✓ say-hello  (succeeded now in 6s)
+✓ Set up job  (2s)
+✓ Say hello  (0s)
+    ▸ Run echo "Hello from GitHub Actions"
+    Hello from GitHub Actions
+✓ Get the code  (1s)
+    ▸ Run actions/checkout@v7
+    Syncing repository: yourname/spicecart
+    ... (more lines)
+    781b743ac4a1f3a30946ea1da65c279f3b9255af
+✓ List the files  (0s)
+    ▸ Run ls
+    api
+    compose.yaml
+    db
+    nginx
+    web
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><p>The runner starts empty: without the checkout step, <code>ls</code> would show nothing.</p><div class="nb tip"><p class="nbt">Tip</p><p>YAML rules from Ansible apply: spaces not tabs, a space after the colon, steps are list items with <code>- </code>. A YAML mistake fails at once with "Invalid workflow file".</p></div><div class="tbl"><table><thead><tr><th>Repository</th><th>GitHub-hosted runners</th><th>Your own runners (Day 4)</th></tr></thead><tbody><tr><td>Public</td><td>free, no limit</td><td>free</td></tr><tr><td>Private (Free plan)</td><td>2,000 minutes a month free</td><td>free</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>.github/workflows/NAME.yml</code></td><td>where workflows live</td></tr><tr><td><code>on: push</code></td><td>run on every push</td></tr><tr><td><code>runs-on: ubuntu-latest</code></td><td>a GitHub Ubuntu VM</td></tr><tr><td><code>run: COMMAND</code></td><td>a shell command</td></tr><tr><td><code>uses: OWNER/REPO@VERSION</code></td><td>use an action</td></tr><tr><td><code>uses: actions/checkout@v7</code></td><td>copy the code onto the runner</td></tr></tbody></table></div></section><section class="sec" id="d1-words"><h2>Words to know</h2><dl class="words"><div><dt>CI</dt><dd>build and test every change automatically</dd></div><div><dt>Continuous Delivery</dt><dd>always ready to release; a person approves</dd></div><div><dt>Continuous Deployment</dt><dd>release to production automatically</dd></div><div><dt>Workflow</dt><dd>a YAML file in .github/workflows/</dd></div><div><dt>Job</dt><dd>steps that run on one runner</dd></div><div><dt>Step</dt><dd>one command or one action</dd></div><div><dt>Action</dt><dd>a ready-made step</dd></div><div><dt>Runner</dt><dd>the machine that runs a job</dd></div></dl></section><section class="sec" id="d1-try"><h2>Try it yourself</h2><ol class="steps"><li>Create the public spicecart repository and push ~/spicecart. Check .env is not there.</li><li>Create .github/workflows/hello.yml, commit and push.</li><li>Open the Actions tab and the run. Open every step's log.</li><li>Add a step <code>run: date</code>. Push and check the new run.</li><li>Remove a space after run:, push, read the error, and fix it.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Delivery: a person approves. Deployment: no person.</li><li>Workflows live in .github/workflows/.</li><li>Steps in order; jobs in parallel.</li><li>Checkout first.</li></ul></div><section class="sec" id="d1-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Delivery or deployment: which needs a person to approve?</span></summary><div><p>Continuous delivery.</p></div></details><details class="q"><summary><span>Where must a workflow file be?</span></summary><div><p>In .github/workflows/.</p></div></details><details class="q"><summary><span>Without actions/checkout, what does ls show?</span></summary><div><p>Nothing: the runner starts empty.</p></div></details></section><button class="donebtn" type="button" data-mark="1">Mark Day 1 as done</button><nav class="pager" aria-label="Days"><a class="nx" href="#day-2"><small>Next</small>Day 2: Events & triggers</a></nav></div></section><section class="view" id="day-2" data-title="CI/CD Day 2: Events &amp; triggers | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 2 of 10</p><h1>Events and triggers: push, pull_request and workflow_dispatch</h1><p class="one">Choose when a workflow runs: on a push, on every pull request before it is merged, with a button, or on a timer.</p><ul class="toc"><li><a href="#day-2/c2-events" data-sec="c2-events">Events: when does a workflow run?</a></li><li><a href="#day-2/c2-ci" data-sec="c2-ci">Tests and the CI workflow</a></li><li><a href="#day-2/c2-more" data-sec="c2-more">A button with inputs, and a timer</a></li><li><a href="#day-2/c2-pr" data-sec="c2-pr">pull_request: test before you merge</a></li><li><a href="#day-2/d2-try" data-sec="d2-try">Try it yourself</a></li><li><a href="#day-2/d2-check" data-sec="d2-check">Quick check</a></li></ul></div><section class="sec" id="c2-events"><h2>Events: when does a workflow run?</h2><div class="nb real"><p class="nbt">In real jobs</p><p>A developer changed the health check and merged it straight into main. The load balancer expected "ok", marked every server as broken, and the shop went down. A test existed; nobody ran it.</p></div><div class="tbl"><table><thead><tr><th>Event</th><th>Runs when</th><th>Typical use</th></tr></thead><tbody><tr><td>push</td><td>commits are pushed to a branch or tag</td><td>test and build main</td></tr><tr><td>pull_request</td><td>a PR is opened or gets new commits</td><td>test before merging</td></tr><tr><td>workflow_dispatch</td><td>you click Run workflow</td><td>deployments, one-off jobs</td></tr><tr><td>schedule</td><td>at set times (cron, in UTC)</td><td>nightly builds, clean-ups</td></tr></tbody></table></div></section><section class="sec" id="c2-ci"><h2>Tests and the CI workflow</h2><p>Two tests call the API with Flask's test client: no server and no database needed.</p><figure class="sh file"><div class="shc"><span>File: <b>api/test_app.py</b></span><button class="copy" type="button" data-copy="from app import app
+
+
+def test_home():
+    client = app.test_client()
+    response = client.get(&quot;/&quot;)
+    assert response.status_code == 200
+    assert response.get_json()[&quot;service&quot;] == &quot;spicecart-api&quot;
+
+
+def test_health():
+    client = app.test_client()
+    response = client.get(&quot;/health&quot;)
+    assert response.status_code == 200
+    assert response.get_json() == {&quot;status&quot;: &quot;ok&quot;}">Copy</button></div><pre>from app import app
+
+
+def test_home():
+    client = app.test_client()
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.get_json()["service"] == "spicecart-api"
+
+
+def test_health():
+    client = app.test_client()
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok"}</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>.gitignore</b></span><button class="copy" type="button" data-copy=".env
+__pycache__/
+.pytest_cache/">Copy</button></div><pre>.env
+__pycache__/
+.pytest_cache/</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/ci.yml</b></span><button class="copy" type="button" data-copy="name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - &quot;api/**&quot;
+      - &quot;.github/workflows/ci.yml&quot;
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: &quot;3.14&quot;
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt pytest
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest">Copy</button></div><pre>name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt pytest
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>branches: [main]</td><td>only pushes to main</td></tr><tr><td>paths:</td><td>only when a file under api/ (or this workflow) changed</td></tr><tr><td>pull_request: branches: [main]</td><td>PRs into main</td></tr><tr><td>actions/setup-python@v7</td><td>installs the Python version you ask for</td></tr><tr><td>working-directory: api</td><td>run this step inside api/</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add .gitignore api/test_app.py .github/workflows/ci.yml
+git commit -m &quot;Add API tests and the CI workflow&quot;
+git push">Copy</button></div><pre>git add .gitignore api/test_app.py .github/workflows/ci.yml
+git commit -m "Add API tests and the CI workflow"
+git push</pre></figure><figure class="out"><div class="oc">Both workflows ran: Hello runs on every push, CI because files in api/ changed (simplified)</div><pre>github.com/yourname/spicecart/actions
+All workflows
+✓ Add API tests and the CI workflow
+    CI #1: Commit 762e798 pushed by yourname
+    branch: main · now
+✓ Add API tests and the CI workflow
+    Hello #2: Commit 762e798 pushed by yourname
+    branch: main · now
+✓ Add my first workflow
+    Hello #1: Commit 781b743 pushed by yourname
+    branch: main · 1 day ago</pre></figure><figure class="out"><div class="oc">The CI run: the tests passed on GitHub's runner (simplified; the log lines are real)</div><pre>github.com/yourname/spicecart/actions/runs/...
+✓ test  (succeeded in 21s)
+✓ Set up job  (1s)
+✓ Get the code  (1s)
+✓ Set up Python  (1s)
+    ▸ Run actions/setup-python@v7
+    Installed versions
+    Successfully set up CPython (3.14.8)
+✓ Install the libraries  (9s)
+✓ Run the tests  (1s)
+    ▸ Run pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0
+    rootdir: /home/runner/work/spicecart/spicecart/api
+    collected 2 items
+    test_app.py ..                                                           [100%]
+    ============================== 2 passed in 0.15s ===============================
+✓ Post Set up Python  (0s)
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><div class="nb note"><p class="nbt">Note</p><code>"**"</code> means any file in any sub-folder. Quote these patterns: YAML treats a leading * as special.</div></section><section class="sec" id="c2-more"><h2>A button with inputs, and a timer</h2><p>Change hello.yml so it runs only by hand, and asks two questions:</p><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/hello.yml</b></span><button class="copy" type="button" data-copy="name: Hello
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: &quot;Who should we greet?&quot;
+        required: true
+        default: &quot;Spice Cart team&quot;
+      greeting:
+        description: &quot;Which greeting?&quot;
+        type: choice
+        options:
+          - Hello
+          - Namaskaram
+          - Vanakkam
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo &quot;${{ inputs.greeting }}, ${{ inputs.name }}!&quot;">Copy</button></div><pre>name: Hello
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Who should we greet?"
+        required: true
+        default: "Spice Cart team"
+      greeting:
+        description: "Which greeting?"
+        type: choice
+        options:
+          - Hello
+          - Namaskaram
+          - Vanakkam
+
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "${{ inputs.greeting }}, ${{ inputs.name }}!"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git commit -am &quot;Hello: run it by hand&quot;
+git push">Copy</button></div><pre>git commit -am "Hello: run it by hand"
+git push</pre></figure><p>On the Actions tab, click <b>Hello</b> in the left list, then <b>Run workflow</b>:</p><figure class="out"><div class="oc">The "Run workflow" form on the Actions tab (simplified)</div><pre>github.com/yourname/spicecart/actions/workflows/hello.yml
+Run workflow
+Use workflow from
+    Branch: main ▾
+Who should we greet?
+    Spice Cart team
+Which greeting?
+    Namaskaram ▾
+[ Run workflow ]</pre></figure><figure class="out"><div class="oc">The log of the manual run (simplified)</div><pre>✓ say-hello  (succeeded in 3s)
+✓ Set up job  (1s)
+✓ Say hello  (0s)
+    ▸ Run echo "Namaskaram, Spice Cart team!"
+    Namaskaram, Spice Cart team!
+✓ Complete job  (0s)</pre></figure><div class="nb note"><p class="nbt">Note</p><p>The Run workflow button appears only when the workflow is on the default branch (main).</p></div><figure class="sh file"><div class="shc"><span>File: <b>part of a workflow: a schedule</b></span><button class="copy" type="button" data-copy="on:
+  schedule:
+    - cron: &quot;30 20 * * *&quot;     # every day at 20:30 UTC = 02:00 IST">Copy</button></div><pre>on:
+  schedule:
+    - cron: "30 20 * * *"     # every day at 20:30 UTC = 02:00 IST</pre></figure><div class="tbl"><table><thead><tr><th>schedule rule</th><th>Detail</th></tr></thead><tbody><tr><td>Time zone</td><td>UTC by default: 20:30 UTC is 02:00 IST. Or add <code>timezone: "Asia/Kolkata"</code> under the cron line and write <code>"0 2 * * *"</code></td></tr><tr><td>Shortest interval</td><td>every 5 minutes</td></tr><tr><td>Branch</td><td>the default branch only</td></tr><tr><td>Public repositories</td><td>switched off after 60 days with no activity</td></tr></tbody></table></div></section><section class="sec" id="c2-pr"><h2>pull_request: test before you merge</h2><figure class="fig"><svg viewBox="0 0 720 172" role="img" aria-label="Work on a branch, open a pull request, and merge only when the tests are green" class="dg"><defs><marker id="sa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b0"><rect x="10" y="60" width="120" height="50" rx="8"/><text x="70.0" y="90.0" class="t n" text-anchor="middle">branch</text></g><g class="bx b1"><rect x="170" y="60" width="150" height="50" rx="8"/><text x="245.0" y="81.5" class="t n" text-anchor="middle">pull request</text><text x="245.0" y="98.5" class="t s" text-anchor="middle">CI runs</text></g><g class="bx bad"><rect x="360" y="10" width="150" height="46" rx="8"/><text x="435.0" y="38.0" class="t n" text-anchor="middle">red: fix, push again</text></g><g class="bx b2"><rect x="360" y="114" width="150" height="46" rx="8"/><text x="435.0" y="142.0" class="t n" text-anchor="middle">green: review</text></g><g class="bx solid"><rect x="560" y="114" width="150" height="46" rx="8"/><text x="635.0" y="142.0" class="t n" text-anchor="middle">merge into main</text></g><line x1="130" y1="85" x2="168" y2="85" marker-end="url(#sa3)" class="ar "/><line x1="320" y1="75" x2="358" y2="38" marker-end="url(#sa3)" class="ar "/><line x1="320" y1="95" x2="358" y2="136" marker-end="url(#sa3)" class="ar "/><line x1="510" y1="137" x2="558" y2="137" marker-end="url(#sa3)" class="ar "/></svg></figure><p>Break the health check on a branch, the way a team works:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git switch -c health-message
+vi api/app.py          # change status=&quot;ok&quot; to status=&quot;healthy&quot;
+git commit -am &quot;Say healthy in the health check&quot;
+git push -u origin health-message">Copy</button></div><pre>git switch -c health-message
+vi api/app.py          # change status="ok" to status="healthy"
+git commit -am "Say healthy in the health check"
+git push -u origin health-message</pre></figure><p>On GitHub click <b>Compare &amp; pull request</b>, then <b>Create pull request</b>. CI starts at once:</p><figure class="out"><div class="oc">The failed run, the important parts (simplified; the log lines are real)</div><pre>github.com/yourname/spicecart/actions/runs/...
+✗ test  (failed in 20s)
+    ...
+✗ Run the tests  (1s)
+    ▸ Run pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0
+    rootdir: /home/runner/work/spicecart/spicecart/api
+    collected 2 items
+    test_app.py .F                                                           [100%]
+    =================================== FAILURES ===================================
+    _________________________________ test_health __________________________________
+        def test_health():
+            client = app.test_client()
+            response = client.get("/health")
+            assert response.status_code == 200
+    &gt;       assert response.get_json() == {"status": "ok"}
+    E       AssertionError: assert {'status': 'healthy'} == {'status': 'ok'}
+    ...
+    ========================= 1 failed, 1 passed in 0.24s ==========================
+    Error: Process completed with exit code 1.</pre></figure><p>Read failures from the bottom up: what came back (healthy) and what the test wanted (ok). The step ends with exit code 1 (not 0), so the job and the PR check are red. Put the old message back, commit and push to the same branch: the PR turns green.</p><figure class="out"><div class="oc">The checks box at the bottom of the pull request (simplified)</div><pre>github.com/yourname/spicecart/pull/1
+✓ All checks have passed
+    1 successful check
+✓ CI / test (pull_request)  Successful in 21s
+✓ No conflicts with base branch
+    Merging can be performed automatically.
+Merge pull request</pre></figure><p>Click <b>Merge pull request</b>, then <b>Confirm merge</b>. Back on the VM, update your copy:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git switch main
+git pull">Copy</button></div><pre>git switch main
+git pull</pre></figure><div class="nb note"><p class="nbt">Note</p><p>In real teams a ruleset makes this check required, so nobody can merge a red PR (Settings › Rules › Rulesets). Do not add one in class: it would also block the direct pushes to main that we do every day.</p></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>on: [push, pull_request]</code></td><td>several events</td></tr><tr><td><code>push: branches: [main]</code></td><td>only some branches</td></tr><tr><td><code>paths: ["api/**"]</code></td><td>only when these files changed</td></tr><tr><td><code>workflow_dispatch: inputs:</code></td><td>a Run workflow button with inputs</td></tr><tr><td><code>schedule: - cron: "0 3 * * *"</code></td><td>every day at 03:00 UTC</td></tr><tr><td><code>${{ inputs.NAME }}</code></td><td>a typed input</td></tr><tr><td><code>[skip ci] in the commit message</code></td><td>do not start push or PR workflows</td></tr></tbody></table></div></section><section class="sec" id="d2-words"><h2>Words to know</h2><dl class="words"><div><dt>Event</dt><dd>what starts a workflow</dd></div><div><dt>Pull request (PR)</dt><dd>a request to merge a branch, with checks</dd></div><div><dt>Path filter</dt><dd>run only when certain files changed</dd></div><div><dt>workflow_dispatch</dt><dd>a Run workflow button</dd></div><div><dt>Cron</dt><dd>a time pattern, in UTC</dd></div><div><dt>Ruleset</dt><dd>branch rules, like "checks must pass"</dd></div></dl></section><section class="sec" id="d2-try"><h2>Try it yourself</h2><ol class="steps"><li>Add test_app.py, the .gitignore and ci.yml. Push and watch CI.</li><li>Change only web/index.html and push. Which workflows ran? Why not CI?</li><li>Change hello.yml to workflow_dispatch with the two inputs, push, and run it with each greeting.</li><li>Create the branch health-message, break the health check, push, open a PR, and read the failed log.</li><li>Fix it on the branch, push, watch the PR turn green, merge.</li><li>Clean up: delete the merged branch on GitHub and with <code>git branch -d health-message</code>.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>pull_request tests before merging.</li><li>paths: only some files.</li><li>Read failures bottom up.</li><li>Cron is UTC unless you add timezone.</li></ul></div><section class="sec" id="d2-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which event tests a change before it is merged?</span></summary><div><p>pull_request.</p></div></details><details class="q"><summary><span>A push changes only web/index.html. Does ci.yml run?</span></summary><div><p>No: its paths filter needs a change under api/.</p></div></details><details class="q"><summary><span>"0 4 * * 1-5" runs when in IST?</span></summary><div><p>09:30, Monday to Friday.</p></div></details><details class="q"><summary><span>What makes a step red?</span></summary><div><p>Its command ends with a non-zero exit code.</p></div></details></section><button class="donebtn" type="button" data-mark="2">Mark Day 2 as done</button><nav class="pager" aria-label="Days"><a href="#day-1"><small>Previous</small>Day 1: CI/CD & first workflow</a><a class="nx" href="#day-3"><small>Next</small>Day 3: Contexts & secrets</a></nav></div></section><section class="view" id="day-3" data-title="CI/CD Day 3: Contexts &amp; secrets | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 3 of 10</p><h1>Contexts, secrets and environment variables</h1><p class="one">Read facts about the run, keep settings and passwords out of the code, and avoid the two classic security mistakes.</p><ul class="toc"><li><a href="#day-3/c3-ctx" data-sec="c3-ctx">Contexts and ${{ }}</a></li><li><a href="#day-3/c3-env" data-sec="c3-env">Variables, secrets and step outputs</a></li><li><a href="#day-3/c3-safe" data-sec="c3-safe">GITHUB_TOKEN and two mistakes to avoid</a></li><li><a href="#day-3/d3-try" data-sec="d3-try">Try it yourself</a></li><li><a href="#day-3/d3-check" data-sec="d3-check">Quick check</a></li></ul></div><section class="sec" id="c3-ctx"><h2>Contexts and ${{ }}</h2><div class="nb real"><p class="nbt">In real jobs</p><p>An intern wrote the Docker Hub password into a workflow file and pushed it. The repository is public: within an hour, bots had found it and pushed fake images.</p></div><div class="tbl"><table><thead><tr><th>Expression</th><th>Example</th><th>Meaning</th></tr></thead><tbody><tr><td>${{ github.repository }}</td><td>yourname/spicecart</td><td>owner and repository</td></tr><tr><td>${{ github.ref_name }}</td><td>main</td><td>branch or tag</td></tr><tr><td>${{ github.sha }}</td><td>40-character commit ID</td><td>the commit of the run</td></tr><tr><td>${{ github.actor }}</td><td>yourname</td><td>who started it</td></tr><tr><td>${{ github.run_number }}</td><td>1, 2, 3 …</td><td>counts the runs</td></tr><tr><td>${{ runner.os }}</td><td>Linux</td><td>the runner's system</td></tr></tbody></table></div><p>GitHub Actions fills in <code>${{ }}</code> just before the step runs, so bash only sees the result. <code>$NAME</code> is a normal shell variable, read by bash on the runner.</p></section><section class="sec" id="c3-env"><h2>Variables, secrets and step outputs</h2><div class="tbl"><table><thead><tr><th></th><th>Variable</th><th>Secret</th></tr></thead><tbody><tr><td>For</td><td>settings that are not secret</td><td>passwords, tokens, keys</td></tr><tr><td>Read with</td><td>${{ vars.NAME }}</td><td>${{ secrets.NAME }}</td></tr><tr><td>See the value later?</td><td>yes</td><td>never: only replace it</td></tr><tr><td>In logs</td><td>shown</td><td>replaced by ***</td></tr></tbody></table></div><p>Both live in <b>Settings › Secrets and variables › Actions</b>. On the <b>Variables</b> tab add SUPPORT_EMAIL = support@spicecart.example. On the <b>Secrets</b> tab click <b>New repository secret</b>:</p><figure class="out"><div class="oc">Adding a repository secret (simplified)</div><pre>github.com/yourname/spicecart/settings/secrets/actions/new
+Actions secrets / New secret
+Name
+    DEMO_SECRET
+Secret
+    spice-demo-1234
+[ Add secret ]</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/info.yml</b></span><button class="copy" type="button" data-copy="name: Info
+
+on: workflow_dispatch
+
+env:
+  APP_NAME: spicecart              # for the whole workflow
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    env:
+      STAGE: test                  # for this job
+    steps:
+      - name: Contexts
+        run: |
+          echo &quot;Repository: ${{ github.repository }}&quot;
+          echo &quot;Branch:     ${{ github.ref_name }}&quot;
+          echo &quot;Commit:     ${{ github.sha }}&quot;
+          echo &quot;Started by: ${{ github.actor }}&quot;
+          echo &quot;Run number: ${{ github.run_number }}&quot;
+          echo &quot;Runner OS:  ${{ runner.os }}&quot;
+
+      - name: Environment variables
+        env:
+          GREETING: Namaskaram     # for this step only
+        run: |
+          echo &quot;$GREETING from $APP_NAME ($STAGE)&quot;
+          echo &quot;The same commit, from a default variable: $GITHUB_SHA&quot;
+
+      - name: A variable and a secret
+        run: |
+          echo &quot;Support email: ${{ vars.SUPPORT_EMAIL }}&quot;
+          echo &quot;Secret: ${{ secrets.DEMO_SECRET }}&quot;   # demo only: never echo a secret
+
+      - name: Make a value
+        id: version
+        run: echo &quot;tag=sha-${GITHUB_SHA::7}&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+      - name: Use the value
+        run: echo &quot;The image tag will be ${{ steps.version.outputs.tag }}&quot;
+
+      - name: Write the run summary
+        run: echo &quot;### Built ${{ steps.version.outputs.tag }} :rocket:&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;">Copy</button></div><pre>name: Info
+
+on: workflow_dispatch
+
+env:
+  APP_NAME: spicecart              # for the whole workflow
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    env:
+      STAGE: test                  # for this job
+    steps:
+      - name: Contexts
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch:     ${{ github.ref_name }}"
+          echo "Commit:     ${{ github.sha }}"
+          echo "Started by: ${{ github.actor }}"
+          echo "Run number: ${{ github.run_number }}"
+          echo "Runner OS:  ${{ runner.os }}"
+
+      - name: Environment variables
+        env:
+          GREETING: Namaskaram     # for this step only
+        run: |
+          echo "$GREETING from $APP_NAME ($STAGE)"
+          echo "The same commit, from a default variable: $GITHUB_SHA"
+
+      - name: A variable and a secret
+        run: |
+          echo "Support email: ${{ vars.SUPPORT_EMAIL }}"
+          echo "Secret: ${{ secrets.DEMO_SECRET }}"   # demo only: never echo a secret
+
+      - name: Make a value
+        id: version
+        run: echo "tag=sha-${GITHUB_SHA::7}" &gt;&gt; "$GITHUB_OUTPUT"
+
+      - name: Use the value
+        run: echo "The image tag will be ${{ steps.version.outputs.tag }}"
+
+      - name: Write the run summary
+        run: echo "### Built ${{ steps.version.outputs.tag }} :rocket:" &gt;&gt; "$GITHUB_STEP_SUMMARY"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add .github/workflows/info.yml
+git commit -m &quot;Add the info workflow&quot;
+git push">Copy</button></div><pre>git add .github/workflows/info.yml
+git commit -m "Add the info workflow"
+git push</pre></figure><p><code>${GITHUB_SHA::7}</code> is bash for "the first 7 characters". The step "Make a value" has <code>id: version</code>, so later steps can read its output.</p><p>Info runs only by hand: on the Actions tab click <b>Info</b>, then <b>Run workflow</b>.</p><figure class="out"><div class="oc">The log of one Info run (simplified; values come from your run)</div><pre>✓ show  (succeeded in 4s)
+✓ Set up job  (1s)
+✓ Contexts  (0s)
+    ▸ Run echo "Repository: yourname/spicecart"
+    Repository: yourname/spicecart
+    Branch:     main
+    Commit:     76a3c8dc846cf86c141f78e7bc3e3690f6f88798
+    Started by: yourname
+    Run number: 1
+    Runner OS:  Linux
+✓ Environment variables  (0s)
+    ▸ Run echo "$GREETING from $APP_NAME ($STAGE)"
+    Namaskaram from spicecart (test)
+    The same commit, from a default variable: 76a3c8dc846cf86c141f78e7bc3e3690f6f88798
+✓ A variable and a secret  (0s)
+    ▸ Run echo "Support email: support@spicecart.example"
+    Support email: support@spicecart.example
+    Secret: ***
+✓ Make a value  (0s)
+    ▸ Run echo "tag=sha-${GITHUB_SHA::7}" &gt;&gt; "$GITHUB_OUTPUT"
+✓ Use the value  (0s)
+    ▸ Run echo "The image tag will be sha-76a3c8d"
+    The image tag will be sha-76a3c8d
+✓ Write the run summary  (0s)
+    ▸ Run echo "### Built sha-76a3c8d :rocket:" &gt;&gt; "$GITHUB_STEP_SUMMARY"
+✓ Complete job  (0s)</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>A secret that is changed (cut or encoded) is no longer recognised and would show. Never print secrets on purpose.</p></div><div class="tbl"><table><thead><tr><th>Write to</th><th>Effect</th></tr></thead><tbody><tr><td>$GITHUB_OUTPUT</td><td>a step output: ${{ steps.ID.outputs.NAME }}</td></tr><tr><td>$GITHUB_ENV</td><td>an env variable for later steps</td></tr><tr><td>$GITHUB_STEP_SUMMARY</td><td>Markdown on the run's Summary page</td></tr></tbody></table></div><p>Env can be set for the workflow, a job or a step; the step value wins.</p></section><section class="sec" id="c3-safe"><h2>GITHUB_TOKEN and two mistakes to avoid</h2><p>Every job gets its own token, <code>${{ secrets.GITHUB_TOKEN }}</code>, that works only for this repository and expires when the job ends. Give it only what it needs:</p><figure class="sh file"><div class="shc"><span>File: <b>permissions (top of a workflow)</b></span><button class="copy" type="button" data-copy="permissions:
+  contents: read        # the token may only read the code">Copy</button></div><pre>permissions:
+  contents: read        # the token may only read the code</pre></figure><h3>1. Script injection</h3><p>An expression is pasted into the script before bash runs. If someone types <code>"; rm -rf ~; echo "</code> as a name, that becomes part of your command. Bash then runs <code>echo "Hello, "; rm -rf ~; echo "!"</code>, and the middle command deletes the home folder on the runner:</p><figure class="sh file"><div class="shc"><span>File: <b>unsafe (example)</b></span><button class="copy" type="button" data-copy="      - name: Say hello (unsafe)
+        run: echo &quot;Hello, ${{ inputs.name }}!&quot;">Copy</button></div><pre>      - name: Say hello (unsafe)
+        run: echo "Hello, ${{ inputs.name }}!"</pre></figure><p>Pass typed values through <code>env:</code> instead; then bash treats them as plain text:</p><figure class="sh file"><div class="shc"><span>File: <b>safe (example)</b></span><button class="copy" type="button" data-copy="      - name: Say hello (safe)
+        env:
+          NAME: ${{ inputs.name }}
+        run: echo &quot;Hello, $NAME!&quot;">Copy</button></div><pre>      - name: Say hello (safe)
+        env:
+          NAME: ${{ inputs.name }}
+        run: echo "Hello, $NAME!"</pre></figure><p>Change the step in hello.yml the same way, for both inputs, and push:</p><figure class="sh file"><div class="shc"><span>File: <b>the step in .github/workflows/hello.yml</b></span><button class="copy" type="button" data-copy="      - name: Say hello
+        env:
+          GREETING: ${{ inputs.greeting }}
+          NAME: ${{ inputs.name }}
+        run: echo &quot;$GREETING, $NAME!&quot;">Copy</button></div><pre>      - name: Say hello
+        env:
+          GREETING: ${{ inputs.greeting }}
+          NAME: ${{ inputs.name }}
+        run: echo "$GREETING, $NAME!"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git commit -am &quot;Hello: pass inputs through env&quot;
+git push">Copy</button></div><pre>git commit -am "Hello: pass inputs through env"
+git push</pre></figure><h3>2. Secrets in the wrong place</h3><ul><li>Never write a password in a workflow, a Dockerfile or the code.</li><li>Never echo a secret, even to "check" it.</li><li>Pull requests from forks get no secrets: keep it that way.</li></ul><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>${{ github.sha }} / ${{ github.ref_name }}</code></td><td>commit, branch</td></tr><tr><td><code>env: NAME: value</code></td><td>an environment variable</td></tr><tr><td><code>${{ vars.NAME }} / ${{ secrets.NAME }}</code></td><td>variable / secret</td></tr><tr><td><code>echo "k=v" &gt;&gt; "$GITHUB_OUTPUT"</code></td><td>a step output</td></tr><tr><td><code>permissions: contents: read</code></td><td>limit the GITHUB_TOKEN</td></tr></tbody></table></div></section><section class="sec" id="d3-words"><h2>Words to know</h2><dl class="words"><div><dt>Context</dt><dd>facts about the run, like github.sha</dd></div><div><dt>Expression</dt><dd>${{ … }}, filled in by GitHub</dd></div><div><dt>Variable (vars)</dt><dd>a non-secret setting in the repository</dd></div><div><dt>Secret</dt><dd>a hidden value, shown as ***</dd></div><div><dt>GITHUB_TOKEN</dt><dd>a short-lived token for this repository</dd></div><div><dt>Script injection</dt><dd>typed text becoming part of a command</dd></div></dl></section><section class="sec" id="d3-try"><h2>Try it yourself</h2><ol class="steps"><li>Create the variable SUPPORT_EMAIL and the secret DEMO_SECRET.</li><li>Push info.yml and run it with Run workflow. Find each value in the log. Where is the secret?</li><li>Open the run's Summary page and find the heading.</li><li>Run it again. Which line changed?</li><li>Change hello.yml to pass inputs through env: and run it.</li><li>Clean up: delete the DEMO_SECRET secret.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Secrets in settings, never in files.</li><li>Never echo a secret.</li><li>Typed values through env:.</li><li>Least privilege: give only the rights needed.</li></ul></div><section class="sec" id="d3-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Who fills in ${{ github.sha }}: GitHub Actions or bash?</span></summary><div><p>GitHub Actions, before bash runs the step.</p></div></details><details class="q"><summary><span>How does a secret appear in a log?</span></summary><div><p>As ***.</p></div></details><details class="q"><summary><span>Pass a value from step A to step B?</span></summary><div><p>A writes name=value to $GITHUB_OUTPUT and has an id; B reads ${{ steps.ID.outputs.name }}.</p></div></details></section><button class="donebtn" type="button" data-mark="3">Mark Day 3 as done</button><nav class="pager" aria-label="Days"><a href="#day-2"><small>Previous</small>Day 2: Events & triggers</a><a class="nx" href="#day-4"><small>Next</small>Day 4: Runners</a></nav></div></section><section class="view" id="day-4" data-title="CI/CD Day 4: Runners | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 4 of 10</p><h1>Runners: GitHub-hosted and self-hosted</h1><p class="one">Know what GitHub's own runners give you, then turn your AlmaLinux VM into a self-hosted runner and send a job to it.</p><ul class="toc"><li><a href="#day-4/c4-hosted" data-sec="c4-hosted">GitHub-hosted runners</a></li><li><a href="#day-4/c4-self" data-sec="c4-self">Your VM as a self-hosted runner</a></li><li><a href="#day-4/c4-use" data-sec="c4-use">Send a job to it, and keep it safe</a></li><li><a href="#day-4/d4-try" data-sec="d4-try">Try it yourself</a></li><li><a href="#day-4/d4-check" data-sec="d4-check">Quick check</a></li></ul></div><section class="sec" id="c4-hosted"><h2>GitHub-hosted runners</h2><div class="tbl"><table><thead><tr><th>runs-on</th><th>Machine</th><th>Public repo</th></tr></thead><tbody><tr><td>ubuntu-latest, ubuntu-24.04, ubuntu-26.04</td><td>Linux, 4 CPUs, 16 GB</td><td>free</td></tr><tr><td>ubuntu-slim</td><td>small Linux</td><td>free</td></tr><tr><td>windows-latest, macos-latest</td><td>Windows, macOS</td><td>free</td></tr></tbody></table></div><p>Every job gets a fresh machine with Git, Docker, Python, the AWS CLI and more, and it is deleted after the job.</p><div class="nb careful"><p class="nbt">Careful</p><p>ubuntu-latest moves from Ubuntu 24.04 to 26.04 between 19 October and 19 November 2026. If a run suddenly fails because a tool changed, use <code>runs-on: ubuntu-24.04</code> for a while.</p></div></section><section class="sec" id="c4-self"><h2>Your VM as a self-hosted runner</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart wants to deploy to its own server inside the office. GitHub's runners cannot reach it. A runner on that network can: it calls GitHub and picks up jobs.</p></div><figure class="fig"><svg viewBox="0 0 720 150" role="img" aria-label="A self-hosted runner only makes outgoing connections: it asks GitHub for jobs" class="dg"><defs><marker id="sa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b3"><rect x="20" y="60" width="200" height="60" rx="8"/><text x="120.0" y="86.5" class="t n" text-anchor="middle">GitHub</text><text x="120.0" y="103.5" class="t s" text-anchor="middle">has jobs waiting</text></g><g class="bx solid"><rect x="480" y="60" width="220" height="60" rx="8"/><text x="590.0" y="86.5" class="t n" text-anchor="middle">your VM: run.sh</text><text x="590.0" y="103.5" class="t s" text-anchor="middle">behind a router or firewall</text></g><line x1="478" y1="80" x2="222" y2="80" marker-end="url(#sa4)" class="ar "/><text x="350" y="70" class="t lab" text-anchor="middle">asks: any job for me?</text><line x1="222" y1="102" x2="478" y2="102" marker-end="url(#sa4)" class="ar "/><text x="350" y="120" class="t lab" text-anchor="middle">the job</text></svg></figure><p>Open <b>Settings › Actions › Runners › New self-hosted runner</b> (Linux, x64). The page shows the commands and your registration token. On AlmaLinux:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="mkdir ~/actions-runner &amp;&amp; cd ~/actions-runner
+curl -o actions-runner-linux-x64-2.338.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.338.0/actions-runner-linux-x64-2.338.0.tar.gz
+echo &quot;af4b794c1bc41d73d40535e3fe092a39f9679cd8d965954c2aca25a05ca41d32  actions-runner-linux-x64-2.338.0.tar.gz&quot; | sha256sum -c
+tar xzf ./actions-runner-linux-x64-2.338.0.tar.gz
+sudo ./bin/installdependencies.sh">Copy</button></div><pre>mkdir ~/actions-runner &amp;&amp; cd ~/actions-runner
+curl -o actions-runner-linux-x64-2.338.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.338.0/actions-runner-linux-x64-2.338.0.tar.gz
+echo "af4b794c1bc41d73d40535e3fe092a39f9679cd8d965954c2aca25a05ca41d32  actions-runner-linux-x64-2.338.0.tar.gz" | sha256sum -c
+tar xzf ./actions-runner-linux-x64-2.338.0.tar.gz
+sudo ./bin/installdependencies.sh</pre></figure><figure class="out"><div class="oc">The output of the sha256sum line is</div><pre>actions-runner-linux-x64-2.338.0.tar.gz: OK</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>The registration token is valid for one hour. Do not share it. Register as your normal user (student, who is in the docker group), not root.</p></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/actions-runner</span><button class="copy" type="button" data-copy="./config.sh --url https://github.com/yourname/spicecart --token AXXXXXXXXXXXXXXXXXXXXXXXXXXX">Copy</button></div><pre>./config.sh --url https://github.com/yourname/spicecart --token AXXXXXXXXXXXXXXXXXXXXXXXXXXX</pre></figure><figure class="out"><div class="oc">The end of the registration (press Enter for the defaults; we typed the name spicecart-vm)</div><pre># Authentication
+
+
+√ Connected to GitHub
+
+# Runner Registration
+
+Enter the name of the runner group to add this runner to: [press Enter for Default]
+
+Enter the name of runner: [press Enter for docker1] spicecart-vm
+
+This runner will have the following labels: 'self-hosted', 'Linux', 'X64'
+Enter any additional labels (ex. label-1,label-2): [press Enter to skip]
+
+√ Runner successfully added
+
+# Runner settings
+
+Enter name of work folder: [press Enter for _work]
+
+√ Settings Saved.</pre></figure><p>Start it in a second terminal and leave it running:</p><figure class="sh"><div class="shc"><span>Terminal 2: your AlmaLinux VM, in ~/actions-runner</span><button class="copy" type="button" data-copy="./run.sh">Copy</button></div><pre>./run.sh</pre></figure><figure class="out"><div class="oc">The output is similar to this (the runner keeps running; leave this terminal open)</div><pre>√ Connected to GitHub
+
+Current runner version: '2.338.0'
+2026-11-05 05:21:07Z: Listening for Jobs</pre></figure><figure class="out"><div class="oc">Settings → Actions → Runners (simplified)</div><pre>github.com/yourname/spicecart/settings/actions/runners
+Runners
+spicecart-vm  self-hosted, Linux, X64  Idle</pre></figure></section><section class="sec" id="c4-use"><h2>Send a job to it, and keep it safe</h2><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/vm.yml</b></span><button class="copy" type="button" data-copy="name: On my VM
+
+on: workflow_dispatch
+
+jobs:
+  check:
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Where am I?
+        run: |
+          hostname
+          whoami
+          docker --version">Copy</button></div><pre>name: On my VM
+
+on: workflow_dispatch
+
+jobs:
+  check:
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Where am I?
+        run: |
+          hostname
+          whoami
+          docker --version</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add .github/workflows/vm.yml
+git commit -m &quot;Add a job for my own runner&quot;
+git push">Copy</button></div><pre>git add .github/workflows/vm.yml
+git commit -m "Add a job for my own runner"
+git push</pre></figure><p>vm.yml runs only by hand: on the Actions tab click <b>On my VM</b>, then <b>Run workflow</b>. Watch terminal 2:</p><figure class="out"><div class="oc">In terminal 2, the runner prints</div><pre>2026-11-05 05:24:39Z: Running job: check
+2026-11-05 05:24:45Z: Job check completed with result: Succeeded</pre></figure><figure class="out"><div class="oc">The job ran on your VM (simplified)</div><pre>✓ check  (succeeded in 2s)
+✓ Set up job  (0s)
+✓ Where am I?  (0s)
+    ▸ Run hostname
+    docker1
+    student
+    Docker version 29.9.0, build f415da8
+✓ Complete job  (0s)</pre></figure><div class="tbl"><table><thead><tr><th>Runner status</th><th>Meaning</th></tr></thead><tbody><tr><td>Idle</td><td>waiting for jobs</td></tr><tr><td>Active</td><td>running a job</td></tr><tr><td>Offline</td><td>run.sh is not running; jobs wait up to 24 hours</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>A self-hosted runner runs whatever a workflow says, on your machine. GitHub advises using self-hosted runners only with private repositories. On a public repository, like our lab one, anyone can fork it and open a pull request with a changed workflow. So: in Settings › Actions › General choose <b>Require approval for all external contributors</b>, use the self-hosted label only on push to main or workflow_dispatch (never pull_request), and run the runner as a normal user on a lab VM.</p></div><div class="tbl"><table><thead><tr><th></th><th>GitHub-hosted</th><th>Self-hosted</th></tr></thead><tbody><tr><td>Set-up</td><td>none</td><td>install and update yourself</td></tr><tr><td>Clean machine each job</td><td>yes</td><td>no: files stay</td></tr><tr><td>Reaches your private network</td><td>no</td><td>yes</td></tr><tr><td>Good for</td><td>tests and builds</td><td>deployments, special hardware</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>runs-on: ubuntu-latest</code></td><td>a GitHub VM</td></tr><tr><td><code>runs-on: [self-hosted, linux]</code></td><td>your own runner</td></tr><tr><td><code>./config.sh --url URL --token TOKEN</code></td><td>register a runner</td></tr><tr><td><code>./run.sh</code></td><td>start it (Ctrl+C stops it)</td></tr><tr><td><code>./config.sh remove --token TOKEN</code></td><td>unregister it (a removal token from the runner's page)</td></tr></tbody></table></div></section><section class="sec" id="d4-words"><h2>Words to know</h2><dl class="words"><div><dt>GitHub-hosted runner</dt><dd>a VM GitHub makes for each job and deletes after</dd></div><div><dt>Self-hosted runner</dt><dd>your own machine with GitHub's runner program</dd></div><div><dt>Label</dt><dd>a name on a runner; runs-on lists the labels needed</dd></div><div><dt>Registration token</dt><dd>a short-lived token (1 hour) to add a runner</dd></div></dl></section><section class="sec" id="d4-try"><h2>Try it yourself</h2><ol class="steps"><li>Open Settings › Actions › Runners › New self-hosted runner and read the commands.</li><li>Download and check the runner in ~/actions-runner and run installdependencies.sh.</li><li>Register it as spicecart-vm and start ./run.sh in terminal 2. Is it Idle?</li><li>Push vm.yml, run it, and watch terminal 2.</li><li>Look at ~/actions-runner/_work/spicecart/spicecart. It is empty: vm.yml has no checkout step. From Day 7 your code is checked out here, and it stays after the job.</li><li>Stop run.sh with Ctrl+C and run the workflow again. What happens? Then start run.sh again.</li><li>In Settings › Actions › General, set fork pull request approval to <b>Require approval for all external contributors</b>.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>The runner calls GitHub, not the other way.</li><li>Never root.</li><li>Not for pull requests on public repos.</li><li>Start run.sh on Days 4, 7, 8.</li></ul></div><section class="sec" id="d4-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which runner gets a new machine for every job?</span></summary><div><p>A GitHub-hosted runner.</p></div></details><details class="q"><summary><span>Does GitHub connect to your VM to start a job?</span></summary><div><p>No; the runner asks GitHub for jobs.</p></div></details><details class="q"><summary><span>Labels a new Linux runner gets by itself?</span></summary><div><p>self-hosted, Linux and X64.</p></div></details></section><button class="donebtn" type="button" data-mark="4">Mark Day 4 as done</button><nav class="pager" aria-label="Days"><a href="#day-3"><small>Previous</small>Day 3: Contexts & secrets</a><a class="nx" href="#day-5"><small>Next</small>Day 5: Matrix & caching</a></nav></div></section><section class="view" id="day-5" data-title="CI/CD Day 5: Matrix &amp; caching | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 5 of 10</p><h1>Matrix builds and dependency caching</h1><p class="one">Run the same job for several Python versions at once, and make runs faster by caching the downloaded libraries.</p><ul class="toc"><li><a href="#day-5/c5-matrix" data-sec="c5-matrix">Matrix builds</a></li><li><a href="#day-5/c5-cache" data-sec="c5-cache">Dependency caching</a></li><li><a href="#day-5/d5-try" data-sec="d5-try">Try it yourself</a></li><li><a href="#day-5/d5-check" data-sec="d5-check">Quick check</a></li></ul></div><section class="sec" id="c5-matrix"><h2>Matrix builds</h2><div class="nb real"><p class="nbt">In real jobs</p><p>The team plans to move from Python 3.13 to 3.14. "Do our tests pass on both?" asked the lead. And every CI run downloads the same libraries again.</p></div><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/ci.yml</b></span><button class="copy" type="button" data-copy="name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - &quot;api/**&quot;
+      - &quot;.github/workflows/ci.yml&quot;
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [&quot;3.13&quot;, &quot;3.14&quot;]
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt pytest
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest">Copy</button></div><pre>name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt pytest
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest</pre></figure><div class="tbl"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td>strategy: matrix: python-version: [...]</td><td>one job per value, in parallel</td></tr><tr><td>${{ matrix.python-version }}</td><td>the value in this copy</td></tr><tr><td>fail-fast: false</td><td>let every copy finish, so you see all results</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git commit -am &quot;CI: test on two Python versions, cache pip&quot;
+git push">Copy</button></div><pre>git commit -am "CI: test on two Python versions, cache pip"
+git push</pre></figure><figure class="out"><div class="oc">The run summary: one job became two (simplified)</div><pre>ci.yml  on: push
+✓ test (3.13)  22s
+✓ test (3.14)  21s</pre></figure><p>With two lists, GitHub makes every combination: 2 Python versions × 2 Ubuntu versions = 4 jobs. <code>exclude</code> removes a combination, so this example runs 3 jobs:</p><figure class="sh file"><div class="shc"><span>File: <b>part of a job (example)</b></span><button class="copy" type="button" data-copy="    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [&quot;3.13&quot;, &quot;3.14&quot;]
+        os: [ubuntu-24.04, ubuntu-26.04]
+        exclude:
+          - python-version: &quot;3.13&quot;
+            os: ubuntu-26.04
+    runs-on: ${{ matrix.os }}">Copy</button></div><pre>    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+        os: [ubuntu-24.04, ubuntu-26.04]
+        exclude:
+          - python-version: "3.13"
+            os: ubuntu-26.04
+    runs-on: ${{ matrix.os }}</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>Quote version numbers: YAML reads 3.10 as the number 3.1.</p></div></section><section class="sec" id="c5-cache"><h2>Dependency caching</h2><p><code>cache: pip</code> in setup-python saves pip's downloads and restores them next time. The key has the OS, the Python version and a hash of requirements.txt: change a library and a new cache is made.</p><figure class="out"><div class="oc">First run of test (3.13): no cache yet, so it saves one at the end (simplified)</div><pre>✓ test (3.13)  (succeeded in 22s)
+✓ Set up job  (1s)
+✓ Get the code  (1s)
+✓ Set up Python  (2s)
+    ▸ Run actions/setup-python@v7
+    Installed versions
+    Successfully set up CPython (3.13.16)
+    pip cache is not found
+✓ Install the libraries  (9s)
+✓ Run the tests  (1s)
+    ▸ Run pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.13.16, pytest-9.1.1, pluggy-1.6.0
+    rootdir: /home/runner/work/spicecart/spicecart/api
+    collected 2 items
+    test_app.py ..                                                           [100%]
+    ============================== 2 passed in 0.23s ===============================
+✓ Post Set up Python  (1s)
+    Post job cleanup.
+    Cache saved with the key: setup-python-Linux-x64-24.04-Ubuntu-python-3.13.16-pip-0460eda9…
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><p>Click <b>Re-run all jobs</b>. The key is the same, so the cache is restored and the install step is faster:</p><figure class="out"><div class="oc">Next run: the cache is restored, and pip installs from it (simplified)</div><pre>✓ test (3.13)  (succeeded in 16s)
+✓ Set up job  (1s)
+✓ Get the code  (1s)
+✓ Set up Python  (2s)
+    ▸ Run actions/setup-python@v7
+    Installed versions
+    Successfully set up CPython (3.13.16)
+    Cache restored from key: setup-python-Linux-x64-24.04-Ubuntu-python-3.13.16-pip-0460eda9…
+✓ Install the libraries  (4s)
+✓ Run the tests  (1s)
+    ▸ Run pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.13.16, pytest-9.1.1, pluggy-1.6.0
+    rootdir: /home/runner/work/spicecart/spicecart/api
+    collected 2 items
+    test_app.py ..                                                           [100%]
+    ============================== 2 passed in 0.23s ===============================
+✓ Post Set up Python  (1s)
+    Post job cleanup.
+    Cache hit occurred on the primary key setup-python-Linux-x64-24.04-Ubuntu-python-3.13.16-pip-0460eda9…, not saving cache.
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><p>For anything else, use actions/cache and write the key yourself:</p><figure class="sh file"><div class="shc"><span>File: <b>an example workflow with actions/cache</b></span><button class="copy" type="button" data-copy="name: Cache demo
+
+on: workflow_dispatch
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: &quot;3.14&quot;
+
+      - name: Cache pip downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles(&#x27;api/requirements.txt&#x27;) }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt">Copy</button></div><pre>name: Cache demo
+
+on: workflow_dispatch
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Cache pip downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('api/requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-
+
+      - name: Install the libraries
+        run: pip install -r api/requirements.txt</pre></figure><div class="tbl"><table><thead><tr><th>Input</th><th>Meaning</th></tr></thead><tbody><tr><td>path</td><td>what to save and restore</td></tr><tr><td>key</td><td>the exact name; hashFiles() changes when the file changes</td></tr><tr><td>restore-keys</td><td>if no exact match, the newest cache starting with this</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>Each repository can keep 10 GB of caches. A cache unused for 7 days is deleted, and over 10 GB the oldest caches are deleted. Never cache secrets.</p></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>strategy: matrix: KEY: [a, b]</code></td><td>one job per value</td></tr><tr><td><code>${{ matrix.KEY }}</code></td><td>the value in this job</td></tr><tr><td><code>fail-fast: false</code></td><td>do not cancel the others</td></tr><tr><td><code>setup-python: cache: pip</code></td><td>built-in pip cache</td></tr><tr><td><code>actions/cache@v6 path, key</code></td><td>cache anything</td></tr><tr><td><code>hashFiles('path')</code></td><td>a fingerprint of files</td></tr></tbody></table></div></section><section class="sec" id="d5-words"><h2>Words to know</h2><dl class="words"><div><dt>Matrix</dt><dd>one job per value of a list</dd></div><div><dt>fail-fast</dt><dd>cancel the other copies when one fails</dd></div><div><dt>Cache</dt><dd>saved files reused by later runs</dd></div><div><dt>Cache key</dt><dd>the exact name of a cache</dd></div><div><dt>hashFiles()</dt><dd>a fingerprint that changes with the file</dd></div></dl></section><section class="sec" id="d5-try"><h2>Try it yourself</h2><ol class="steps"><li>Change ci.yml to the matrix with cache, push, and look at the run graph.</li><li>Find "pip cache is not found" and "Cache saved" in one job.</li><li>Click Re-run all jobs. Find "Cache restored from key" and compare times.</li><li>Open Actions › Caches. How many, and why?</li><li>Add "3.12" to the matrix. How many jobs now? Remove it again and push.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>A matrix runs in parallel.</li><li>Quote version numbers.</li><li>Key with hashFiles.</li><li>No secrets in caches.</li></ul></div><section class="sec" id="d5-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>python [3.13, 3.14] × os [24.04, 26.04]: how many jobs?</span></summary><div><p>Four.</p></div></details><details class="q"><summary><span>Why a hash of requirements.txt in the key?</span></summary><div><p>So the cache is renewed when the libraries change.</p></div></details><details class="q"><summary><span>When is a cache deleted by itself?</span></summary><div><p>After 7 days unused, or when the repository is over 10 GB.</p></div></details></section><button class="donebtn" type="button" data-mark="5">Mark Day 5 as done</button><nav class="pager" aria-label="Days"><a href="#day-4"><small>Previous</small>Day 4: Runners</a><a class="nx" href="#day-6"><small>Next</small>Day 6: Reusable workflows</a></nav></div></section><section class="view" id="day-6" data-title="CI/CD Day 6: Reusable workflows | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 6 of 10</p><h1>Reusable workflows and composite actions</h1><p class="one">Stop copying the same steps everywhere: package steps as a composite action and whole jobs as a reusable workflow.</p><ul class="toc"><li><a href="#day-6/c6-comp" data-sec="c6-comp">A composite action: steps in one place</a></li><li><a href="#day-6/c6-reuse" data-sec="c6-reuse">A reusable workflow: a whole job in one place</a></li><li><a href="#day-6/d6-try" data-sec="d6-try">Try it yourself</a></li><li><a href="#day-6/d6-check" data-sec="d6-check">Quick check</a></li></ul></div><section class="sec" id="c6-comp"><h2>A composite action: steps in one place</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart had the "set up Python and install libraries" steps in four workflows. When the team added the cache, they updated three. The fourth stayed slow for months.</p></div><figure class="sh file"><div class="shc"><span>File: <b>.github/actions/setup-api/action.yml</b></span><button class="copy" type="button" data-copy="name: Set up the Spice Cart API
+description: Install Python and the API libraries
+
+inputs:
+  python-version:
+    description: Python version to use
+    default: &quot;3.14&quot;
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+        cache-dependency-path: api/requirements.txt
+
+    - name: Install the libraries
+      shell: bash
+      run: pip install -r api/requirements.txt pytest">Copy</button></div><pre>name: Set up the Spice Cart API
+description: Install Python and the API libraries
+
+inputs:
+  python-version:
+    description: Python version to use
+    default: "3.14"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+        cache-dependency-path: api/requirements.txt
+
+    - name: Install the libraries
+      shell: bash
+      run: pip install -r api/requirements.txt pytest</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>inputs:</td><td>values given with with:, read as ${{ inputs.NAME }}</td></tr><tr><td>runs: using: composite</td><td>this action is a list of steps</td></tr><tr><td>shell: bash</td><td>required on every run step here</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>A local action is a file in your repository, so the job must run actions/checkout before <code>uses: ./.github/actions/…</code>.</p></div></section><section class="sec" id="c6-reuse"><h2>A reusable workflow: a whole job in one place</h2><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/test.yml</b></span><button class="copy" type="button" data-copy="name: Test
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: &quot;3.14&quot;
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up the API
+        uses: ./.github/actions/setup-api
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest">Copy</button></div><pre>name: Test
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.14"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up the API
+        uses: ./.github/actions/setup-api
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Run the tests
+        working-directory: api
+        run: pytest</pre></figure><p><code>on: workflow_call</code> means "other workflows may call me". Now ci.yml is short:</p><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/ci.yml</b></span><button class="copy" type="button" data-copy="name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - &quot;api/**&quot;
+      - &quot;.github/**&quot;
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [&quot;3.13&quot;, &quot;3.14&quot;]
+    uses: ./.github/workflows/test.yml
+    with:
+      python-version: ${{ matrix.python-version }}">Copy</button></div><pre>name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/**"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    uses: ./.github/workflows/test.yml
+    with:
+      python-version: ${{ matrix.python-version }}</pre></figure><p>The matrix still works: GitHub calls test.yml once per value. The paths filter is now <code>.github/**</code>, so a change to the action or test.yml also runs CI.</p><figure class="out"><div class="oc">The .github folder now</div><pre>.github/
+├── actions/
+│   └── setup-api/
+│       └── action.yml
+└── workflows/
+    ├── ci.yml
+    ├── hello.yml
+    ├── info.yml
+    ├── test.yml
+    └── vm.yml</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add .github
+git commit -m &quot;Move the test steps into a composite action and a reusable workflow&quot;
+git push">Copy</button></div><pre>git add .github
+git commit -m "Move the test steps into a composite action and a reusable workflow"
+git push</pre></figure><figure class="out"><div class="oc">The caller job contains the reusable workflow's job (simplified)</div><pre>ci.yml  on: push
+✓ test (3.13) / test  20s
+✓ test (3.14) / test  19s</pre></figure><figure class="out"><div class="oc">Inside the job, the composite action is one step; its own steps appear in its log (simplified)</div><pre>✓ test (3.14) / test  (succeeded in 19s)
+✓ Set up job  (1s)
+✓ Get the code  (1s)
+✓ Set up the API  (5s)
+    ▸ Run ./.github/actions/setup-api
+    ▸ Run actions/setup-python@v7
+    Installed versions
+    Successfully set up CPython (3.14.8)
+    Cache restored from key: setup-python-Linux-x64-24.04-Ubuntu-python-3.14.8-pip-0460eda9…
+    ▸ Run pip install -r api/requirements.txt pytest
+    ...
+✓ Run the tests  (1s)
+    ▸ Run pytest
+    ============================= test session starts ==============================
+    platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0
+    rootdir: /home/runner/work/spicecart/spicecart/api
+    collected 2 items
+    test_app.py ..                                                           [100%]
+    ============================== 2 passed in 0.17s ===============================
+✓ Post Set up the API  (0s)
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><p>A reusable workflow sees no secrets unless the caller passes them:</p><figure class="sh file"><div class="shc"><span>File: <b>part of a caller job</b></span><button class="copy" type="button" data-copy="  release:
+    uses: ./.github/workflows/release.yml
+    secrets: inherit">Copy</button></div><pre>  release:
+    uses: ./.github/workflows/release.yml
+    secrets: inherit</pre></figure><div class="tbl"><table><thead><tr><th></th><th>Composite action</th><th>Reusable workflow</th></tr></thead><tbody><tr><td>Used as</td><td>a step</td><td>a job</td></tr><tr><td>File</td><td>.github/actions/NAME/action.yml</td><td>.github/workflows/NAME.yml</td></tr><tr><td>Own runner</td><td>no</td><td>yes</td></tr><tr><td>Several jobs</td><td>no</td><td>yes</td></tr><tr><td>Good for</td><td>a few shared steps</td><td>a whole standard pipeline</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>runs: using: composite</code></td><td>a composite action</td></tr><tr><td><code>uses: ./.github/actions/NAME</code></td><td>use a local action (after checkout)</td></tr><tr><td><code>on: workflow_call: inputs:</code></td><td>make a workflow reusable</td></tr><tr><td><code>jobs: X: uses: ./.github/workflows/F.yml</code></td><td>call it</td></tr><tr><td><code>secrets: inherit</code></td><td>pass all secrets to it</td></tr></tbody></table></div></section><section class="sec" id="d6-words"><h2>Words to know</h2><dl class="words"><div><dt>Composite action</dt><dd>several steps packed into one action</dd></div><div><dt>Reusable workflow</dt><dd>a workflow other workflows call as a job</dd></div><div><dt>workflow_call</dt><dd>the event that makes a workflow reusable</dd></div><div><dt>Caller</dt><dd>the workflow that uses a reusable workflow</dd></div><div><dt>secrets: inherit</dt><dd>pass all the caller's secrets</dd></div></dl></section><section class="sec" id="d6-try"><h2>Try it yourself</h2><ol class="steps"><li>Create .github/actions/setup-api/action.yml.</li><li>Create test.yml with on: workflow_call.</li><li>Shorten ci.yml to call it with the matrix. Push and compare the graph with Day 5.</li><li>Open the "Set up the API" step log and find the inner steps.</li><li>Remove the checkout step from test.yml, push, read the error, put it back.</li><li>Make sure ci.yml, test.yml and action.yml are pushed: Days 7 and 8 use them.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Action = a step; reusable workflow = a job.</li><li>shell: bash in composite steps.</li><li>Checkout before a local action.</li><li>Secrets only when passed.</li></ul></div><section class="sec" id="d6-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which is used as a step?</span></summary><div><p>A composite action.</p></div></details><details class="q"><summary><span>Which line makes a workflow reusable?</span></summary><div><p><code>on: workflow_call</code></p></div></details><details class="q"><summary><span>Where must a reusable workflow file be?</span></summary><div><p>In .github/workflows/.</p></div></details></section><button class="donebtn" type="button" data-mark="6">Mark Day 6 as done</button><nav class="pager" aria-label="Days"><a href="#day-5"><small>Previous</small>Day 5: Matrix & caching</a><a class="nx" href="#day-7"><small>Next</small>Day 7: Environments & approvals</a></nav></div></section><section class="view" id="day-7" data-title="CI/CD Day 7: Environments &amp; approvals | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 7 of 10</p><h1>Artifacts, environments and deployment gates</h1><p class="one">Keep files from a run as artifacts, deploy Spice Cart to staging and production on your VM, and make production wait for a person to approve.</p><ul class="toc"><li><a href="#day-7/c7-why" data-sec="c7-why">Staging first, and artifacts</a></li><li><a href="#day-7/c7-env" data-sec="c7-env">Two copies of Spice Cart, and the environments</a></li><li><a href="#day-7/c7-deploy" data-sec="c7-deploy">The deploy workflow, and approving</a></li><li><a href="#day-7/d7-try" data-sec="d7-try">Try it yourself</a></li><li><a href="#day-7/d7-check" data-sec="d7-check">Quick check</a></li></ul></div><section class="sec" id="c7-why"><h2>Staging first, and artifacts</h2><div class="nb real"><p class="nbt">In real jobs</p><p>A release went straight to production on Sunday night and broke the checkout page. Now every release goes to staging first; a person checks the shop, and only then does it go to production.</p></div><p>An <b>artifact</b> is a file a job saves, for a later job or for you to download from the run's Summary page.</p><div class="tbl"><table><thead><tr><th>Action</th><th>Inputs we use</th></tr></thead><tbody><tr><td>actions/upload-artifact@v7</td><td>name, path, retention-days</td></tr><tr><td>actions/download-artifact@v8</td><td>name</td></tr></tbody></table></div></section><section class="sec" id="c7-env"><h2>Two copies of Spice Cart, and the environments</h2><p>Staging (port 8081) and production (port 8080) run side by side on your VM. Let Compose take the port and the image from variables. In compose.yaml change two lines:</p><div class="tbl"><table><thead><tr><th>Old line</th><th>New line</th></tr></thead><tbody><tr><td><code>- "8080:80"</code> (under ports: of web)</td><td><code>- "${WEB_PORT:-8080}:80"</code></td></tr><tr><td><code>image: spicecart-api:2.0.0</code> (in api)</td><td><code>image: ${API_IMAGE:-spicecart-api:2.0.0}</code></td></tr></tbody></table></div><p><code>${WEB_PORT:-8080}</code> means "WEB_PORT, or 8080 if it is not set". Stop the old copy from the Docker module, so ports 8080 and 8081 are free:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="cd ~/spicecart
+docker compose down">Copy</button></div><pre>cd ~/spicecart
+docker compose down</pre></figure><ol class="steps"><li>Open Settings › Environments › New environment and create <b>staging</b>, with the environment secret DB_PASSWORD (letters, digits and - only).</li><li>Create <b>production</b>: turn on <b>Required reviewers</b> and add yourself; under <b>Deployment branches and tags</b> choose <b>Selected branches and tags</b> and add main; add its own DB_PASSWORD.</li></ol><figure class="out"><div class="oc">The production environment with its protection rules (simplified)</div><pre>github.com/yourname/spicecart/settings/environments
+Environments / production
+[x] Required reviewers
+yourname
+[ ] Prevent self-review
+[ ] Wait timer
+[ Save protection rules ]
+Deployment branches and tags
+    Selected branches and tags: main ▾
+Environment secrets
+    DB_PASSWORD  ••••••</pre></figure><div class="nb note"><p class="nbt">Note</p><p>Required reviewers are free on public repositories. In class leave "Prevent self-review" off so you can approve your own deployment; in a real team turn it on.</p></div></section><section class="sec" id="c7-deploy"><h2>The deploy workflow, and approving</h2><figure class="fig"><svg viewBox="0 0 720 168" role="img" aria-label="deploy.yml: test, then staging on your VM, then production after a person approves" class="dg"><defs><marker id="sa5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="10" y="60" width="110" height="50" rx="8"/><text x="65.0" y="81.5" class="t n" text-anchor="middle">test</text><text x="65.0" y="98.5" class="t s" text-anchor="middle">report artifact</text></g><line x1="120" y1="85" x2="348" y2="85" marker-end="url(#sa5)" class="ar "/><text x="234" y="75" class="t lab" text-anchor="middle">needs: test</text><g class="bx b3"><rect x="350" y="60" width="150" height="50" rx="8"/><text x="425.0" y="81.5" class="t n" text-anchor="middle">deploy-staging</text><text x="425.0" y="98.5" class="t s" text-anchor="middle">port 8081</text></g><g class="bx bad"><rect x="540" y="10" width="170" height="44" rx="8"/><text x="625.0" y="37.0" class="t n" text-anchor="middle">a person approves</text></g><g class="bx solid"><rect x="540" y="106" width="170" height="50" rx="8"/><text x="625.0" y="127.5" class="t n" text-anchor="middle">deploy-production</text><text x="625.0" y="144.5" class="t s" text-anchor="middle">port 8080</text></g><line x1="500" y1="75" x2="538" y2="35" marker-end="url(#sa5)" class="ar "/><line x1="625" y1="54" x2="625" y2="104" marker-end="url(#sa5)" class="ar "/></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/deploy.yml</b></span><button class="copy" type="button" data-copy="name: Deploy
+
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up the API
+        uses: ./.github/actions/setup-api
+
+      - name: Run the tests and write a report
+        working-directory: api
+        run: pytest --junitxml=test-report.xml
+
+      - name: Upload the test report
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: api/test-report.xml
+          retention-days: 7
+
+  deploy-staging:
+    needs: test
+    runs-on: [self-hosted, linux]
+    environment:
+      name: staging
+      url: http://192.168.56.10:8081
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Download the test report
+        uses: actions/download-artifact@v8
+        with:
+          name: test-report
+
+      - name: Check the report
+        run: grep -o &#x27;tests=&quot;[0-9]*&quot;&#x27; test-report.xml
+
+      - name: Build and start the app
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8081
+        run: docker compose -p spicecart-staging up -d --build
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: [self-hosted, linux]
+    environment:
+      name: production
+      url: http://192.168.56.10:8080
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Build and start the app
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8080
+        run: docker compose -p spicecart-prod up -d --build">Copy</button></div><pre>name: Deploy
+
+on: workflow_dispatch
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up the API
+        uses: ./.github/actions/setup-api
+
+      - name: Run the tests and write a report
+        working-directory: api
+        run: pytest --junitxml=test-report.xml
+
+      - name: Upload the test report
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: api/test-report.xml
+          retention-days: 7
+
+  deploy-staging:
+    needs: test
+    runs-on: [self-hosted, linux]
+    environment:
+      name: staging
+      url: http://192.168.56.10:8081
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Download the test report
+        uses: actions/download-artifact@v8
+        with:
+          name: test-report
+
+      - name: Check the report
+        run: grep -o 'tests="[0-9]*"' test-report.xml
+
+      - name: Build and start the app
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8081
+        run: docker compose -p spicecart-staging up -d --build
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: [self-hosted, linux]
+    environment:
+      name: production
+      url: http://192.168.56.10:8080
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Build and start the app
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8080
+        run: docker compose -p spicecart-prod up -d --build</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>needs: test</td><td>start only after test succeeded</td></tr><tr><td>environment: name: staging</td><td>uses staging's secrets and rules</td></tr><tr><td>env: POSTGRES_PASSWORD</td><td>docker compose reads it and fills in ${POSTGRES_PASSWORD} in compose.yaml (the .env file is not in Git)</td></tr><tr><td>url:</td><td>a link on the run page</td></tr><tr><td>runs-on: [self-hosted, linux]</td><td>deploy jobs run on your VM</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add compose.yaml .github/workflows/deploy.yml
+git commit -m &quot;Add the deploy workflow with staging and production&quot;
+git push">Copy</button></div><pre>git add compose.yaml .github/workflows/deploy.yml
+git commit -m "Add the deploy workflow with staging and production"
+git push</pre></figure><p>Start the runner, then run Deploy with Run workflow:</p><figure class="out"><div class="oc">Job "deploy-staging" ran on your VM (simplified)</div><pre>✓ deploy-staging  (succeeded in 46s)
+✓ Set up job  (0s)
+✓ Get the code  (1s)
+✓ Download the test report  (1s)
+    ▸ Run actions/download-artifact@v8
+    Downloading single artifact
+    Preparing to download the following artifacts:
+    ...
+    Artifact download completed successfully.
+    ...
+✓ Check the report  (0s)
+    ▸ Run grep -o 'tests="[0-9]*"' test-report.xml
+    tests="2"
+✓ Build and start the app  (41s)
+    ▸ Run docker compose -p spicecart-staging up -d --build
+    ...
+     Container spicecart-staging-api-1 Started
+     Container spicecart-staging-web-1 Starting
+     Container spicecart-staging-web-1 Started
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><figure class="out"><div class="oc">Production waits for a reviewer. The link under each deploy job is the environment url (simplified)</div><pre>deploy.yml  on: workflow_dispatch
+✓ test  18s
+✓ deploy-staging  46s · staging
+● deploy-production  Waiting · production
+● yourname requested your review to deploy to production
+[ Review deployments ]</pre></figure><p>Open http://192.168.56.10:8081, check the shop, then click <b>Review deployments</b>, tick production and <b>Approve and deploy</b>:</p><figure class="out"><div class="oc">After clicking "Review deployments" (simplified)</div><pre>Review pending deployments
+[x] production Waiting for review
+Leave a comment
+    Staging looks good: prices load.
+[ Reject ]
+[ Approve and deploy ]</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="docker ps --format &quot;table {{.Names}}\t{{.Ports}}&quot;
+curl -s http://localhost:8081/api/products | python3 -m json.tool | head -6">Copy</button></div><pre>docker ps --format "table {{.Names}}\t{{.Ports}}"
+curl -s http://localhost:8081/api/products | python3 -m json.tool | head -6</pre></figure><figure class="out"><div class="oc">The output is similar to this (after you approved production)</div><pre>NAMES                     PORTS
+spicecart-prod-web-1      0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp
+spicecart-prod-api-1      8000/tcp
+spicecart-prod-db-1       5432/tcp
+spicecart-staging-web-1   0.0.0.0:8081-&gt;80/tcp, [::]:8081-&gt;80/tcp
+spicecart-staging-api-1   8000/tcp
+spicecart-staging-db-1    5432/tcp
+[
+    {
+        "id": 1,
+        "name": "Black Pepper",
+        "price": 120
+    },</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>If nobody reviews within 30 days, the job fails. Reject stops the run, and production is not touched.</p></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>actions/upload-artifact@v7</code></td><td>save files from a job</td></tr><tr><td><code>actions/download-artifact@v8</code></td><td>get them in a later job</td></tr><tr><td><code>needs: [job1, job2]</code></td><td>wait for these jobs</td></tr><tr><td><code>environment: name: production</code></td><td>a deploy job with rules and secrets</td></tr><tr><td><code>${VAR:-default}</code></td><td>a value or a default (Compose)</td></tr></tbody></table></div></section><section class="sec" id="d7-words"><h2>Words to know</h2><dl class="words"><div><dt>Artifact</dt><dd>a file saved from a job</dd></div><div><dt>Environment</dt><dd>a deploy target with its own secrets and rules</dd></div><div><dt>Required reviewers</dt><dd>people who must approve a deployment</dd></div><div><dt>Deployment gate</dt><dd>a rule a deployment must pass</dd></div><div><dt>needs</dt><dd>makes a job wait for others</dd></div></dl></section><section class="sec" id="d7-try"><h2>Try it yourself</h2><ol class="steps"><li>Change compose.yaml to use ${WEB_PORT:-8080} and ${API_IMAGE:-spicecart-api:2.0.0}.</li><li>Create staging and production with DB_PASSWORD; add yourself as reviewer on production.</li><li>Push deploy.yml and run it. Download the test-report artifact.</li><li>Check staging on 8081, approve production, check 8080.</li><li>Run it again and click Reject. What happened?</li><li>Leave both copies running for Day 8. Stop run.sh at the end.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Staging first, then a person.</li><li>Each environment has its own secrets.</li><li>needs makes the chain.</li><li>Reject touches nothing.</li></ul></div><section class="sec" id="d7-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which action saves a file for a later job?</span></summary><div><p>actions/upload-artifact.</p></div></details><details class="q"><summary><span>Where do you set Required reviewers?</span></summary><div><p>Settings › Environments › the environment.</p></div></details><details class="q"><summary><span>What does ${WEB_PORT:-8080} mean?</span></summary><div><p>WEB_PORT, or 8080 if it is not set.</p></div></details></section><button class="donebtn" type="button" data-mark="7">Mark Day 7 as done</button><nav class="pager" aria-label="Days"><a href="#day-6"><small>Previous</small>Day 6: Reusable workflows</a><a class="nx" href="#day-8"><small>Next</small>Day 8: Release pipeline</a></nav></div></section><section class="view" id="day-8" data-title="CI/CD Day 8: Release pipeline | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 8 of 10</p><h1>GitHub Actions lab: the full pipeline (build, test, push the Docker image, deploy)</h1><p class="one">Put it all together: every merge to main is tested, built into an image in ECR, deployed to staging, and after your approval to production.</p><ul class="toc"><li><a href="#day-8/c8-plan" data-sec="c8-plan">The release pipeline</a></li><li><a href="#day-8/c8-flow" data-sec="c8-flow">The workflow</a></li><li><a href="#day-8/c8-back" data-sec="c8-back">Roll back, and a safer login</a></li><li><a href="#day-8/d8-try" data-sec="d8-try">Try it yourself</a></li><li><a href="#day-8/d8-check" data-sec="d8-check">Quick check</a></li></ul></div><section class="sec" id="c8-plan"><h2>The release pipeline</h2><div class="tbl"><table><thead><tr><th>Job</th><th>Runs on</th><th>Does</th></tr></thead><tbody><tr><td>test</td><td>GitHub runner</td><td>the reusable test workflow from Day 6</td></tr><tr><td>build-push</td><td>GitHub runner</td><td>logs in to AWS and ECR, builds ./api, pushes spicecart-api:&lt;commit ID&gt;</td></tr><tr><td>deploy-staging</td><td>your VM</td><td>pulls that image, port 8081</td></tr><tr><td>deploy-production</td><td>your VM, after approval</td><td>the same image, port 8080</td></tr></tbody></table></div><h3>AWS access for GitHub</h3><ol class="steps"><li>If needed, create the ECR repository: <code>aws ecr create-repository --repository-name spicecart-api --region ap-south-1</code>.</li><li>In IAM create the user <b>github-actions</b> (no console access) with the policy <b>AmazonEC2Container<wbr>Registry<wbr>PowerUser</b>: push, pull and list images in any repository; it cannot create or delete repositories.</li><li>Create an access key for it (use case: Application running outside AWS).</li><li>Add the repository secrets AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.</li></ol><div class="nb careful"><p class="nbt">Careful</p><p>This key can push images to your account. Keep it only in GitHub secrets, and delete it when the course ends.</p></div><div class="nb note"><p class="nbt">Note</p><p>The deploy jobs run on your VM and log in to ECR with the AWS CLI there (AWS module). Check it works as your normal user: <code>aws sts get-caller-identity</code>.</p></div></section><section class="sec" id="c8-flow"><h2>The workflow</h2><figure class="fig"><svg viewBox="0 0 720 168" role="img" aria-label="The release pipeline: one image, tested once, deployed to staging, then to production after approval" class="dg"><defs><marker id="sa6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="10" y="60" width="110" height="50" rx="8"/><text x="65.0" y="90.0" class="t n" text-anchor="middle">test</text></g><g class="bx b2"><rect x="160" y="60" width="150" height="50" rx="8"/><text x="235.0" y="81.5" class="t n" text-anchor="middle">build-push</text><text x="235.0" y="98.5" class="t s" text-anchor="middle">image to ECR</text></g><line x1="120" y1="85" x2="158" y2="85" marker-end="url(#sa6)" class="ar "/><line x1="310" y1="85" x2="348" y2="85" marker-end="url(#sa6)" class="ar "/><g class="bx b3"><rect x="350" y="60" width="150" height="50" rx="8"/><text x="425.0" y="81.5" class="t n" text-anchor="middle">deploy-staging</text><text x="425.0" y="98.5" class="t s" text-anchor="middle">port 8081</text></g><g class="bx bad"><rect x="540" y="10" width="170" height="44" rx="8"/><text x="625.0" y="37.0" class="t n" text-anchor="middle">a person approves</text></g><g class="bx solid"><rect x="540" y="106" width="170" height="50" rx="8"/><text x="625.0" y="127.5" class="t n" text-anchor="middle">deploy-production</text><text x="625.0" y="144.5" class="t s" text-anchor="middle">port 8080</text></g><line x1="500" y1="75" x2="538" y2="35" marker-end="url(#sa6)" class="ar "/><line x1="625" y1="54" x2="625" y2="104" marker-end="url(#sa6)" class="ar "/></svg></figure><p>First, make ci.yml run only for pull requests (and the Run workflow button). In ci.yml delete the <code>push:</code> part (5 lines), so the top looks like this:</p><figure class="sh file"><div class="shc"><span>File: <b>the on: part of .github/workflows/ci.yml</b></span><button class="copy" type="button" data-copy="on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:">Copy</button></div><pre>on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:</pre></figure><p>Then the pipeline:</p><figure class="sh file"><div class="shc"><span>File: <b>.github/workflows/release.yml</b></span><button class="copy" type="button" data-copy="name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REPOSITORY: spicecart-api
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build-push:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Name the image
+        id: image
+        run: echo &quot;name=${{ steps.ecr.outputs.registry }}/$ECR_REPOSITORY:$GITHUB_SHA&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./api
+          push: true
+          tags: ${{ steps.image.outputs.name }}
+
+  deploy-staging:
+    needs: build-push
+    runs-on: [self-hosted, linux]
+    environment:
+      name: staging
+      url: http://192.168.56.10:8081
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Pull the image and start the app
+        env:
+          API_IMAGE: ${{ needs.build-push.outputs.image }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8081
+        run: |
+          aws ecr get-login-password --region &quot;$AWS_REGION&quot; | docker login --username AWS --password-stdin &quot;${API_IMAGE%%/*}&quot;
+          docker pull &quot;$API_IMAGE&quot;
+          docker compose -p spicecart-staging up -d --no-build
+
+  deploy-production:
+    needs: [build-push, deploy-staging]
+    runs-on: [self-hosted, linux]
+    environment:
+      name: production
+      url: http://192.168.56.10:8080
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Pull the image and start the app
+        env:
+          API_IMAGE: ${{ needs.build-push.outputs.image }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8080
+        run: |
+          aws ecr get-login-password --region &quot;$AWS_REGION&quot; | docker login --username AWS --password-stdin &quot;${API_IMAGE%%/*}&quot;
+          docker pull &quot;$API_IMAGE&quot;
+          docker compose -p spicecart-prod up -d --no-build">Copy</button></div><pre>name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REPOSITORY: spicecart-api
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  build-push:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Name the image
+        id: image
+        run: echo "name=${{ steps.ecr.outputs.registry }}/$ECR_REPOSITORY:$GITHUB_SHA" &gt;&gt; "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./api
+          push: true
+          tags: ${{ steps.image.outputs.name }}
+
+  deploy-staging:
+    needs: build-push
+    runs-on: [self-hosted, linux]
+    environment:
+      name: staging
+      url: http://192.168.56.10:8081
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Pull the image and start the app
+        env:
+          API_IMAGE: ${{ needs.build-push.outputs.image }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8081
+        run: |
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${API_IMAGE%%/*}"
+          docker pull "$API_IMAGE"
+          docker compose -p spicecart-staging up -d --no-build
+
+  deploy-production:
+    needs: [build-push, deploy-staging]
+    runs-on: [self-hosted, linux]
+    environment:
+      name: production
+      url: http://192.168.56.10:8080
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Pull the image and start the app
+        env:
+          API_IMAGE: ${{ needs.build-push.outputs.image }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          WEB_PORT: 8080
+        run: |
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${API_IMAGE%%/*}"
+          docker pull "$API_IMAGE"
+          docker compose -p spicecart-prod up -d --no-build</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>uses: ./.github/workflows/test.yml</td><td>the Day 6 test job, reused</td></tr><tr><td>outputs: image:</td><td>the job gives the image name to later jobs</td></tr><tr><td>steps.ecr.outputs.registry</td><td>your registry address, from the ECR login step</td></tr><tr><td>$GITHUB_SHA as tag</td><td>each commit gets its own image tag</td></tr><tr><td>${API_IMAGE%%/*}</td><td>bash: the text before the first /, the registry address for docker login</td></tr><tr><td>--no-build</td><td>use the pulled image; do not build on the VM</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git rm .github/workflows/deploy.yml
+git add .github/workflows/ci.yml .github/workflows/release.yml
+git commit -m &quot;Release pipeline: test, push to ECR, deploy with approval&quot;
+git push">Copy</button></div><pre>git rm .github/workflows/deploy.yml
+git add .github/workflows/ci.yml .github/workflows/release.yml
+git commit -m "Release pipeline: test, push to ECR, deploy with approval"
+git push</pre></figure><p>Start the runner (terminal 2). The push to main starts Release:</p><figure class="out"><div class="oc">The release run, waiting for the production approval (simplified)</div><pre>release.yml  on: push
+✓ test / test  19s
+✓ build-push  58s
+✓ deploy-staging  24s
+● deploy-production  Waiting</pre></figure><figure class="out"><div class="oc">Job "build-push" (simplified)</div><pre>✓ build-push  (succeeded in 58s)
+✓ Set up job  (1s)
+✓ Get the code  (1s)
+✓ Log in to AWS  (0s)
+    ▸ Run aws-actions/configure-aws-credentials@v6
+    Proceeding with IAM user credentials
+✓ Log in to Amazon ECR  (1s)
+    ▸ Run aws-actions/amazon-ecr-login@v2
+    Logging into registry 123456789012.dkr.ecr.ap-south-1.amazonaws.com
+    ...
+✓ Name the image  (0s)
+    ▸ Run echo "name=123456789012.dkr.ecr.ap-south-1.amazonaws.com/$ECR_REPOSITORY:$GITHUB_SHA" &gt;&gt; "$GITHUB_OUTPUT"
+✓ Set up Docker Buildx  (6s)
+✓ Build and push the image  (44s)
+✓ Post Build and push the image  (0s)
+✓ Post Set up Docker Buildx  (1s)
+✓ Post Log in to Amazon ECR  (0s)
+✓ Post Log in to AWS  (0s)
+✓ Post Get the code  (0s)
+✓ Complete job  (0s)</pre></figure><p>Check that the image is in ECR (use your own commit ID after <code>imageTag=</code>):</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="aws ecr describe-images --repository-name spicecart-api --region ap-south-1 \
+  --image-ids imageTag=ca04252057771990423d85e6eaa33e521f7b1b3d --query &quot;imageDetails[0].imageTags&quot;">Copy</button></div><pre>aws ecr describe-images --repository-name spicecart-api --region ap-south-1 \
+  --image-ids imageTag=ca04252057771990423d85e6eaa33e521f7b1b3d --query "imageDetails[0].imageTags"</pre></figure><figure class="out"><div class="oc">The output is similar to this (with your commit ID)</div><pre>[
+    "ca04252057771990423d85e6eaa33e521f7b1b3d"
+]</pre></figure><p>Check staging, approve production, then:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="docker ps --format &quot;table {{.Names}}\t{{.Image}}&quot;">Copy</button></div><pre>docker ps --format "table {{.Names}}\t{{.Image}}"</pre></figure><figure class="out"><div class="oc">The output is similar to this (after you approved production)</div><pre>NAMES                     IMAGE
+spicecart-prod-web-1      nginx:1.30
+spicecart-prod-api-1      123456789012.dkr.ecr.ap-south-1.amazonaws.com/spicecart-api:ca04252057771990423d85e6eaa33e521f7b1b3d
+spicecart-prod-db-1       postgres:17
+spicecart-staging-web-1   nginx:1.30
+spicecart-staging-api-1   123456789012.dkr.ecr.ap-south-1.amazonaws.com/spicecart-api:ca04252057771990423d85e6eaa33e521f7b1b3d
+spicecart-staging-db-1    postgres:17</pre></figure><div class="nb tip"><p class="nbt">Tip</p><p>The team's release process now: open a PR → CI tests it → merge → Release builds, pushes and deploys to staging → someone checks staging → Approve.</p></div></section><section class="sec" id="c8-back"><h2>Roll back, and a safer login</h2><p>Every old image is still in ECR with its commit ID. To roll back, open the last good Release run and click <b>Re-run jobs › Re-run all jobs</b>. It runs that old commit again (test, build, and push under the same commit ID tag), deploys it to staging, and after your approval to production.</p><div class="nb careful"><p class="nbt">Careful</p><p>Re-running an old run also re-runs its staging deploy. On a real system, check what each job changes before you re-run it.</p></div><p>Stored keys never expire. Better: <b>OIDC</b>. GitHub gives each job a short-lived token, and AWS swaps it for temporary credentials of an IAM role. No secret is stored.</p><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>aws-actions/configure-aws-credentials@v6</code></td><td>log in to AWS</td></tr><tr><td><code>aws-actions/amazon-ecr-login@v2</code></td><td>log Docker in to ECR</td></tr><tr><td><code>docker/build-push-action@v7</code></td><td>build and push an image</td></tr><tr><td><code>outputs: + needs.JOB.outputs.NAME</code></td><td>pass values between jobs</td></tr><tr><td><code>Re-run jobs (old run)</code></td><td>roll back</td></tr></tbody></table></div></section><section class="sec" id="d8-words"><h2>Words to know</h2><dl class="words"><div><dt>Release pipeline</dt><dd>the chain from merge to production</dd></div><div><dt>Job output</dt><dd>a value one job gives to later jobs</dd></div><div><dt>ECR</dt><dd>Amazon's private image registry</dd></div><div><dt>Rollback</dt><dd>going back to the last good version</dd></div><div><dt>OIDC</dt><dd>short-lived cloud login with no stored key</dd></div></dl></section><section class="sec" id="d8-try"><h2>Try it yourself</h2><ol class="steps"><li>Create the ECR repository, the github-actions user and its access key. Add the two secrets.</li><li>Limit ci.yml to pull requests, add release.yml, delete deploy.yml, and push.</li><li>Watch the run and find your image in the ECR console.</li><li>Check staging, approve production, compare docker ps.</li><li>On a branch change ENV APP_VERSION=2.0.0 to 2.1.0 in api/Dockerfile, commit, push the branch, open a PR, merge, and approve production. Then run <code>docker exec spicecart-prod-api-1 printenv APP_VERSION</code>.</li><li>Go back to main on the VM: <code>git switch main</code> and <code>git pull</code>.</li><li>Roll back by re-running the previous Release run, approve it, and run the printenv command again (2.0.0). Stop run.sh at the end.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>One image, tested once, deployed twice.</li><li>Commit ID as tag.</li><li>Least privilege: only the AWS rights needed.</li><li>OIDC is better than keys.</li></ul></div><section class="sec" id="d8-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which job builds the image, and where?</span></summary><div><p>build-push, on a GitHub-hosted runner.</p></div></details><details class="q"><summary><span>How does deploy-staging get the image name?</span></summary><div><p>From ${{ needs.build-push.outputs.image }}.</p></div></details><details class="q"><summary><span>How do you roll back?</span></summary><div><p>Re-run all jobs of the last good Release run and approve it.</p></div></details></section><button class="donebtn" type="button" data-mark="8">Mark Day 8 as done</button><nav class="pager" aria-label="Days"><a href="#day-7"><small>Previous</small>Day 7: Environments & approvals</a><a class="nx" href="#day-9"><small>Next</small>Day 9: Jenkins basics</a></nav></div></section><section class="view" id="day-9" data-title="CI/CD Day 9: Jenkins basics | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 9 of 10</p><h1>Jenkins basics: installation, plugins and the declarative Jenkinsfile</h1><p class="one">Install Jenkins on your VM, unlock it, add the suggested plugins, and run your first declarative pipeline.</p><ul class="toc"><li><a href="#day-9/c9-why" data-sec="c9-why">Why Jenkins too?</a></li><li><a href="#day-9/c9-install" data-sec="c9-install">Install Jenkins on AlmaLinux</a></li><li><a href="#day-9/c9-file" data-sec="c9-file">The declarative Jenkinsfile</a></li><li><a href="#day-9/d9-try" data-sec="d9-try">Try it yourself</a></li><li><a href="#day-9/d9-check" data-sec="d9-check">Quick check</a></li></ul></div><section class="sec" id="c9-why"><h2>Why Jenkins too?</h2><div class="nb real"><p class="nbt">In real jobs</p><p>A Spice Cart developer later joined a bank with 400 pipelines in Jenkins, all inside their own data centre. Jenkins has been around since 2011, and many companies still run it.</p></div></section><section class="sec" id="c9-install"><h2>Install Jenkins on AlmaLinux</h2><p>Jenkins 2.580 LTS (long-term support) needs Java 21 or 25. Install Java 21, then Jenkins from the official Jenkins repository:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="sudo dnf install -y fontconfig java-21-openjdk
+sudo curl -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
+sudo dnf install -y jenkins
+sudo systemctl daemon-reload">Copy</button></div><pre>sudo dnf install -y fontconfig java-21-openjdk
+sudo curl -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
+sudo dnf install -y jenkins
+sudo systemctl daemon-reload</pre></figure><p>Jenkins uses port 8080 by default, but Spice Cart production already uses it. Change the port: the command opens an editor; write these lines between the two comment lines at the top (### Anything between here…), save and quit:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="sudo systemctl edit jenkins">Copy</button></div><pre>sudo systemctl edit jenkins</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/systemd/system/jenkins.service.d/override.conf</b></span><button class="copy" type="button" data-copy="[Service]
+Environment=&quot;JENKINS_PORT=8090&quot;">Copy</button></div><pre>[Service]
+Environment="JENKINS_PORT=8090"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="sudo systemctl enable --now jenkins
+systemctl is-active jenkins
+sudo firewall-cmd --permanent --add-port=8090/tcp
+sudo firewall-cmd --reload">Copy</button></div><pre>sudo systemctl enable --now jenkins
+systemctl is-active jenkins
+sudo firewall-cmd --permanent --add-port=8090/tcp
+sudo firewall-cmd --reload</pre></figure><figure class="out"><div class="oc">The output ends with this (the first start can take a minute)</div><pre>active
+success
+success</pre></figure><div class="nb note"><p class="nbt">Note</p><p>If firewall-cmd says firewalld is not running, skip those two lines.</p></div><p>Open http://192.168.56.10:8090. Jenkins asks for a one-time password:</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="sudo cat /var/lib/jenkins/secrets/initialAdminPassword">Copy</button></div><pre>sudo cat /var/lib/jenkins/secrets/initialAdminPassword</pre></figure><figure class="out"><div class="oc">The output is similar to this (32 characters; yours is different)</div><pre>3f6e2c9a1b8d4e7f0a5c6b2d9e1f4a7c</pre></figure><ol class="steps"><li>Paste the password, click Continue.</li><li>Click <b>Install suggested plugins</b> and wait.</li><li>Create the first admin user.</li><li>Keep the URL http://192.168.56.10:8090/ and click Save and Finish.</li></ol><div class="tbl"><table><thead><tr><th>Main suggested plugins</th><th>For</th></tr></thead><tbody><tr><td>Pipeline</td><td>Jenkinsfile pipelines</td></tr><tr><td>Git, GitHub Branch Source</td><td>code from Git and GitHub</td></tr><tr><td>Credentials Binding</td><td>secrets in builds</td></tr><tr><td>Pipeline Graph View</td><td>the picture of the stages</td></tr></tbody></table></div><p>Plugins live in <b>Manage Jenkins › Plugins</b>: <b>Installed plugins</b> shows what you have, <b>Available plugins</b> adds more, <b>Updates</b> updates them.</p><div class="nb careful"><p class="nbt">Careful</p><p>Jenkins warns that building on the built-in node (the Jenkins server itself) can be a security issue. That is right: real setups run builds on agents (other machines that run builds). In our one-VM lab we accept it.</p></div></section><section class="sec" id="c9-file"><h2>The declarative Jenkinsfile</h2><figure class="fig"><svg viewBox="0 0 720 236" role="img" aria-label="The same ideas with other names" class="dg"><defs><marker id="sa7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><text x="180" y="20" class="t lab" text-anchor="middle">Jenkinsfile</text><text x="540" y="20" class="t lab" text-anchor="middle">GitHub Actions</text><g class="bx b1"><rect x="20" y="32" width="320" height="32" rx="8"/><text x="180.0" y="53.0" class="t n" text-anchor="middle">pipeline { }</text></g><g class="bx b2"><rect x="400" y="32" width="300" height="32" rx="8"/><text x="550.0" y="53.0" class="t n" text-anchor="middle">the workflow file</text></g><line x1="340" y1="48" x2="398" y2="48" marker-end="url(#sa7)" class="ar "/><g class="bx b1"><rect x="20" y="72" width="320" height="32" rx="8"/><text x="180.0" y="93.0" class="t n" text-anchor="middle">agent any</text></g><g class="bx b2"><rect x="400" y="72" width="300" height="32" rx="8"/><text x="550.0" y="93.0" class="t n" text-anchor="middle">runs-on</text></g><line x1="340" y1="88" x2="398" y2="88" marker-end="url(#sa7)" class="ar "/><g class="bx b1"><rect x="20" y="112" width="320" height="32" rx="8"/><text x="180.0" y="133.0" class="t n" text-anchor="middle">stage('Test') { steps { sh … } }</text></g><g class="bx b2"><rect x="400" y="112" width="300" height="32" rx="8"/><text x="550.0" y="133.0" class="t n" text-anchor="middle">a group of steps; stages run one by one</text></g><line x1="340" y1="128" x2="398" y2="128" marker-end="url(#sa7)" class="ar "/><g class="bx b1"><rect x="20" y="152" width="320" height="32" rx="8"/><text x="180.0" y="173.0" class="t n" text-anchor="middle">environment { }</text></g><g class="bx b2"><rect x="400" y="152" width="300" height="32" rx="8"/><text x="550.0" y="173.0" class="t n" text-anchor="middle">env:</text></g><line x1="340" y1="168" x2="398" y2="168" marker-end="url(#sa7)" class="ar "/><g class="bx b1"><rect x="20" y="192" width="320" height="32" rx="8"/><text x="180.0" y="213.0" class="t n" text-anchor="middle">post { always { } }</text></g><g class="bx b2"><rect x="400" y="192" width="300" height="32" rx="8"/><text x="550.0" y="213.0" class="t n" text-anchor="middle">a step with if: always()</text></g><line x1="340" y1="208" x2="398" y2="208" marker-end="url(#sa7)" class="ar "/></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>a first pipeline</b></span><button class="copy" type="button" data-copy="pipeline {
+    agent any
+
+    stages {
+        stage(&#x27;Hello&#x27;) {
+            steps {
+                echo &#x27;Hello from Jenkins&#x27;
+                sh &#x27;hostname &amp;&amp; whoami&#x27;
+            }
+        }
+    }
+}">Copy</button></div><pre>pipeline {
+    agent any
+
+    stages {
+        stage('Hello') {
+            steps {
+                echo 'Hello from Jenkins'
+                sh 'hostname &amp;&amp; whoami'
+            }
+        }
+    }
+}</pre></figure><ol class="steps"><li>Click <b>New Item</b>, name it hello-pipeline, choose <b>Pipeline</b>, OK.</li><li>Under Pipeline, keep Pipeline script, paste the pipeline, Save.</li><li>Click <b>Build Now</b>, then the build and <b>Console Output</b>.</li></ol><figure class="out"><div class="oc">Console Output</div><pre>Started by user Student
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/lib/jenkins/workspace/hello-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Hello)
+[Pipeline] echo
+Hello from Jenkins
+[Pipeline] sh
++ hostname
+docker1
++ whoami
+jenkins
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS</pre></figure><p>The build ran as the Linux user <b>jenkins</b>. To let it use Docker (Day 10):</p><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM</span><button class="copy" type="button" data-copy="sudo usermod -aG docker jenkins
+sudo systemctl restart jenkins">Copy</button></div><pre>sudo usermod -aG docker jenkins
+sudo systemctl restart jenkins</pre></figure><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo systemctl edit jenkins</code></td><td>change settings like JENKINS_PORT</td></tr><tr><td><code>/var/lib/jenkins/secrets/initialAdminPassword</code></td><td>the first-login password</td></tr><tr><td><code>/var/lib/jenkins/workspace/JOB</code></td><td>a job's files</td></tr><tr><td><code>pipeline { agent any; stages { … } }</code></td><td>the declarative skeleton</td></tr><tr><td><code>sh 'cmd' / echo 'text'</code></td><td>run a command / print</td></tr><tr><td><code>Build Now → #N → Console Output</code></td><td>run a job and read its log</td></tr></tbody></table></div></section><section class="sec" id="d9-words"><h2>Words to know</h2><dl class="words"><div><dt>Jenkins</dt><dd>a CI/CD server you install yourself</dd></div><div><dt>Plugin</dt><dd>an add-on that gives Jenkins a feature</dd></div><div><dt>Jenkinsfile</dt><dd>the pipeline as code</dd></div><div><dt>agent</dt><dd>where a pipeline runs (Jenkins' runs-on)</dd></div><div><dt>stage</dt><dd>one phase, shown as a box</dd></div><div><dt>Console Output</dt><dd>the log of a build</dd></div></dl></section><section class="sec" id="d9-try"><h2>Try it yourself</h2><ol class="steps"><li>Install Java 21 and Jenkins, set the port to 8090, start it, open the firewall port.</li><li>Unlock Jenkins, install the suggested plugins, create your admin user.</li><li>Create hello-pipeline and run it. Read the console output.</li><li>Add a second stage with <code>sh 'docker ps'</code>. Run the build once before the usermod command and once after it. What changed?</li><li>Add <code>post { always { echo 'Done' } }</code> inside <code>pipeline { }</code>, after <code>stages { }</code>, and run again.</li><li>Open Manage Jenkins › Plugins › Installed plugins and find Pipeline and Git.</li><li>Leave Jenkins running for Day 10.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Port 8090 in our lab.</li><li>Declarative: pipeline { }.</li><li>Builds run as jenkins.</li><li>Read the Console Output.</li></ul></div><section class="sec" id="d9-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which Java versions does Jenkins 2.580 LTS run on?</span></summary><div><p>Java 21 or 25.</p></div></details><details class="q"><summary><span>The Jenkins word for runs-on?</span></summary><div><p>agent.</p></div></details><details class="q"><summary><span>Which section runs at the end, whatever the result?</span></summary><div><p>post { always { … } }.</p></div></details></section><button class="donebtn" type="button" data-mark="9">Mark Day 9 as done</button><nav class="pager" aria-label="Days"><a href="#day-8"><small>Previous</small>Day 8: Release pipeline</a><a class="nx" href="#day-10"><small>Next</small>Day 10: Jenkins lab</a></nav></div></section><section class="view" id="day-10" data-title="CI/CD Day 10: Jenkins lab | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 10 of 10</p><h1>Jenkins lab: build, test and push with a Jenkinsfile</h1><p class="one">Store the AWS keys as Jenkins credentials, add a Jenkinsfile to Spice Cart, and let Jenkins test, build and push the image on every new commit.</p><ul class="toc"><li><a href="#day-10/c10-cred" data-sec="c10-cred">Credentials</a></li><li><a href="#day-10/c10-file" data-sec="c10-file">The Jenkinsfile and the job</a></li><li><a href="#day-10/c10-cmp" data-sec="c10-cmp">GitHub Actions or Jenkins?</a></li><li><a href="#day-10/d10-try" data-sec="d10-try">Try it yourself</a></li><li><a href="#day-10/d10-check" data-sec="d10-check">Quick check</a></li></ul></div><section class="sec" id="c10-cred"><h2>Credentials</h2><p>This is the CI half of Day 8, done by Jenkins. Images get the tag <code>jenkins-&lt;build number&gt;</code>, so they never clash with the GitHub Actions images.</p><p>Jenkins uses the github-actions AWS key from Day 8. Open <b>Manage Jenkins › Credentials › System › Global credentials</b>, Add Credentials, kind <b>Secret text</b>, twice:</p><div class="tbl"><table><thead><tr><th>ID</th><th>Secret</th></tr></thead><tbody><tr><td>aws-access-key-id</td><td>the access key ID</td></tr><tr><td>aws-secret-access-key</td><td>the secret access key</td></tr></tbody></table></div><figure class="out"><div class="oc">Adding a secret text credential (simplified)</div><pre>http://192.168.56.10:8090/manage/credentials/...
+New credentials
+Kind
+    Secret text ▾
+Scope
+    Global (Jenkins, nodes, items, all child items, etc) ▾
+Secret
+    ••••••••••••••••••••
+ID
+    aws-access-key-id
+Description
+    AWS key ID of the IAM user github-actions
+[ Create ]</pre></figure></section><section class="sec" id="c10-file"><h2>The Jenkinsfile and the job</h2><p>A Jenkinsfile is written in Groovy, a programming language. Create <code>Jenkinsfile</code> (capital J, no extension) in ~/spicecart, with your own AWS account ID:</p><figure class="sh file"><div class="shc"><span>File: <b>Jenkinsfile</b></span><button class="copy" type="button" data-copy="pipeline {
+    agent any
+
+    environment {
+        AWS_REGION = &#x27;ap-south-1&#x27;
+        REGISTRY   = &#x27;123456789012.dkr.ecr.ap-south-1.amazonaws.com&#x27;
+        IMAGE      = &quot;${REGISTRY}/spicecart-api:jenkins-${BUILD_NUMBER}&quot;
+    }
+
+    triggers {
+        pollSCM(&#x27;H/5 * * * *&#x27;)
+    }
+
+    stages {
+        stage(&#x27;Test&#x27;) {
+            steps {
+                // run the tests in a throw-away Python 3.14 container
+                sh &#x27;&#x27;&#x27;
+                    docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v &quot;$PWD/api&quot;:/app -w /app python:3.14-slim \
+                      sh -c &quot;pip install -q --root-user-action=ignore --disable-pip-version-check -r requirements.txt pytest &amp;&amp; pytest -p no:cacheprovider&quot;
+                &#x27;&#x27;&#x27;
+            }
+        }
+
+        stage(&#x27;Build&#x27;) {
+            steps {
+                sh &#x27;docker build -t &quot;$IMAGE&quot; ./api&#x27;
+            }
+        }
+
+        stage(&#x27;Push&#x27;) {
+            steps {
+                withCredentials([
+                    string(credentialsId: &#x27;aws-access-key-id&#x27;, variable: &#x27;AWS_ACCESS_KEY_ID&#x27;),
+                    string(credentialsId: &#x27;aws-secret-access-key&#x27;, variable: &#x27;AWS_SECRET_ACCESS_KEY&#x27;)
+                ]) {
+                    sh &#x27;&#x27;&#x27;
+                        aws ecr get-login-password --region &quot;$AWS_REGION&quot; | docker login --username AWS --password-stdin &quot;$REGISTRY&quot;
+                        docker push &quot;$IMAGE&quot;
+                    &#x27;&#x27;&#x27;
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh &#x27;docker logout &quot;$REGISTRY&quot; || true&#x27;
+        }
+        success {
+            echo &quot;Pushed ${IMAGE}&quot;
+        }
+    }
+}">Copy</button></div><pre>pipeline {
+    agent any
+
+    environment {
+        AWS_REGION = 'ap-south-1'
+        REGISTRY   = '123456789012.dkr.ecr.ap-south-1.amazonaws.com'
+        IMAGE      = "${REGISTRY}/spicecart-api:jenkins-${BUILD_NUMBER}"
+    }
+
+    triggers {
+        pollSCM('H/5 * * * *')
+    }
+
+    stages {
+        stage('Test') {
+            steps {
+                // run the tests in a throw-away Python 3.14 container
+                sh '''
+                    docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD/api":/app -w /app python:3.14-slim \
+                      sh -c "pip install -q --root-user-action=ignore --disable-pip-version-check -r requirements.txt pytest &amp;&amp; pytest -p no:cacheprovider"
+                '''
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'docker build -t "$IMAGE" ./api'
+            }
+        }
+
+        stage('Push') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'aws-access-key-id', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-access-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    sh '''
+                        aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+                        docker push "$IMAGE"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout "$REGISTRY" || true'
+        }
+        success {
+            echo "Pushed ${IMAGE}"
+        }
+    }
+}</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>pollSCM('H/5 * * * *')</td><td>check GitHub about every 5 minutes</td></tr><tr><td>docker run … python:3.14-slim</td><td>test in a clean Python container: --rm deletes it after, -v puts the api folder inside it as /app, -w /app starts there, -e sets a variable</td></tr><tr><td>withCredentials([...])</td><td>the secrets become variables only inside this block</td></tr><tr><td>sh ''' … '''</td><td>a multi-line script; single quotes keep secrets out of the Groovy text</td></tr><tr><td>post { always { } success { } }</td><td>always log out; print the image when all went well</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>Inside <code>sh</code>, use single-quoted strings (<code>'''</code>). With double quotes Groovy would put the secret into the script text.</p></div><figure class="sh"><div class="shc"><span>Terminal: your AlmaLinux VM, in ~/spicecart</span><button class="copy" type="button" data-copy="git add Jenkinsfile
+git commit -m &quot;Add a Jenkinsfile&quot;
+git push">Copy</button></div><pre>git add Jenkinsfile
+git commit -m "Add a Jenkinsfile"
+git push</pre></figure><div class="nb note"><p class="nbt">Note</p><p>Every push to main today also starts the GitHub Release workflow from Day 8. Its deploy jobs wait for your runner; cancel those runs on the Actions tab.</p></div><p>SCM means source code management, here Git. Create the job:</p><ol class="steps"><li>New Item → spicecart → Pipeline → OK.</li><li>Definition: <b>Pipeline script from SCM</b>, SCM: Git, Repository URL: <code>https://github.com/<wbr>yourname/<wbr>spicecart.git</code>.</li><li>Branch Specifier: */main, Script Path: Jenkinsfile. Save.</li><li>Click Build Now once: this first build also turns on polling.</li></ol><figure class="out"><div class="oc">Console Output of build #1: the important lines</div><pre>Started by user Student
+Checking out Revision 189b959d8ea60b8ce67000b6f238c8ba6659bcbe (refs/remotes/origin/main)
+============================== 2 passed in 0.16s ===============================
++ docker build -t 123456789012.dkr.ecr.ap-south-1.amazonaws.com/spicecart-api:jenkins-1 ./api
+Masking supported pattern matches of $AWS_ACCESS_KEY_ID or $AWS_SECRET_ACCESS_KEY
+Login Succeeded
++ docker push 123456789012.dkr.ecr.ap-south-1.amazonaws.com/spicecart-api:jenkins-1
+jenkins-1: digest: sha256:... size: 856
+Pushed 123456789012.dkr.ecr.ap-south-1.amazonaws.com/spicecart-api:jenkins-1
+Finished: SUCCESS</pre></figure><figure class="out"><div class="oc">The build page with Pipeline Graph View (simplified)</div><pre>http://192.168.56.10:8090/job/spicecart/1/
+✓ Checkout SCM  2s
+✓ Test  14s
+✓ Build  38s
+✓ Push  9s
+✓ Post Actions  0s</pre></figure><p>The secret values never appear in the log; if a script printed one, Jenkins would show <code>****</code>.</p><div class="nb note"><p class="nbt">Note</p><p>Why polling and not a webhook? A webhook must reach Jenkins from the internet, and our VM is private. Polling only makes outgoing calls.</p></div></section><section class="sec" id="c10-cmp"><h2>GitHub Actions or Jenkins?</h2><div class="tbl"><table><thead><tr><th></th><th>GitHub Actions</th><th>Jenkins</th></tr></thead><tbody><tr><td>Where it runs</td><td>GitHub's cloud (and your runners)</td><td>your servers only</td></tr><tr><td>Set-up</td><td>add a YAML file</td><td>install, update and back up a server</td></tr><tr><td>Pipeline file</td><td>YAML</td><td>Jenkinsfile (Groovy)</td></tr><tr><td>Secrets</td><td>repository and environment secrets</td><td>credentials store</td></tr><tr><td>Good when</td><td>code is on GitHub; little to maintain</td><td>everything must stay inside the company</td></tr></tbody></table></div><h3>What you can do now</h3><div class="tbl"><table><thead><tr><th>Days</th><th>You can now</th></tr></thead><tbody><tr><td>1–2</td><td>explain CI/CD and write workflows with the right events</td></tr><tr><td>3–4</td><td>use secrets safely and run jobs on your own runner</td></tr><tr><td>5–6</td><td>speed up and reuse with matrix, cache and reusable parts</td></tr><tr><td>7–8</td><td>deploy with approvals and run a full release to ECR</td></tr><tr><td>9–10</td><td>run a Jenkinsfile that tests, builds and pushes</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>When the course ends: delete the github-actions access key, the GitHub secrets and the two Jenkins credentials that hold it, stop Jenkins (<code>sudo systemctl stop jenkins</code>), remove your runner (<code>./config.sh remove --token TOKEN</code> in ~/actions-runner), and delete old ECR images.</p></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code class="long">withCredentials([string(credentialsId: 'ID', variable: 'VAR')]) { }</code></td><td>use a secret text</td></tr><tr><td><code>triggers { pollSCM('H/5 * * * *') }</code></td><td>check Git about every 5 minutes</td></tr><tr><td><code>sh ''' … '''</code></td><td>a multi-line script</td></tr><tr><td><code>post { always { } success { } }</code></td><td>clean-up, and a message when all went well</td></tr><tr><td><code>Pipeline script from SCM</code></td><td>the Jenkinsfile from the repository</td></tr></tbody></table></div></section><section class="sec" id="d10-words"><h2>Words to know</h2><dl class="words"><div><dt>Credentials</dt><dd>Jenkins' store for secrets</dd></div><div><dt>withCredentials</dt><dd>makes secrets available as variables in a block</dd></div><div><dt>Poll SCM</dt><dd>check Git for new commits on a timer</dd></div><div><dt>Webhook</dt><dd>Git calls Jenkins on a push (needs a public address)</dd></div><div><dt>Pipeline script from SCM</dt><dd>Jenkins reads the Jenkinsfile from Git</dd></div></dl></section><section class="sec" id="d10-try"><h2>Try it yourself</h2><ol class="steps"><li>Create the two Secret text credentials.</li><li>Add the Jenkinsfile (your account ID), commit and push.</li><li>Create the spicecart job from SCM and run Build Now.</li><li>Find each stage in the console output. Is jenkins-1 in ECR?</li><li>Push a small change and wait up to 5 minutes. Does build #2 start by itself?</li><li>Break a test, push, and look at the red stage. Fix it.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Secrets in credentials.</li><li>Single quotes in sh '''.</li><li>Polling for a private VM.</li><li>Delete keys at the end.</li></ul></div><section class="sec" id="d10-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which step makes credentials available as variables?</span></summary><div><p>withCredentials.</p></div></details><details class="q"><summary><span>What does H/5 * * * * mean?</span></summary><div><p>About every 5 minutes, at a minute Jenkins chooses.</p></div></details><details class="q"><summary><span>What does Jenkins show instead of a secret in the log?</span></summary><div><p>****.</p></div></details><details class="q"><summary><span>One reason to choose Jenkins?</span></summary><div><p>Everything must stay inside the company network.</p></div></details></section><button class="donebtn" type="button" data-mark="10">Mark Day 10 as done</button><nav class="pager" aria-label="Days"><a href="#day-9"><small>Previous</small>Day 9: Jenkins basics</a><a class="nx" href="#ref"><small>Next</small>Quick reference</a></nav></div></section><section class="view ref" id="ref" data-title="CI/CD quick reference | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Quick reference</p><h1>Everything on one page</h1><p class="one">The command tables and every word from the ten days.</p></div><h2>Day 1: CI/CD & first workflow</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>.github/workflows/NAME.yml</code></td><td>where workflows live</td></tr><tr><td><code>on: push</code></td><td>run on every push</td></tr><tr><td><code>runs-on: ubuntu-latest</code></td><td>a GitHub Ubuntu VM</td></tr><tr><td><code>run: COMMAND</code></td><td>a shell command</td></tr><tr><td><code>uses: OWNER/REPO@VERSION</code></td><td>use an action</td></tr><tr><td><code>uses: actions/checkout@v7</code></td><td>copy the code onto the runner</td></tr></tbody></table></div><h2>Day 2: Events & triggers</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>on: [push, pull_request]</code></td><td>several events</td></tr><tr><td><code>push: branches: [main]</code></td><td>only some branches</td></tr><tr><td><code>paths: ["api/**"]</code></td><td>only when these files changed</td></tr><tr><td><code>workflow_dispatch: inputs:</code></td><td>a Run workflow button with inputs</td></tr><tr><td><code>schedule: - cron: "0 3 * * *"</code></td><td>every day at 03:00 UTC</td></tr><tr><td><code>${{ inputs.NAME }}</code></td><td>a typed input</td></tr><tr><td><code>[skip ci] in the commit message</code></td><td>do not start push or PR workflows</td></tr></tbody></table></div><h2>Day 3: Contexts & secrets</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>${{ github.sha }} / ${{ github.ref_name }}</code></td><td>commit, branch</td></tr><tr><td><code>env: NAME: value</code></td><td>an environment variable</td></tr><tr><td><code>${{ vars.NAME }} / ${{ secrets.NAME }}</code></td><td>variable / secret</td></tr><tr><td><code>echo "k=v" &gt;&gt; "$GITHUB_OUTPUT"</code></td><td>a step output</td></tr><tr><td><code>permissions: contents: read</code></td><td>limit the GITHUB_TOKEN</td></tr></tbody></table></div><h2>Day 4: Runners</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>runs-on: ubuntu-latest</code></td><td>a GitHub VM</td></tr><tr><td><code>runs-on: [self-hosted, linux]</code></td><td>your own runner</td></tr><tr><td><code>./config.sh --url URL --token TOKEN</code></td><td>register a runner</td></tr><tr><td><code>./run.sh</code></td><td>start it (Ctrl+C stops it)</td></tr><tr><td><code>./config.sh remove --token TOKEN</code></td><td>unregister it (a removal token from the runner's page)</td></tr></tbody></table></div><h2>Day 5: Matrix & caching</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>strategy: matrix: KEY: [a, b]</code></td><td>one job per value</td></tr><tr><td><code>${{ matrix.KEY }}</code></td><td>the value in this job</td></tr><tr><td><code>fail-fast: false</code></td><td>do not cancel the others</td></tr><tr><td><code>setup-python: cache: pip</code></td><td>built-in pip cache</td></tr><tr><td><code>actions/cache@v6 path, key</code></td><td>cache anything</td></tr><tr><td><code>hashFiles('path')</code></td><td>a fingerprint of files</td></tr></tbody></table></div><h2>Day 6: Reusable workflows</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>runs: using: composite</code></td><td>a composite action</td></tr><tr><td><code>uses: ./.github/actions/NAME</code></td><td>use a local action (after checkout)</td></tr><tr><td><code>on: workflow_call: inputs:</code></td><td>make a workflow reusable</td></tr><tr><td><code>jobs: X: uses: ./.github/workflows/F.yml</code></td><td>call it</td></tr><tr><td><code>secrets: inherit</code></td><td>pass all secrets to it</td></tr></tbody></table></div><h2>Day 7: Environments & approvals</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>actions/upload-artifact@v7</code></td><td>save files from a job</td></tr><tr><td><code>actions/download-artifact@v8</code></td><td>get them in a later job</td></tr><tr><td><code>needs: [job1, job2]</code></td><td>wait for these jobs</td></tr><tr><td><code>environment: name: production</code></td><td>a deploy job with rules and secrets</td></tr><tr><td><code>${VAR:-default}</code></td><td>a value or a default (Compose)</td></tr></tbody></table></div><h2>Day 8: Release pipeline</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>aws-actions/configure-aws-credentials@v6</code></td><td>log in to AWS</td></tr><tr><td><code>aws-actions/amazon-ecr-login@v2</code></td><td>log Docker in to ECR</td></tr><tr><td><code>docker/build-push-action@v7</code></td><td>build and push an image</td></tr><tr><td><code>outputs: + needs.JOB.outputs.NAME</code></td><td>pass values between jobs</td></tr><tr><td><code>Re-run jobs (old run)</code></td><td>roll back</td></tr></tbody></table></div><h2>Day 9: Jenkins basics</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo systemctl edit jenkins</code></td><td>change settings like JENKINS_PORT</td></tr><tr><td><code>/var/lib/jenkins/secrets/initialAdminPassword</code></td><td>the first-login password</td></tr><tr><td><code>/var/lib/jenkins/workspace/JOB</code></td><td>a job's files</td></tr><tr><td><code>pipeline { agent any; stages { … } }</code></td><td>the declarative skeleton</td></tr><tr><td><code>sh 'cmd' / echo 'text'</code></td><td>run a command / print</td></tr><tr><td><code>Build Now → #N → Console Output</code></td><td>run a job and read its log</td></tr></tbody></table></div><h2>Day 10: Jenkins lab</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code class="long">withCredentials([string(credentialsId: 'ID', variable: 'VAR')]) { }</code></td><td>use a secret text</td></tr><tr><td><code>triggers { pollSCM('H/5 * * * *') }</code></td><td>check Git about every 5 minutes</td></tr><tr><td><code>sh ''' … '''</code></td><td>a multi-line script</td></tr><tr><td><code>post { always { } success { } }</code></td><td>clean-up, and a message when all went well</td></tr><tr><td><code>Pipeline script from SCM</code></td><td>the Jenkinsfile from the repository</td></tr></tbody></table></div><h2>All the words</h2><dl class="words"><div><dt>Action <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a ready-made step</dd></div><div><dt>agent <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>where a pipeline runs (Jenkins' runs-on)</dd></div><div><dt>Artifact <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>a file saved from a job</dd></div><div><dt>Cache <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>saved files reused by later runs</dd></div><div><dt>Cache key <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>the exact name of a cache</dd></div><div><dt>Caller <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>the workflow that uses a reusable workflow</dd></div><div><dt>CI <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>build and test every change automatically</dd></div><div><dt>Composite action <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>several steps packed into one action</dd></div><div><dt>Console Output <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>the log of a build</dd></div><div><dt>Context <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>facts about the run, like github.sha</dd></div><div><dt>Continuous Delivery <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>always ready to release; a person approves</dd></div><div><dt>Continuous Deployment <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>release to production automatically</dd></div><div><dt>Credentials <small style="color:var(--muted);font-weight:400">(Day 10)</small></dt><dd>Jenkins' store for secrets</dd></div><div><dt>Cron <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a time pattern, in UTC</dd></div><div><dt>Deployment gate <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>a rule a deployment must pass</dd></div><div><dt>ECR <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>Amazon's private image registry</dd></div><div><dt>Environment <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>a deploy target with its own secrets and rules</dd></div><div><dt>Event <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>what starts a workflow</dd></div><div><dt>Expression <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>${{ … }}, filled in by GitHub</dd></div><div><dt>fail-fast <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>cancel the other copies when one fails</dd></div><div><dt>GitHub-hosted runner <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>a VM GitHub makes for each job and deletes after</dd></div><div><dt>GITHUB_TOKEN <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a short-lived token for this repository</dd></div><div><dt>hashFiles() <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>a fingerprint that changes with the file</dd></div><div><dt>Jenkins <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>a CI/CD server you install yourself</dd></div><div><dt>Jenkinsfile <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>the pipeline as code</dd></div><div><dt>Job <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>steps that run on one runner</dd></div><div><dt>Job output <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>a value one job gives to later jobs</dd></div><div><dt>Label <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>a name on a runner; runs-on lists the labels needed</dd></div><div><dt>Matrix <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>one job per value of a list</dd></div><div><dt>needs <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>makes a job wait for others</dd></div><div><dt>OIDC <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>short-lived cloud login with no stored key</dd></div><div><dt>Path filter <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>run only when certain files changed</dd></div><div><dt>Pipeline script from SCM <small style="color:var(--muted);font-weight:400">(Day 10)</small></dt><dd>Jenkins reads the Jenkinsfile from Git</dd></div><div><dt>Plugin <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>an add-on that gives Jenkins a feature</dd></div><div><dt>Poll SCM <small style="color:var(--muted);font-weight:400">(Day 10)</small></dt><dd>check Git for new commits on a timer</dd></div><div><dt>Pull request (PR) <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a request to merge a branch, with checks</dd></div><div><dt>Registration token <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>a short-lived token (1 hour) to add a runner</dd></div><div><dt>Release pipeline <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>the chain from merge to production</dd></div><div><dt>Required reviewers <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>people who must approve a deployment</dd></div><div><dt>Reusable workflow <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>a workflow other workflows call as a job</dd></div><div><dt>Rollback <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>going back to the last good version</dd></div><div><dt>Ruleset <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>branch rules, like "checks must pass"</dd></div><div><dt>Runner <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>the machine that runs a job</dd></div><div><dt>Script injection <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>typed text becoming part of a command</dd></div><div><dt>Secret <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a hidden value, shown as ***</dd></div><div><dt>secrets: inherit <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>pass all the caller's secrets</dd></div><div><dt>Self-hosted runner <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>your own machine with GitHub's runner program</dd></div><div><dt>stage <small style="color:var(--muted);font-weight:400">(Day 9)</small></dt><dd>one phase, shown as a box</dd></div><div><dt>Step <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>one command or one action</dd></div><div><dt>Variable (vars) <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a non-secret setting in the repository</dd></div><div><dt>Webhook <small style="color:var(--muted);font-weight:400">(Day 10)</small></dt><dd>Git calls Jenkins on a push (needs a public address)</dd></div><div><dt>withCredentials <small style="color:var(--muted);font-weight:400">(Day 10)</small></dt><dd>makes secrets available as variables in a block</dd></div><div><dt>Workflow <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a YAML file in .github/workflows/</dd></div><div><dt>workflow_call <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>the event that makes a workflow reusable</dd></div><div><dt>workflow_dispatch <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a Run workflow button</dd></div></dl></div></section></main><footer class="foot"><div class="in"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span>CI/CD · Student notes · DevOps Infrastructure Specialist · Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span></div></footer><script>
+(function(){
+  var P = 'st-cicd.';
+  function get(k){ try { return localStorage.getItem(P + k); } catch(e) { return null; } }
+  function put(k, v){ try { if (v === null) localStorage.removeItem(P + k); else localStorage.setItem(P + k, v); } catch(e) {} }
+  var root = document.documentElement, tb = document.getElementById('themeBtn');
+  function cur(){ var t = root.getAttribute('data-theme'); if (t) return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  function apply(t){ if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); tb.textContent = cur() === 'dark' ? 'Light mode' : 'Dark mode'; }
+  apply(get('theme'));
+  tb.addEventListener('click', function(){ var n = cur() === 'dark' ? 'light' : 'dark'; put('theme', n); apply(n); });
+  var views = [].slice.call(document.querySelectorAll('.view')), links = [].slice.call(document.querySelectorAll('.strip a'));
+  function show(id, sec){
+    var v = document.getElementById(id); if (!v || !v.classList.contains('view')) v = document.getElementById('home');
+    views.forEach(function(x){ x.classList.toggle('on', x === v); });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + v.id);
+      if (a.classList.contains('on')) { try { a.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch(e) {} } });
+    document.title = v.getAttribute('data-title');
+    var el = sec ? document.getElementById(sec) : null;
+    function go(){ if (el) el.scrollIntoView(); else window.scrollTo(0, 0); }
+    go(); setTimeout(go, 0);
+  }
+  function route(){
+    var h = decodeURIComponent(location.hash.slice(1)) || 'home', parts = h.split('/');
+    var el = document.getElementById(parts[0]);
+    if (el && !el.classList.contains('view')) { var v = el.closest('.view'); if (v) { show(v.id, parts[0]); return; } }
+    show(parts[0], parts[1]);
+  }
+  window.addEventListener('hashchange', route);
+  document.querySelectorAll('a[data-sec]').forEach(function(a){
+    a.addEventListener('click', function(e){ var el = document.getElementById(a.getAttribute('data-sec'));
+      if (el) { e.preventDefault(); el.scrollIntoView({behavior: 'smooth'}); history.replaceState(null, '', a.getAttribute('href')); } });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.copy'); if (!b) return;
+    var txt = b.getAttribute('data-copy');
+    function ok(){ b.textContent = 'Copied'; b.classList.add('ok'); setTimeout(function(){ b.textContent = 'Copy'; b.classList.remove('ok'); }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ fb(txt); ok(); }); else { fb(txt); ok(); }
+  });
+  function fb(t){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch(e) {} document.body.removeChild(a); }
+  var N = 10;
+  function state(){
+    var n = 0;
+    for (var d = 1; d <= N; d++) {
+      var done = get('day.' + d) === '1'; if (done) n++;
+      document.querySelectorAll('[data-day="' + d + '"]').forEach(function(x){ x.classList.toggle('done', done); });
+      var b = document.querySelector('.donebtn[data-mark="' + d + '"]');
+      if (b) { b.classList.toggle('is', done); b.textContent = done ? '✓ Day ' + d + ' done' : 'Mark Day ' + d + ' as done'; }
+    }
+    var pb = document.getElementById('progBar'); if (pb) pb.style.width = Math.round(n * 100 / N) + '%';
+    var pt = document.getElementById('progTxt'); if (pt) pt.textContent = n + ' of ' + N + ' days done';
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest('.donebtn'); if (!b) return;
+    var d = b.getAttribute('data-mark'); put('day.' + d, get('day.' + d) === '1' ? null : '1'); state(); });
+  state(); route();
+  window.addEventListener('load', function(){ setTimeout(route, 0); });
+})();
+</script></body></html>

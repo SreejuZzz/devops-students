@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Infrastructure Specialist | Student notes | Synnefo Solutions</title>
+<meta name="description" content="Student notes for the 15-module DevOps Infrastructure Specialist course at Synnefo Solutions. Prepared by Sreejith MS.">
+<meta name="author" content="Sreejith MS">
+<meta name="theme-color" content="#0E1A24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1A24'/%3E%3Cpath d='M8 11l6 5-6 5' fill='none' stroke='%23F6A81C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h8' stroke='%23E6EEF5' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1A24; --bg2:#122230; --panel:#162A3A; --panel2:#1B3245;
+  --line:#2A4459; --line2:#36566F;
+  --text:#E6EEF5; --muted:#93A9BD; --dim:#6F879C;
+  --amber:#F6A81C; --amber-soft:rgba(246,168,28,.14);
+  --pass:#4CC38A; --pass-soft:rgba(76,195,138,.14);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--sans)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--amber);color:#14202B;padding:8px 14px;border-radius:6px;font-weight:600;z-index:10}
+.skip:focus{left:12px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 28px}
+
+/* header */
+.top{border-bottom:1px solid var(--line);background:var(--bg2)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.logo{display:block;background:#fff;border-radius:8px;padding:6px 10px;line-height:0}
+.logo img{height:34px;width:auto}
+.prod{font:500 14px/1.3 var(--mono);color:var(--muted)}
+.prod b{color:var(--text);font-weight:600}
+.top .sp{flex:1}
+.by{font-size:14px;color:var(--muted)}
+.by b{color:var(--text);font-weight:600}
+
+/* hero */
+.hero{padding-top:56px;padding-bottom:18px}
+.prompt{font:500 14px/1.5 var(--mono);color:var(--muted);margin:0 0 18px}
+.prompt .ps{color:var(--amber)}
+.prompt .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.2em;background:var(--amber);margin-left:4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+h1{font:700 clamp(34px,5vw,56px)/1.08 var(--sans);letter-spacing:-.02em;margin:0;max-width:16ch}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:62ch;margin:18px 0 0}
+
+/* run summary */
+.run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:34px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden}
+.run div{padding:14px 18px;border-left:1px solid var(--line)}
+.run div:first-child{border-left:0}
+.run dt{font:500 12px/1.4 var(--mono);color:var(--dim)}
+.run dd{margin:4px 0 0;font:600 18px/1.3 var(--mono);color:var(--text)}
+.run dd.ok{color:var(--pass)}
+.run dd.ok::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pass);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 4px var(--pass-soft)}
+
+/* pipeline */
+.pipe-sec{padding-top:44px;padding-bottom:26px}
+.sec-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.sec-h h2{font:600 24px/1.2 var(--sans);margin:0;letter-spacing:-.01em}
+.sec-h p{margin:0;color:var(--muted);font-size:15px}
+.board{position:relative;border:1px solid var(--line);border-radius:16px;background:
+  radial-gradient(circle at 1px 1px,rgba(147,169,189,.10) 1px,transparent 0) 0 0/22px 22px,var(--bg2);padding:26px 22px 28px}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:var(--line2);stroke-width:2}
+.wires path.flow{stroke:var(--amber);stroke-width:2;stroke-dasharray:4 14;opacity:.75;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.stages{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:44px}
+.stage-h{margin:0 0 14px;min-height:46px}
+.stage-h .n{display:block;font:500 12px/1.4 var(--mono);color:var(--dim)}
+.stage-h b{display:block;font:600 15px/1.3 var(--sans);color:var(--text)}
+.jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.job{position:relative;display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 14px;transition:border-color .15s,background .15s,transform .15s}
+a.job:hover{border-color:var(--amber);background:var(--panel2)}
+a.job:active{transform:translateY(1px)}
+.job .row{display:flex;align-items:center;gap:9px}
+.st{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center}
+.st.ok{background:var(--pass)}
+.st.ok svg{width:11px;height:11px}
+.st.wait{border:2px dashed var(--dim)}
+.job .id{font:500 12px/1 var(--mono);color:var(--dim);white-space:nowrap}
+.job .t{display:block;font:600 15.5px/1.25 var(--sans);color:var(--text);margin:10px 0 4px}
+.job .d{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin:0}
+.job .days{display:inline-block;margin-top:10px;font:500 12px/1 var(--mono);color:var(--amber);background:var(--amber-soft);padding:5px 7px;border-radius:5px;white-space:nowrap}
+.job.queued{background:transparent;border-style:dashed}
+.job.queued .t{color:var(--muted)}
+.job.queued .days{color:var(--dim);background:rgba(111,135,156,.12)}
+
+/* steps */
+.steps-sec{padding-top:30px;padding-bottom:64px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:s}
+.steps li{counter-increment:s;border-top:2px solid var(--line);padding:16px 4px 0}
+.steps li::before{content:"step " counter(s);display:block;font:500 13px/1 var(--mono);color:var(--amber);margin-bottom:10px}
+.steps b{display:block;font:600 17px/1.3 var(--sans);margin-bottom:6px}
+.steps p{margin:0;color:var(--muted);font-size:15px;max-width:40ch}
+
+/* footer */
+.foot{border-top:1px solid var(--line);background:var(--bg2);padding:26px 0 34px}
+.foot .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.foot p{margin:0;color:var(--muted);font-size:14px}
+.foot p b{color:var(--text);font-weight:600}
+.foot .sp{flex:1}
+.foot code{font:500 13px/1 var(--mono);color:var(--dim)}
+
+/* narrow screens: stages stack, one rail */
+@media (max-width:1100px){
+  .stages{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:30px}
+}
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .hero{padding-top:38px;padding-bottom:10px}
+  .run{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .run div:nth-child(3){border-left:0}
+  .run div:nth-child(n+3){border-top:1px solid var(--line)}
+  .run dd{font-size:16px}
+  .pipe-sec{padding-top:34px}
+  .board{padding:18px 14px 20px}
+  .wires{display:none}
+  .stages{grid-template-columns:1fr;gap:0}
+  .stage{position:relative;padding:0 0 22px 26px;border-left:2px solid var(--line2);margin-left:8px}
+  .stage:last-child{padding-bottom:0;border-left-color:transparent}
+  .stage::before{content:"";position:absolute;left:-8px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--bg2);border:2px solid var(--amber)}
+  .stage-h{min-height:0}
+  .steps{grid-template-columns:1fr}
+  .by{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .prompt .cur,.wires path.flow{animation:none}
+  .job{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#modules">Skip to the modules</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Synnefo Solutions, home"><img src="assets/synnefo-logo.png" alt="Synnefo Solutions" width="81" height="34"></a>
+    <span class="prod"><b>DevOps Infrastructure Specialist</b><br>student notes</span>
+    <span class="sp"></span>
+    <span class="by">Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="title">
+    <p class="prompt" aria-hidden="true"><span class="ps">student@synnefo:~$</span> ls notes/<span class="cur"></span></p>
+    <h1 id="title">Your DevOps course, one module at a time</h1>
+    <p class="lead">Every module of the course has its own notes page, in the order you learn it. Each page goes day by day: the main idea, the commands, a small lab and a quick check. Open the module you are on and read the day before class.</p>
+    <dl class="run">
+      <div><dt>status</dt><dd class="ok">14 of 15 ready</dd></div>
+      <div><dt>modules</dt><dd>15</dd></div>
+      <div><dt>days of notes</dt><dd>138</dd></div>
+      <div><dt>class time</dt><dd>2 h a day</dd></div>
+    </dl>
+  </section>
+
+  <section class="pipe-sec wrap" id="modules" aria-labelledby="mod-h">
+    <div class="sec-h"><h2 id="mod-h">The course pipeline</h2><p>Left to right, in the order you study. Each box opens that module's notes.</p></div>
+    <div class="board">
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="stages">
+
+        <section class="stage" aria-labelledby="s1">
+          <h3 class="stage-h" id="s1"><span class="n">stage 1</span><b>Foundations</b></h3>
+          <ul class="jobs">
+            <li><a class="job" href="devops-student-notes-basics.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 01</span></span><span class="t">A+ &amp; N+ Basics</span><span class="d">The computer, virtual machines, the command line and networks</span><span class="days">8 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-linux.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 02</span></span><span class="t">Linux</span><span class="d">From your first command to scripts and fixing a broken server</span><span class="days">25 days</span></a></li>
+          </ul>
+        </section>
+
+        <section class="stage" aria-labelledby="s2">
+          <h3 class="stage-h" id="s2"><span class="n">stage 2</span><b>Automate and code</b></h3>
+          <ul class="jobs">
+            <li><a class="job" href="devops-student-notes-ansible.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 03</span></span><span class="t">Ansible</span><span class="d">Set up many Linux servers from one computer with playbooks</span><span class="days">10 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-git.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 04</span></span><span class="t">Git</span><span class="d">Commits, branches, merges, GitHub and fixing mistakes</span><span class="days">10 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-python.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 05</span></span><span class="t">Python basics</span><span class="d">Think like a programmer and build a small log checker</span><span class="days">5 days</span></a></li>
+          </ul>
+        </section>
+
+        <section class="stage" aria-labelledby="s3">
+          <h3 class="stage-h" id="s3"><span class="n">stage 3</span><b>Cloud and containers</b></h3>
+          <ul class="jobs">
+            <li><a class="job" href="devops-student-notes-aws.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 06</span></span><span class="t">AWS</span><span class="d">The main AWS services, ending with Spice Cart on AWS</span><span class="days">15 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-docker.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 07</span></span><span class="t">Docker</span><span class="d">Images, containers, Compose, Docker Hub and Amazon ECR</span><span class="days">10 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-cicd.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 08</span></span><span class="t">CI/CD</span><span class="d">GitHub Actions and Jenkins test, build and release for you</span><span class="days">10 days</span></a></li>
+          </ul>
+        </section>
+
+        <section class="stage" aria-labelledby="s4">
+          <h3 class="stage-h" id="s4"><span class="n">stage 4</span><b>Kubernetes</b></h3>
+          <ul class="jobs">
+            <li><a class="job" href="devops-student-notes-kubernetes-1.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 09</span></span><span class="t">Kubernetes I</span><span class="d">How a cluster works; run, heal, scale and update apps</span><span class="days">9 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-kubernetes-2.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 10</span></span><span class="t">Kubernetes II</span><span class="d">Services, settings, secrets, disks, Helm and autoscaling</span><span class="days">10 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-gitops-devsecops.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 11</span></span><span class="t">GitOps &amp; DevSecOps</span><span class="d">Argo CD follows Git; security checks join the pipeline</span><span class="days">4 days</span></a></li>
+          </ul>
+        </section>
+
+        <section class="stage" aria-labelledby="s5">
+          <h3 class="stage-h" id="s5"><span class="n">stage 5</span><b>Build and watch</b></h3>
+          <ul class="jobs">
+            <li><a class="job" href="devops-student-notes-terraform.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 12</span></span><span class="t">Terraform</span><span class="d">Build the Spice Cart cloud with code, state kept in S3</span><span class="days">10 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-monitoring.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 13</span></span><span class="t">Monitoring</span><span class="d">Prometheus, PromQL, Alertmanager and Grafana dashboards</span><span class="days">8 days</span></a></li>
+            <li><a class="job" href="devops-student-notes-elk.html"><span class="row"><span class="st ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#0E1A24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="id">module 14</span></span><span class="t">ELK Stack</span><span class="d">All logs in one place: Filebeat, Logstash, Elasticsearch, Kibana</span><span class="days">4 days</span></a></li>
+          </ul>
+        </section>
+
+        <section class="stage" aria-labelledby="s6">
+          <h3 class="stage-h" id="s6"><span class="n">stage 6</span><b>Capstone</b></h3>
+          <ul class="jobs">
+            <li><div class="job queued" aria-label="Module 15, Capstone: notes not published yet"><span class="row"><span class="st wait" aria-hidden="true"></span><span class="id">module 15</span></span><span class="t">Capstone project</span><span class="d">Notes not published yet</span><span class="days">queued</span></div></li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="steps-sec wrap" aria-labelledby="how-h">
+    <div class="sec-h"><h2 id="how-h">How to study with these notes</h2></div>
+    <ol class="steps">
+      <li><b>Read the day before class</b><p>Each day is short. Read the main idea and the words to know, so class makes sense from the first minute.</p></li>
+      <li><b>Do the lab on your own VM</b><p>Type the commands yourself. Your IDs, times and sizes will be different from the notes, and that is normal.</p></li>
+      <li><b>Answer the quick check</b><p>If you can answer every question at the end of the day without looking, you are ready for the next day.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Synnefo Solutions, home"><img src="assets/synnefo-logo.png" alt="Synnefo Solutions" width="81" height="34"></a>
+    <p>Notes prepared by <b>Sreejith MS</b> for students of Synnefo Solutions.</p>
+    <span class="sp"></span>
+    <code>main</code>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var board = document.querySelector('.board');
+  var svg = board.querySelector('.wires');
+  var stages = [].slice.call(board.querySelectorAll('.stage'));
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function mid(el, side, origin) {
+    var r = el.getBoundingClientRect();
+    return { x: (side === 'r' ? r.right : r.left) - origin.left, y: r.top + r.height / 2 - origin.top };
+  }
+
+  function addPath(d, cls) {
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    if (cls) p.setAttribute('class', cls);
+    svg.appendChild(p);
+  }
+
+  // Draw an elbow: across to the bus line, along it, then across to the target.
+  function elbow(a, busX, b) {
+    var r = Math.min(8, Math.abs(b.y - a.y) / 2);
+    if (r < 1) return 'M' + a.x + ' ' + a.y + ' H' + b.x;
+    var down = b.y > a.y ? 1 : -1;
+    return 'M' + a.x + ' ' + a.y +
+      ' H' + (busX - r) + ' Q' + busX + ' ' + a.y + ' ' + busX + ' ' + (a.y + down * r) +
+      ' V' + (b.y - down * r) + ' Q' + busX + ' ' + b.y + ' ' + (busX + r) + ' ' + b.y +
+      ' H' + b.x;
+  }
+
+  // From a point on the bus line, turn and run across to the target.
+  function branch(busX, y, b) {
+    var r = Math.min(8, Math.abs(b.y - y) / 2);
+    var down = b.y > y ? 1 : -1;
+    return 'M' + busX + ' ' + y + ' V' + (b.y - down * r) +
+      ' Q' + busX + ' ' + b.y + ' ' + (busX + r) + ' ' + b.y + ' H' + b.x;
+  }
+
+  function draw() {
+    svg.textContent = '';
+    if (getComputedStyle(svg).display === 'none') return;
+    var origin = board.getBoundingClientRect();
+    for (var i = 0; i < stages.length - 1; i++) {
+      var from = stages[i].querySelectorAll('.job');
+      var to = stages[i + 1].querySelectorAll('.job');
+      var a0 = from[0].getBoundingClientRect(), b0 = to[0].getBoundingClientRect();
+      // Only join stages that sit side by side on the same row.
+      if (Math.abs(a0.top - b0.top) > 60 || b0.left < a0.right) continue;
+      var busX = (a0.right + b0.left) / 2 - origin.left;
+      var first = mid(to[0], 'l', origin);
+      for (var f = 0; f < from.length; f++) addPath(elbow(mid(from[f], 'r', origin), busX, first));
+      for (var t = 1; t < to.length; t++) addPath(branch(busX, first.y, mid(to[t], 'l', origin)));
+      addPath(elbow(mid(from[0], 'r', origin), busX, first), 'flow');
+    }
+  }
+
+  var timer;
+  window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(draw, 80); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  window.addEventListener('load', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

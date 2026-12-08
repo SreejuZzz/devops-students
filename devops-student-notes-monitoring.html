@@ -1,0 +1,1476 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monitoring | Student notes | Synnefo Solutions</title><meta name="description" content="Student notes for Module 13 (Monitoring with Prometheus and Grafana) of the DevOps Infrastructure Specialist course. Prepared by Sreejith MS, Synnefo Solutions."><meta name="author" content="Sreejith MS"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"><style>:root{--fhead:Inter,Arial,sans-serif;--fbody:Inter,-apple-system,"Segoe UI",Arial,sans-serif;--fmono:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;--bg:#ffffff;--bg2:#f7f8fa;--bg3:#eceef2;--fg:#24292e;--head:#111217;--muted:#5b616e;--line:#dfe2e8;--brand:#e6522c;--brand2:#f46800;--onbrand:#ffffff;--bar:#181b1f;--barfg:#ffffff;--barline:#2c3038;--link:#c4421f;--code:#f7f8fa;color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111217;--bg2:#181b1f;--bg3:#22252b;--fg:#ccccdc;--head:#ffffff;--muted:#9fa3ad;--line:#2c3038;--brand:#ff7a52;--brand2:#ff9830;--onbrand:#111217;--bar:#0b0c0e;--barfg:#ffffff;--barline:#22252b;--link:#ff8f6b;--code:#181b1f;color-scheme:dark}}:root[data-theme="dark"]{--bg:#111217;--bg2:#181b1f;--bg3:#22252b;--fg:#ccccdc;--head:#ffffff;--muted:#9fa3ad;--line:#2c3038;--brand:#ff7a52;--brand2:#ff9830;--onbrand:#111217;--bar:#0b0c0e;--barfg:#ffffff;--barline:#22252b;--link:#ff8f6b;--code:#181b1f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.62 var(--fbody);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1,h2,h3{font-family:var(--fhead);color:var(--head);line-height:1.22}
+code,kbd,pre{font-family:var(--fmono)}
+code{font-size:.9em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:.03em .3em}
+kbd{font-size:.84em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--bg)}
+.skip{position:absolute;left:-999px;top:0;background:var(--brand);color:var(--onbrand);padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+/* top bar */
+.top{background:var(--bar);color:var(--barfg);border-bottom:1px solid var(--barline)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--barfg)}
+.brand:hover{text-decoration:none}
+.logo{display:block;height:38px;aspect-ratio:518/218;background:#fff var(--logo) center/88% no-repeat;border-radius:5px;border:1px solid rgba(0,0,0,.08)}
+.bt{display:flex;flex-direction:column;line-height:1.15}
+.bt b{font-family:var(--fhead);font-size:19px}
+.bt small{font-size:13px;opacity:.8}
+.top .sp{flex:1}
+.by{font-size:14px;opacity:.9}
+.by b{font-weight:700}
+#themeBtn{font:600 13.5px var(--fbody);color:var(--barfg);background:transparent;border:1px solid var(--barline);border-radius:20px;padding:4px 12px;cursor:pointer}
+/* day strip */
+.strip{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.strip .in{max-width:1100px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:thin}
+.strip a{flex:none;padding:10px 12px;color:var(--muted);font-weight:600;font-size:14.5px;border-bottom:3px solid transparent;white-space:nowrap}
+.strip a:hover{color:var(--fg);text-decoration:none}
+.strip a.on{color:var(--head);border-bottom-color:var(--brand)}
+.strip a .ok{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:2px;background:transparent}
+.strip a.done .ok{background:var(--brand2)}
+.view{display:none}
+.view.on{display:block}
+.wrap{max-width:780px;margin:0 auto;padding:22px 20px 40px}
+/* home */
+.hero{padding:30px 0 6px}
+.hero .kick{font-size:14px;font-weight:700;color:var(--brand);margin:0 0 6px}
+.hero h1{font-size:38px;margin:0 0 10px}
+.hero p{font-size:18px;color:var(--muted);margin:0 0 10px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding:0;list-style:none}
+.facts li{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14.5px}
+.facts li b{color:var(--head)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.how div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;min-width:0}
+.how b{display:block;color:var(--head);font-size:16px;margin-bottom:2px}
+.days{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.days a{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);background:var(--bg);min-width:0}
+.days a:hover{border-color:var(--brand);text-decoration:none}
+.days .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg3);color:var(--head);font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fhead)}
+.days .done .n{background:var(--brand2);color:#fff}
+.days .tx{min-width:0}
+.days .tx b{display:block;color:var(--head);font-size:16px;line-height:1.3}
+.days .tx span{font-size:14px;color:var(--muted)}
+.days .lab .n{border:2px dashed var(--brand)}
+.prog{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap;font-size:15px}
+.prog .pb{flex:1;min-width:140px;height:9px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.prog .pb i{display:block;height:100%;width:0;background:var(--brand2);transition:width .3s}
+/* day page */
+.dhead .dn{font-size:14px;font-weight:700;color:var(--brand);margin:6px 0 2px}
+.dhead h1{font-size:33px;margin:0 0 8px}
+.dhead .one{font-size:18px;color:var(--muted);margin:0 0 12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.toc a{display:block;font-size:14px;border:1px solid var(--line);border-radius:16px;padding:1px 10px;color:var(--fg);background:var(--bg2)}
+.toc a:hover{border-color:var(--brand);text-decoration:none}
+.sec h2{font-size:25px;margin:30px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line)}
+.sec h3{font-size:19px;margin:20px 0 6px}
+.sec p,.sec li{max-width:44em}
+.sec ul,.sec ol{padding-left:22px}
+.sec li{margin:4px 0}
+.tbl{overflow-x:auto;margin:12px 0}
+.tbl table{border-collapse:collapse;font-size:15px;min-width:60%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--bg2);color:var(--head)}
+.cmdt td:first-child code{white-space:nowrap}
+.cmdt td:first-child code.long{white-space:normal}
+figure{margin:14px 0}
+.sh,.out{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%}
+.sh .shc,.out .oc{display:flex;align-items:center;gap:10px;padding:4px 10px;background:var(--bg3);font-size:13.5px;color:var(--muted)}
+.sh .shc span{min-width:0;overflow-wrap:anywhere}
+.sh pre{margin:0;padding:10px 14px;background:#1e2229;color:#e8ecf1;font-size:14.5px;line-height:1.5;overflow-x:auto}
+.sh.file pre{background:var(--code);color:var(--fg)}
+.out pre{margin:0;padding:10px 14px;background:var(--code);color:var(--fg);font-size:14px;line-height:1.5;overflow-x:auto}
+.copy{margin-left:auto;font:600 12.5px var(--fbody);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:0 9px;cursor:pointer}
+.copy.ok{border-color:var(--brand2)}
+.nb{border-left:5px solid var(--brand2);background:var(--bg2);border-radius:0 8px 8px 0;padding:8px 14px;margin:14px 0;max-width:44em}
+.nb p{margin:5px 0}
+.nb .nbt{font-weight:700;color:var(--head);margin:0}
+.nb.remember{border-color:var(--brand)}
+.nb.careful{border-color:#d13212;background:color-mix(in srgb,#d13212 7%,var(--bg))}
+.nb.real{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 7%,var(--bg))}
+.nb ul{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.flow span{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-weight:600;font-size:15px}
+.flow i{font-style:normal;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cmp > div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.cmp .ct{font-weight:700;color:var(--head);margin:2px 0}
+.steps{counter-reset:s;list-style:none;padding-left:0!important}
+.steps > li{counter-increment:s;position:relative;padding-left:36px;margin:10px 0!important}
+.steps > li:before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--brand);color:var(--onbrand);
+  font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin:10px 0}
+.words div{border-bottom:1px solid var(--line);padding:4px 0;min-width:0}
+.words dt{font-weight:700;color:var(--head)}
+.words dd{margin:0;font-size:15px}
+details.q{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg)}
+details.q > summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none;display:flex;gap:10px}
+details.q > summary::-webkit-details-marker{display:none}
+details.q > summary > span{flex:1;min-width:0}
+details.q > summary:before{content:"?";flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand2);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+details.q[open] > summary{color:var(--head)}
+details.q > div{padding:0 12px 6px 44px}
+.donebtn{font:600 15px var(--fbody);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer;margin:22px 0 0}
+.donebtn.is{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:26px 0 0;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.pager a{display:block;max-width:48%;min-width:0}
+.pager small{display:block;color:var(--muted);font-size:13px}
+.pager .nx{text-align:right;margin-left:auto}
+/* diagrams */
+.fig svg{display:block;width:100%;height:auto;max-width:720px}
+.fig figcaption{font-size:14.5px;color:var(--muted);margin-top:4px}
+.dg .t{font-family:var(--fbody);fill:var(--fg)}
+.dg .t.n{font-size:14.5px;font-weight:700}
+.dg .t.s{font-size:13.5px}
+.dg .t.lab{font-size:13px;font-weight:700;fill:var(--muted)}
+.dg .t.m{font-family:var(--fmono);font-size:13.5px}
+.dg .ar,.dg .ln{stroke:var(--muted);stroke-width:1.8;fill:none}
+.dg .arh{fill:var(--muted)}
+.dg .bx rect,.dg .bx polygon,.dg .bx circle{stroke-width:1.6;fill:var(--bg2);stroke:var(--line)}
+.dg .bx.b0 rect,.dg .bx.b0 circle{fill:color-mix(in srgb,var(--brand) 14%,var(--bg));stroke:var(--brand)}
+.dg .bx.b1 rect,.dg .bx.b1 circle{fill:color-mix(in srgb,var(--brand2) 14%,var(--bg));stroke:var(--brand2)}
+.dg .bx.b2 rect,.dg .bx.b2 circle{fill:color-mix(in srgb,#1f8a4c 13%,var(--bg));stroke:#1f8a4c}
+.dg .bx.b3 rect,.dg .bx.b3 circle{fill:color-mix(in srgb,#b8860b 15%,var(--bg));stroke:#b8860b}
+.dg .bx.dec polygon{fill:var(--bg);stroke:var(--brand2)}
+.dg .bx.solid rect{fill:var(--brand2);stroke:var(--brand2)}
+.dg .bx.solid text{fill:#fff}
+.dg .bx.grp rect{fill:none;stroke:var(--muted);stroke-dasharray:6 4}
+.dg .bx.bad rect{fill:color-mix(in srgb,#d13212 12%,var(--bg));stroke:#d13212}
+/* reference page */
+.ref h2{font-size:22px;margin:26px 0 6px}
+/* variants: each module keeps its tool's feel */
+.v-basics .hero h1 span{color:var(--brand)}
+.v-basics .path{display:flex;gap:0;margin:18px 0 6px;overflow-x:auto;padding-bottom:6px}
+.v-basics .path a{flex:1;min-width:84px;text-align:center;color:var(--fg);position:relative;font-size:13px;font-weight:600}
+.v-basics .path a i{display:flex;width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--brand2);color:#fff;font-style:normal;align-items:center;justify-content:center;position:relative;z-index:1;border:3px solid var(--bg)}
+.v-basics .path a.lab i{background:#c46a00}
+.v-basics .path a:before{content:"";position:absolute;top:14px;left:-50%;width:100%;height:3px;background:var(--brand2)}
+.v-basics .path a:first-child:before{display:none}
+.v-linux .hero{background:var(--bar);color:#fff;margin:-22px -20px 10px;padding:30px 20px 22px;border-bottom:4px solid var(--brand)}
+.v-linux .hero h1{color:#fff;font-weight:900}
+.v-linux .hero p{color:#d2d2d2}
+.v-linux .hero .facts li{background:#292929;border-color:#383838;color:#fff}
+.v-linux .hero .facts li b{color:#fff}
+.v-linux .sec h2{border-bottom-color:var(--brand)}
+.v-linux .dhead h1{font-weight:900}
+.v-git .top .in{padding-top:12px;padding-bottom:12px}
+.v-git .hero h1{font-weight:400}
+.v-git .sec h2{font-weight:400;border-bottom:1px dashed var(--line)}
+.v-git .days a{background:var(--bg2)}
+.v-aws .strip{background:var(--bg)}
+.v-aws .strip a.on{border-bottom-color:var(--brand2)}
+.v-aws .hero{border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:10px;box-shadow:0 1px 4px rgba(0,7,22,.12)}
+.v-aws .hero .kick{color:var(--brand2)}
+.v-aws .days a{border-radius:16px;box-shadow:0 1px 3px rgba(0,7,22,.08)}
+.v-aws .donebtn.is,.v-aws .days .done .n{background:#037f0c;border-color:#037f0c}
+.v-docker .hero{background:linear-gradient(135deg,#00084d 0%,#0c2a8a 60%,#1d63ed 100%);color:#fff;border-radius:18px;padding:28px 24px 20px;margin-top:12px}
+.v-docker .hero h1{color:#fff}
+.v-docker .hero p{color:#d6e1ff}
+.v-docker .hero .kick{color:#9fc0ff}
+.v-docker .hero .facts li{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.v-docker .hero .facts li b{color:#fff}
+.v-docker .days a{border-left:4px solid var(--brand)}
+.v-docker .sec h2{border-bottom:2px solid var(--bg3)}
+.v-k8s1 .hero{border-top:6px solid var(--brand);padding-top:22px}
+.v-k8s1 .sec h2{border-bottom:0;padding-left:12px;border-left:5px solid var(--brand)}
+.v-k8s1 .days .n{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%);border-radius:0}
+.v-k8s2 .top{border-bottom:3px solid var(--brand)}
+.v-k8s2 .hero{background:var(--bg2);border-left:6px solid var(--brand2);border-radius:0 14px 14px 0;padding:22px;margin-top:12px}
+.v-k8s2 .hero .kick{color:var(--brand2)}
+.v-k8s2 .days a{border-style:dashed}
+.v-k8s2 .sec h2{font-weight:800}
+.v-ansible .top{border-bottom:4px solid var(--brand)}
+.v-ansible .hero{background:#000;color:#fff;border-radius:4px;padding:26px 24px 20px;margin-top:12px;border-bottom:6px solid #ee0000}
+.v-ansible .hero h1{color:#fff;font-weight:900}
+.v-ansible .hero p{color:#e0e0e0}
+.v-ansible .hero .kick{color:#ff6b6b}
+.v-ansible .hero .facts li{background:#1f1f1f;border-color:#3a3a3a;color:#fff}
+.v-ansible .hero .facts li b{color:#fff}
+.v-ansible .days .n{background:#000;color:#fff;border-color:#000}
+.v-ansible .sec h2{border-bottom:0;padding-bottom:6px;background:linear-gradient(var(--brand),var(--brand)) left bottom/48px 3px no-repeat}
+.v-tf .top{border-bottom:3px solid var(--brand)}
+.v-tf .hero{background:#15111f;color:#fff;border-radius:14px;padding:26px 24px 20px;margin-top:12px;background-image:linear-gradient(90deg,#7b42bc 0 6px,transparent 6px)}
+.v-tf .hero h1{color:#fff;font-weight:800}
+.v-tf .hero p{color:#ddd5ec}
+.v-tf .hero .kick{color:#c3a3ff}
+.v-tf .hero .facts li{background:#241c35;border-color:#3a2f55;color:#fff}
+.v-tf .hero .facts li b{color:#fff}
+.v-tf .days a{border-radius:10px}
+.v-tf .days .n{background:var(--brand);color:#fff;border-color:var(--brand);border-radius:6px}
+.v-tf .sec h2{font-weight:800;border-bottom:1px solid var(--line)}
+.v-mon .top{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#e6522c,#f46800,#fbc55a) 1}
+.v-mon .hero{background:#181b1f;color:#fff;border-radius:6px;padding:26px 24px 20px;margin-top:12px;border-top:4px solid #f46800}
+.v-mon .hero h1{color:#fff;font-weight:800}
+.v-mon .hero p{color:#d0d3db}
+.v-mon .hero .kick{color:#ffb357}
+.v-mon .hero .facts li{background:#22252b;border-color:#343842;color:#fff}
+.v-mon .hero .facts li b{color:#fff}
+.v-mon .days a{border-top:3px solid var(--brand2)}
+.v-mon .days .n{background:#181b1f;color:#ffb357;border-color:#181b1f}
+.v-mon .sec h2{font-weight:700;border-bottom:2px solid var(--bg3)}
+.foot{border-top:1px solid var(--line);background:var(--bg2);font-size:14px;color:var(--muted)}
+.foot .in{max-width:1100px;margin:0 auto;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.foot .logo{height:28px}
+@media (max-width:700px){
+  body{font-size:16px}
+  .top .in,.foot .in{padding-left:16px;padding-right:16px}
+  .wrap{padding:16px 16px 36px}
+  .v-linux .hero{margin:-16px -16px 10px;padding:24px 16px 18px}
+  .by{display:none}
+  .hero h1{font-size:30px}
+  .dhead h1{font-size:27px}
+  .sec h2{font-size:22px}
+  .how,.days,.cmp,.words{grid-template-columns:minmax(0,1fr)}
+  .tbl td,.tbl th{min-width:7em}
+  :not(pre)>code{overflow-wrap:anywhere}
+  .cmdt td:first-child code{white-space:normal}
+  details.q > div{padding-left:12px}
+  .fig{overflow-x:auto}
+  .fig svg{min-width:520px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top #themeBtn,.strip,.donebtn,.pager,.copy{display:none!important}.view{display:block!important}}
+:root{--logo:url("data:image/png;base64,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")}</style></head><body class="v-mon"><a class="skip" href="#main">Skip to content</a><header class="top"><div class="in"><a class="brand" href="#home"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span class="bt"><b>Monitoring</b><small>Student notes · Module 13 of 15</small></span></a><span class="sp"></span><span class="by">Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span><button id="themeBtn" type="button">Dark mode</button></div></header><nav class="strip" aria-label="Days"><div class="in"><a href="#home">Home</a><a href="#day-1" data-day="1">Day 1<i class="ok"></i></a><a href="#day-2" data-day="2">Day 2<i class="ok"></i></a><a href="#day-3" data-day="3">Day 3<i class="ok"></i></a><a href="#day-4" data-day="4">Day 4<i class="ok"></i></a><a href="#day-5" data-day="5">Day 5<i class="ok"></i></a><a href="#day-6" data-day="6">Day 6<i class="ok"></i></a><a href="#day-7" data-day="7">Day 7<i class="ok"></i></a><a href="#day-8" data-day="8">Day 8<i class="ok"></i></a><a href="#ref">Quick reference</a></div></nav><main id="main"><section class="view" id="home" data-title="Monitoring | Student notes | Synnefo Solutions"><div class="wrap"><div class="hero"><p class="kick">Module 13 of 15 · Student notes</p><h1>Monitoring, day by day</h1><p>Eight short days to watch Spice Cart like a real operations team: Prometheus collects the numbers, PromQL asks questions, exporters watch the machines and the shop from outside, Alertmanager sends the e-mails, and Grafana draws the dashboards. The last day does it all inside Kubernetes. Every output comes from a real run of the class lab; your numbers and times will be different.</p><ul class="facts"><li><b>8</b> days</li><li><b>2 hours</b> each</li><li>Prometheus <b>3.15</b></li><li>Grafana <b>13</b></li></ul></div><div class="how"><div><b>Read</b>Each day is short. Read it before or after the class.</div><div><b>Try</b>Do the "Try it yourself" part on your own machine.</div><div><b>Check</b>Answer the quick check. If one is hard, read that part again.</div></div><h2 style="font-size:24px;margin:26px 0 6px">The days</h2><ul class="days"><li><a href="#day-1" data-day="1" class=""><span class="n">1</span><span class="tx"><b>Why monitor; Prometheus</b><span>Golden signals, architecture, the pull model, install</span></span></a></li><li><a href="#day-2" data-day="2" class=""><span class="n">2</span><span class="tx"><b>Scrape configs & targets</b><span>Metric types, instrument the API, scrape jobs</span></span></a></li><li><a href="#day-3" data-day="3" class=""><span class="n">3</span><span class="tx"><b>PromQL & recording rules</b><span>Selectors, rate, sum, percentiles, rules</span></span></a></li><li><a href="#day-4" data-day="4" class=""><span class="n">4</span><span class="tx"><b>Exporters</b><span>node_exporter, file_sd, blackbox_exporter</span></span></a></li><li><a href="#day-5" data-day="5" class=""><span class="n">5</span><span class="tx"><b>Alerting</b><span>Alert rules, tests, Alertmanager, e-mail</span></span></a></li><li><a href="#day-6" data-day="6" class=""><span class="n">6</span><span class="tx"><b>Grafana</b><span>Install, data source, first dashboard</span></span></a></li><li><a href="#day-7" data-day="7" class=""><span class="n">7</span><span class="tx"><b>Dashboards as code</b><span>Variables, repeats, provisioning, Git</span></span></a></li><li><a href="#day-8" data-day="8" class=""><span class="n">8</span><span class="tx"><b>kube-prometheus-stack</b><span>Operator, ServiceMonitor, game day</span></span></a></li></ul><div class="prog"><b>Your progress</b><div class="pb"><i id="progBar"></i></div><span id="progTxt">0 of 8 days done</span></div><p style="color:var(--muted);font-size:14.5px">Your progress is saved only in this browser. At the end you will find a <a href="#ref">quick reference</a> with the command tables and every word from the module on one page.</p></div></section><section class="view" id="day-1" data-title="Monitoring Day 1: Why monitor; Prometheus | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 1 of 8</p><h1>Why monitoring? Prometheus architecture and the pull model</h1><p class="one">See why teams watch their systems, how Prometheus pulls and stores numbers, and install it on docker1.</p><ul class="toc"><li><a href="#day-1/m1-why" data-sec="m1-why">Why monitoring?</a></li><li><a href="#day-1/m1-prom" data-sec="m1-prom">Prometheus and the pull model</a></li><li><a href="#day-1/m1-install" data-sec="m1-install">Install Prometheus on docker1</a></li><li><a href="#day-1/m1-ui" data-sec="m1-ui">First look</a></li><li><a href="#day-1/d1-try" data-sec="d1-try">Try it yourself</a></li><li><a href="#day-1/d1-check" data-sec="d1-check">Quick check</a></li></ul></div><section class="sec" id="m1-why"><h2>Why monitoring?</h2><div class="nb real"><p class="nbt">In real jobs</p><p>On the first night of the Diwali sale, Spice Cart's database disk filled up. Every price list failed, and the team found out 40 minutes later from angry customers. The disk had been filling for two weeks.</p></div><div class="tbl"><table><thead><tr><th>Question</th><th>Spice Cart example</th></tr></thead><tbody><tr><td>Is it working now?</td><td>does the shop page answer?</td></tr><tr><td>Is it healthy?</td><td>how many requests fail, how slow, how full is the disk?</td></tr><tr><td>Is it going to break?</td><td>at this speed the disk is full in 3 days</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Golden signal</th><th>Means</th></tr></thead><tbody><tr><td>Latency</td><td>how long a request takes</td></tr><tr><td>Traffic</td><td>how much work comes in</td></tr><tr><td>Errors</td><td>how many requests fail</td></tr><tr><td>Saturation</td><td>how full the machine is</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Kind of data</th><th>Example</th><th>Tool</th></tr></thead><tbody><tr><td>Metrics: numbers over time</td><td>requests_total = 15 234</td><td>Prometheus, Grafana (this module)</td></tr><tr><td>Logs: text lines</td><td>GET /api/products 500</td><td>ELK (next module)</td></tr><tr><td>Traces: one request's path</td><td>web → API → database</td><td>Jaeger, Tempo</td></tr></tbody></table></div><p><b>White-box</b>: the app reports about itself. <b>Black-box</b>: you test from outside, like a customer. Good monitoring uses both (Days 2 and 4).</p></section><section class="sec" id="m1-prom"><h2>Prometheus and the pull model</h2><p>Prometheus is a free, open-source monitoring system (the second project to join the CNCF, after Kubernetes). It collects numbers, stores them, answers questions in <b>PromQL</b>, and checks alert rules.</p><figure class="fig"><svg viewBox="0 0 720 214" role="img" aria-label="Prometheus pulls the metrics pages of its targets, stores them, answers PromQL, and sends alerts to Alertmanager" class="dg"><defs><marker id="sa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx grp"><rect x="10" y="10" width="210" height="190" rx="10"/></g><text x="22" y="30" class="t lab" text-anchor="start">targets: /metrics pages</text><g class="bx b1"><rect x="25" y="44" width="180" height="38" rx="8"/><text x="115.0" y="68.0" class="t n" text-anchor="middle">Spice Cart API :8000</text></g><g class="bx b2"><rect x="25" y="94" width="180" height="38" rx="8"/><text x="115.0" y="118.0" class="t n" text-anchor="middle">node_exporter :9100</text></g><g class="bx b3"><rect x="25" y="144" width="180" height="38" rx="8"/><text x="115.0" y="168.0" class="t n" text-anchor="middle">blackbox :9115</text></g><g class="bx solid"><rect x="280" y="60" width="180" height="90" rx="8"/><text x="370.0" y="93.0" class="t n" text-anchor="middle">Prometheus :9090</text><text x="370.0" y="110.0" class="t s" text-anchor="middle">scrape → store (TSDB)</text><text x="370.0" y="127.0" class="t s" text-anchor="middle">PromQL, rules</text></g><g class="bx b2"><rect x="520" y="20" width="190" height="50" rx="8"/><text x="615.0" y="41.5" class="t n" text-anchor="middle">Grafana :3000</text><text x="615.0" y="58.5" class="t s" text-anchor="middle">dashboards</text></g><g class="bx bad"><rect x="520" y="90" width="190" height="50" rx="8"/><text x="615.0" y="111.5" class="t n" text-anchor="middle">Alertmanager :9093</text><text x="615.0" y="128.5" class="t s" text-anchor="middle">e-mail, Slack</text></g><g class="bx b0"><rect x="520" y="160" width="190" height="40" rx="8"/><text x="615.0" y="185.0" class="t n" text-anchor="middle">you: the Query page</text></g><line x1="278" y1="105" x2="207" y2="63" marker-end="url(#sa1)" class="ar "/><text x="245" y="76" class="t lab" text-anchor="middle">pull</text><line x1="460" y1="90" x2="518" y2="45" marker-end="url(#sa1)" class="ar "/><line x1="460" y1="115" x2="518" y2="115" marker-end="url(#sa1)" class="ar "/><line x1="460" y1="135" x2="518" y2="178" marker-end="url(#sa1)" class="ar "/></svg></figure><figure class="fig"><svg viewBox="0 0 720 160" role="img" aria-label="One time series: a metric name, labels, and a list of samples" class="dg"><defs><marker id="sa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><text x="40" y="30" class="t code" text-anchor="start">spicecart_http_requests_total</text><text x="330" y="30" class="t code" text-anchor="start">{env="production", status="200"}</text><text x="170" y="56" class="t lab" text-anchor="middle">metric name</text><text x="480" y="56" class="t lab" text-anchor="middle">labels: which one</text><g class="bx b0"><rect x="40" y="80" width="150" height="44" rx="8"/><text x="115.0" y="107.0" class="t n" text-anchor="middle">10:00:00 → 2301</text></g><g class="bx b1"><rect x="210" y="80" width="150" height="44" rx="8"/><text x="285.0" y="107.0" class="t n" text-anchor="middle">10:00:15 → 2310</text></g><g class="bx b2"><rect x="380" y="80" width="150" height="44" rx="8"/><text x="455.0" y="107.0" class="t n" text-anchor="middle">10:00:30 → 2319</text></g><g class="bx b3"><rect x="550" y="80" width="150" height="44" rx="8"/><text x="625.0" y="107.0" class="t n" text-anchor="middle">10:00:45 → 2328</text></g><text x="360" y="146" class="t lab" text-anchor="middle">samples: a time and a number, one per scrape (every 15 s)</text></svg></figure><div class="nb careful"><p class="nbt">Careful</p><p>Never put values with no limit into labels (user IDs, e-mails, full URLs). Each value makes a new series; millions of series can crash Prometheus. This is called high cardinality.</p></div><div class="tbl"><table><thead><tr><th></th><th>Pull (Prometheus)</th><th>Push (other tools)</th></tr></thead><tbody><tr><td>Who connects</td><td>Prometheus</td><td>the app</td></tr><tr><td>Is the target alive?</td><td>known at once: up becomes 0</td><td>silence could mean anything</td></tr><tr><td>Test it yourself</td><td>curl http://target:9100/metrics</td><td>harder</td></tr></tbody></table></div><div class="nb note"><p class="nbt">Note</p><p>Short jobs that end before a scrape push to the <b>Pushgateway</b>, and Prometheus pulls from there. Use it only for those.</p></div></section><section class="sec" id="m1-install"><h2>Install Prometheus on docker1</h2><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo useradd --system --no-create-home --shell /sbin/nologin prometheus">Copy</button></div><pre>sudo useradd --system --no-create-home --shell /sbin/nologin prometheus</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="cd /tmp
+curl -LO https://github.com/prometheus/prometheus/releases/download/v3.15.0/prometheus-3.15.0.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/prometheus/releases/download/v3.15.0/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt">Copy</button></div><pre>cd /tmp
+curl -LO https://github.com/prometheus/prometheus/releases/download/v3.15.0/prometheus-3.15.0.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/prometheus/releases/download/v3.15.0/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt</pre></figure><figure class="out"><div class="oc">The last line of the output is</div><pre>prometheus-3.15.0.linux-amd64.tar.gz: OK</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="tar xzf prometheus-3.15.0.linux-amd64.tar.gz
+ls prometheus-3.15.0.linux-amd64">Copy</button></div><pre>tar xzf prometheus-3.15.0.linux-amd64.tar.gz
+ls prometheus-3.15.0.linux-amd64</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>LICENSE
+NOTICE
+prometheus
+prometheus.yml
+promtool</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo cp prometheus-3.15.0.linux-amd64/{prometheus,promtool} /usr/local/bin/
+sudo mkdir -p /etc/prometheus /var/lib/prometheus
+sudo chown prometheus:prometheus /var/lib/prometheus
+prometheus --version">Copy</button></div><pre>sudo cp prometheus-3.15.0.linux-amd64/{prometheus,promtool} /usr/local/bin/
+sudo mkdir -p /etc/prometheus /var/lib/prometheus
+sudo chown prometheus:prometheus /var/lib/prometheus
+prometheus --version</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>prometheus, version 3.15.0 (branch: HEAD, revision: 5241a27fe3c6983549fccc32f6e65917408c63cd)
+  build user:       root@4635dd007a60
+  build date:       20260925-07:33:45
+  go version:       go1.27.1
+  platform:         linux/amd64
+  tags:             netgo,builtinassets</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>Use cp, not mv. On AlmaLinux, SELinux labels a moved file by where it came from, and systemd may refuse to start it. Fix with <code>sudo restorecon -v /usr/local/bin/prometheus</code>.</p></div><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml</b></span><button class="copy" type="button" data-copy="global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;prometheus&quot;
+    static_configs:
+      - targets: [&quot;localhost:9090&quot;]">Copy</button></div><pre>global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]</pre></figure><div class="tbl"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td>scrape_interval: 15s</td><td>visit every target every 15 seconds</td></tr><tr><td>evaluation_interval: 15s</td><td>check rules every 15 seconds</td></tr><tr><td>job_name</td><td>a name for a group of targets</td></tr><tr><td>targets: ["localhost:9090"]</td><td>host:port; the path is /metrics</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo vi /etc/prometheus/prometheus.yml
+promtool check config /etc/prometheus/prometheus.yml">Copy</button></div><pre>sudo vi /etc/prometheus/prometheus.yml
+promtool check config /etc/prometheus/prometheus.yml</pre></figure><figure class="out"><div class="oc">Always check the file first</div><pre>Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/systemd/system/prometheus.service</b></span><button class="copy" type="button" data-copy="[Unit]
+Description=Prometheus monitoring server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path=/var/lib/prometheus \
+  --storage.tsdb.retention.time=15d \
+  --web.enable-lifecycle
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target">Copy</button></div><pre>[Unit]
+Description=Prometheus monitoring server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path=/var/lib/prometheus \
+  --storage.tsdb.retention.time=15d \
+  --web.enable-lifecycle
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo systemctl daemon-reload
+sudo systemctl enable --now prometheus
+systemctl status prometheus --no-pager">Copy</button></div><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now prometheus
+systemctl status prometheus --no-pager</pre></figure><figure class="out"><div class="oc">The first lines of the output are similar to this</div><pre>● prometheus.service - Prometheus monitoring server
+     Loaded: loaded (/etc/systemd/system/prometheus.service; enabled; preset: disabled)
+     Active: active (running) since Thu 2026-10-15 18:30:51 IST; 9s ago
+   Main PID: 2741 (prometheus)</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo firewall-cmd --permanent --add-port=9090/tcp
+sudo firewall-cmd --reload">Copy</button></div><pre>sudo firewall-cmd --permanent --add-port=9090/tcp
+sudo firewall-cmd --reload</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>success
+success</pre></figure></section><section class="sec" id="m1-ui"><h2>First look</h2><p>Open <code>http://192.168.56.10:9090</code>, type <code>up</code> and click Execute. <code>up</code> is 1 when the last scrape of a target worked. Then open <b>Status › Target health</b>.</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="curl -s localhost:9090/metrics | grep prometheus_ready">Copy</button></div><pre>curl -s localhost:9090/metrics | grep prometheus_ready</pre></figure><figure class="out"><div class="oc">The page Prometheus reads is plain text: # HELP says what it means, # TYPE says what kind, then the value (1 means ready)</div><pre># HELP prometheus_ready Whether Prometheus startup was fully completed and the server is ready for normal operation.
+# TYPE prometheus_ready gauge
+prometheus_ready 1</pre></figure><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>promtool check config FILE</code></td><td>check prometheus.yml</td></tr><tr><td><code>systemctl status prometheus</code></td><td>is it running?</td></tr><tr><td><code>journalctl -u prometheus</code></td><td>its log</td></tr><tr><td><code>curl -s localhost:9090/metrics</code></td><td>its own metrics page</td></tr><tr><td><code>sudo systemctl reload prometheus</code></td><td>read the config again</td></tr></tbody></table></div></section><section class="sec" id="d1-words"><h2>Words to know</h2><dl class="words"><div><dt>Metric</dt><dd>a number measured over time</dd></div><div><dt>Time series</dt><dd>a metric name with labels and its samples</dd></div><div><dt>Label</dt><dd>a key="value" that says which one</dd></div><div><dt>Target</dt><dd>something Prometheus scrapes</dd></div><div><dt>Scrape</dt><dd>one visit to a target's /metrics page</dd></div><div><dt>PromQL</dt><dd>the query language of Prometheus</dd></div><div><dt>High cardinality</dt><dd>too many label values; too many series</dd></div></dl></section><section class="sec" id="d1-try"><h2>Try it yourself</h2><ol class="steps"><li>Create the prometheus user, download 3.15.0 and check the checksum.</li><li>Copy prometheus and promtool; make /etc/prometheus and /var/lib/prometheus.</li><li>Write prometheus.yml and check it with promtool.</li><li>Create the unit, start Prometheus, read status and the log. Open port 9090.</li><li>Run <code>up</code> and open Status › Target health.</li><li>Break the config (remove a space after job_name:), run promtool and read the error. Fix it.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Prometheus pulls.</li><li>up = 1 means the scrape worked.</li><li>Labels with few values only.</li><li>promtool before every reload.</li></ul></div><section class="sec" id="d1-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Name the four golden signals.</span></summary><div><p>Latency, traffic, errors, saturation.</p></div></details><details class="q"><summary><span>How does Prometheus get the numbers?</span></summary><div><p>It pulls: it scrapes each target's /metrics page.</p></div></details><details class="q"><summary><span>Why not put a user ID in a label?</span></summary><div><p>Every value makes a new series; too many can crash Prometheus.</p></div></details></section><button class="donebtn" type="button" data-mark="1">Mark Day 1 as done</button><nav class="pager" aria-label="Days"><a class="nx" href="#day-2"><small>Next</small>Day 2: Scrape configs & targets</a></nav></div></section><section class="view" id="day-2" data-title="Monitoring Day 2: Scrape configs &amp; targets | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 2 of 8</p><h1>Scrape configs and targets: instrument Spice Cart and scrape it</h1><p class="one">Read a metrics page, add counters and histograms to the Spice Cart API, and tell Prometheus to scrape it.</p><ul class="toc"><li><a href="#day-2/m2-page" data-sec="m2-page">The metrics page and the metric types</a></li><li><a href="#day-2/m2-app" data-sec="m2-app">Add metrics to the Spice Cart API</a></li><li><a href="#day-2/m2-job" data-sec="m2-job">Add the scrape job</a></li><li><a href="#day-2/m2-down" data-sec="m2-down">When a target is down</a></li><li><a href="#day-2/d2-try" data-sec="d2-try">Try it yourself</a></li><li><a href="#day-2/d2-check" data-sec="d2-check">Quick check</a></li></ul></div><section class="sec" id="m2-page"><h2>The metrics page and the metric types</h2><figure class="out"><div class="oc">Part of the Spice Cart API metrics page you build today</div><pre># HELP spicecart_http_requests_total HTTP requests answered
+# TYPE spicecart_http_requests_total counter
+spicecart_http_requests_total{method="GET",path="/api/products",status="200"} 2343.0
+spicecart_http_requests_total{method="GET",path="/health",status="200"} 35.0
+spicecart_http_requests_total{method="GET",path="unknown",status="404"} 180.0</pre></figure><div class="tbl"><table><thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td># HELP</td><td>what the metric means</td></tr><tr><td># TYPE</td><td>counter, gauge, histogram, summary</td></tr><tr><td>name{labels} value</td><td>one sample; Prometheus adds the time</td></tr></tbody></table></div><figure class="fig"><svg viewBox="0 0 720 126" role="img" aria-label="The three metric types you use most, and how to read each one" class="dg"><defs><marker id="sa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="20" y="20" width="210" height="70" rx="8"/><text x="125.0" y="51.5" class="t n" text-anchor="middle">Counter</text><text x="125.0" y="68.5" class="t s" text-anchor="middle">only goes up: requests</text></g><g class="bx b2"><rect x="255" y="20" width="210" height="70" rx="8"/><text x="360.0" y="51.5" class="t n" text-anchor="middle">Gauge</text><text x="360.0" y="68.5" class="t s" text-anchor="middle">up and down: memory</text></g><g class="bx b3"><rect x="490" y="20" width="210" height="70" rx="8"/><text x="595.0" y="51.5" class="t n" text-anchor="middle">Histogram</text><text x="595.0" y="68.5" class="t s" text-anchor="middle">counts in buckets: times</text></g><text x="125" y="112" class="t lab" text-anchor="middle">read it with rate()</text><text x="360" y="112" class="t lab" text-anchor="middle">read the value</text><text x="595" y="112" class="t lab" text-anchor="middle">histogram_quantile()</text></svg></figure><figure class="out"><div class="oc">Part of a histogram: a 7 ms request counts in le="0.01" and every bigger bucket</div><pre>spicecart_http_request_duration_seconds_bucket{le="0.005",path="/api/products"} 1110.0
+spicecart_http_request_duration_seconds_bucket{le="0.01",path="/api/products"} 2307.0
+spicecart_http_request_duration_seconds_bucket{le="0.025",path="/api/products"} 2342.0
+spicecart_http_request_duration_seconds_bucket{le="0.05",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="0.1",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="0.5",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="1.0",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="5.0",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="10.0",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_bucket{le="+Inf",path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_count{path="/api/products"} 2343.0
+spicecart_http_request_duration_seconds_sum{path="/api/products"} 12.522591159001536</pre></figure><div class="nb tip"><p class="nbt">Tip</p><p>Choose a histogram over a summary for your own apps: histograms from many copies can be added together in PromQL.</p></div></section><section class="sec" id="m2-app"><h2>Add metrics to the Spice Cart API</h2><div class="nb real"><p class="nbt">In real jobs</p><p>A customer says the price list "takes forever" in the evening. The team has no numbers. Instrumenting the API turns "I think" into "I know".</p></div><figure class="sh file"><div class="shc"><span>File: <b>~/spicecart/api/requirements.txt</b></span><button class="copy" type="button" data-copy="flask==3.1.3
+gunicorn==26.2.0
+psycopg[binary]==3.3.6
+prometheus-client==0.26.0">Copy</button></div><pre>flask==3.1.3
+gunicorn==26.2.0
+psycopg[binary]==3.3.6
+prometheus-client==0.26.0</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>~/spicecart/api/app.py</b></span><button class="copy" type="button" data-copy="import os
+import time
+
+import psycopg
+from flask import Flask, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, Info, disable_created_metrics, generate_latest
+
+app = Flask(__name__)
+
+# where the database is: set with -e DATABASE_URL=... when the container starts
+DATABASE_URL = os.environ.get(&quot;DATABASE_URL&quot;, &quot;postgresql://postgres:secret@db:5432/postgres&quot;)
+APP_VERSION = os.environ.get(&quot;APP_VERSION&quot;, &quot;dev&quot;)
+
+# ---- metrics: Prometheus reads these from /metrics
+disable_created_metrics()          # leave out the extra *_created series
+REQUESTS = Counter(&quot;spicecart_http_requests&quot;, &quot;HTTP requests answered&quot;, [&quot;method&quot;, &quot;path&quot;, &quot;status&quot;])
+DURATION = Histogram(&quot;spicecart_http_request_duration_seconds&quot;, &quot;Time taken to answer a request&quot;, [&quot;path&quot;])
+VERSION = Info(&quot;spicecart_build&quot;, &quot;Version of the Spice Cart API&quot;)
+VERSION.info({&quot;version&quot;: APP_VERSION})
+
+
+@app.before_request
+def start_timer():
+    g.start = time.perf_counter()
+
+
+@app.after_request
+def count_request(response):
+    path = request.url_rule.rule if request.url_rule else &quot;unknown&quot;
+    if path != &quot;/metrics&quot;:
+        REQUESTS.labels(request.method, path, response.status_code).inc()
+        DURATION.labels(path).observe(time.perf_counter() - g.start)
+    return response
+
+
+@app.get(&quot;/metrics&quot;)
+def metrics():
+    return generate_latest(), 200, {&quot;Content-Type&quot;: CONTENT_TYPE_LATEST}
+
+
+@app.get(&quot;/&quot;)
+def home():
+    return jsonify(service=&quot;spicecart-api&quot;, version=APP_VERSION)
+
+
+@app.get(&quot;/api/products&quot;)
+def products():
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute(&quot;SELECT id, name, price FROM products ORDER BY id&quot;).fetchall()
+    return jsonify([{&quot;id&quot;: r[0], &quot;name&quot;: r[1], &quot;price&quot;: r[2]} for r in rows])
+
+
+@app.get(&quot;/health&quot;)
+def health():
+    return jsonify(status=&quot;ok&quot;)">Copy</button></div><pre>import os
+import time
+
+import psycopg
+from flask import Flask, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, Info, disable_created_metrics, generate_latest
+
+app = Flask(__name__)
+
+# where the database is: set with -e DATABASE_URL=... when the container starts
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:secret@db:5432/postgres")
+APP_VERSION = os.environ.get("APP_VERSION", "dev")
+
+# ---- metrics: Prometheus reads these from /metrics
+disable_created_metrics()          # leave out the extra *_created series
+REQUESTS = Counter("spicecart_http_requests", "HTTP requests answered", ["method", "path", "status"])
+DURATION = Histogram("spicecart_http_request_duration_seconds", "Time taken to answer a request", ["path"])
+VERSION = Info("spicecart_build", "Version of the Spice Cart API")
+VERSION.info({"version": APP_VERSION})
+
+
+@app.before_request
+def start_timer():
+    g.start = time.perf_counter()
+
+
+@app.after_request
+def count_request(response):
+    path = request.url_rule.rule if request.url_rule else "unknown"
+    if path != "/metrics":
+        REQUESTS.labels(request.method, path, response.status_code).inc()
+        DURATION.labels(path).observe(time.perf_counter() - g.start)
+    return response
+
+
+@app.get("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
+
+
+@app.get("/")
+def home():
+    return jsonify(service="spicecart-api", version=APP_VERSION)
+
+
+@app.get("/api/products")
+def products():
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute("SELECT id, name, price FROM products ORDER BY id").fetchall()
+    return jsonify([{"id": r[0], "name": r[1], "price": r[2]} for r in rows])
+
+
+@app.get("/health")
+def health():
+    return jsonify(status="ok")</pre></figure><div class="tbl"><table><thead><tr><th>Code</th><th>Does</th></tr></thead><tbody><tr><td>Counter("spicecart_http_requests", …)</td><td>a counter with method, path and status labels; _total is added</td></tr><tr><td>Histogram(…duration_seconds)</td><td>request times in buckets</td></tr><tr><td>request.url_rule.rule</td><td>the route pattern, so typos become "unknown", not new labels</td></tr><tr><td>generate_latest()</td><td>writes the metrics page</td></tr></tbody></table></div><figure class="sh file"><div class="shc"><span>File: <b>~/spicecart/api/Dockerfile (change only this line)</b></span><button class="copy" type="button" data-copy="ENV APP_VERSION=2.1.0">Copy</button></div><pre>ENV APP_VERSION=2.1.0</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>~/spicecart/compose.yaml (the api service)</b></span><button class="copy" type="button" data-copy="  api:
+    build: ./api
+    image: ${API_IMAGE:-spicecart-api:2.1.0}
+    ports:
+      - &quot;127.0.0.1:${API_PORT:-8000}:8000&quot;     # only this VM can reach it
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/spicecart
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped">Copy</button></div><pre>  api:
+    build: ./api
+    image: ${API_IMAGE:-spicecart-api:2.1.0}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"     # only this VM can reach it
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/spicecart
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1, in ~/spicecart</span><button class="copy" type="button" data-copy="cd ~/spicecart
+docker compose -p spicecart-prod up -d --build
+API_PORT=8001 WEB_PORT=8081 docker compose -p spicecart-staging up -d --build">Copy</button></div><pre>cd ~/spicecart
+docker compose -p spicecart-prod up -d --build
+API_PORT=8001 WEB_PORT=8081 docker compose -p spicecart-staging up -d --build</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1, in ~/spicecart</span><button class="copy" type="button" data-copy="curl -s localhost:8000/
+echo
+curl -s localhost:8000/metrics | grep -E &quot;^spicecart_(build|http_requests)&quot;">Copy</button></div><pre>curl -s localhost:8000/
+echo
+curl -s localhost:8000/metrics | grep -E "^spicecart_(build|http_requests)"</pre></figure><figure class="out"><div class="oc">Part of the output: the version and the build_info line (the request lines, not shown, come just before it)</div><pre>{"service":"spicecart-api","version":"2.1.0"}
+spicecart_build_info{version="2.1.0"} 1.0</pre></figure></section><section class="sec" id="m2-job"><h2>Add the scrape job</h2><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml</b></span><button class="copy" type="button" data-copy="global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;prometheus&quot;
+    static_configs:
+      - targets: [&quot;localhost:9090&quot;]
+
+  - job_name: &quot;spicecart-api&quot;
+    static_configs:
+      - targets: [&quot;localhost:8000&quot;]
+        labels:
+          env: &quot;production&quot;
+      - targets: [&quot;localhost:8001&quot;]
+        labels:
+          env: &quot;staging&quot;">Copy</button></div><pre>global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "spicecart-api"
+    static_configs:
+      - targets: ["localhost:8000"]
+        labels:
+          env: "production"
+      - targets: ["localhost:8001"]
+        labels:
+          env: "staging"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus">Copy</button></div><pre>promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus</pre></figure><figure class="out"><div class="oc">Check, then reload</div><pre>Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax</pre></figure><div class="tbl"><table><thead><tr><th>Label</th><th>Comes from</th></tr></thead><tbody><tr><td>job</td><td>job_name</td></tr><tr><td>instance</td><td>the target address</td></tr><tr><td>your own</td><td>labels: under the target group (env)</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="spicecart_http_requests_total">Copy</button></div><pre>spicecart_http_requests_total</pre></figure><figure class="out"><div class="oc">Part of the result: totals since each API started</div><pre>spicecart_http_requests_total{env="production", …, path="/api/products", status="200"}  2328
+spicecart_http_requests_total{env="production", …, path="unknown", status="404"}  179
+spicecart_http_requests_total{env="staging", …, path="/api/products", status="200"}  201</pre></figure></section><section class="sec" id="m2-down"><h2>When a target is down</h2><figure class="sh"><div class="shc"><span>Terminal: docker1</span><button class="copy" type="button" data-copy="docker stop spicecart-staging-api-1">Copy</button></div><pre>docker stop spicecart-staging-api-1</pre></figure><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="up{job=&quot;spicecart-api&quot;}">Copy</button></div><pre>up{job="spicecart-api"}</pre></figure><figure class="out"><div class="oc">Result (from the class lab; your numbers will be different)</div><pre>up{env="production", instance="localhost:8000", job="spicecart-api"}  1
+up{env="staging", instance="localhost:8001", job="spicecart-api"}  0</pre></figure><p>Start it again with <code>docker start spicecart-staging-api-1</code>.</p><div class="tbl"><table><thead><tr><th>Error on the target</th><th>Usual cause</th></tr></thead><tbody><tr><td>connection refused</td><td>nothing listens: app stopped or wrong port</td></tr><tr><td>context deadline exceeded</td><td>no answer in time: firewall or slow app</td></tr><tr><td>HTTP status 404</td><td>wrong path: no /metrics</td></tr><tr><td>no route to host</td><td>wrong IP or machine off</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>static_configs: targets: [...]</code></td><td>a fixed list of targets</td></tr><tr><td><code>labels: { env: production }</code></td><td>add labels to a target group</td></tr><tr><td><code>scrape_timeout</code></td><td>give up after this (10 s)</td></tr><tr><td><code>metrics_path</code></td><td>the page path (/metrics)</td></tr><tr><td><code>curl -s HOST:PORT/metrics</code></td><td>check a target by hand</td></tr></tbody></table></div></section><section class="sec" id="d2-words"><h2>Words to know</h2><dl class="words"><div><dt>Instrumenting</dt><dd>adding code so an app counts and measures</dd></div><div><dt>Counter</dt><dd>a number that only goes up</dd></div><div><dt>Gauge</dt><dd>a number that goes up and down</dd></div><div><dt>Histogram</dt><dd>counts of observations in buckets</dd></div><div><dt>Job</dt><dd>a named group of targets</dd></div><div><dt>Instance</dt><dd>one target, host:port</dd></div></dl></section><section class="sec" id="d2-try"><h2>Try it yourself</h2><ol class="steps"><li>Add prometheus-client to requirements.txt and the metrics code to app.py. Set APP_VERSION 2.1.0.</li><li>Publish the API port on 127.0.0.1 in compose.yaml. Start production and staging.</li><li>Check <code>curl -s localhost:8000/metrics</code>. Open the shop a few times and find your requests.</li><li>Add the spicecart-api job, check with promtool, reload. Both targets UP.</li><li>Stop the staging API. Read the error on Target health and the value of up. Start it again.</li><li>Commit: "API 2.1.0: Prometheus metrics".</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Counters only go up.</li><li>Histograms for times.</li><li>Small, fixed label values.</li><li>Check, then reload.</li></ul></div><section class="sec" id="d2-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which type for "requests answered"?</span></summary><div><p>A counter.</p></div></details><details class="q"><summary><span>Which type for "memory used now"?</span></summary><div><p>A gauge.</p></div></details><details class="q"><summary><span>Which two labels does Prometheus add to every series?</span></summary><div><p>job and instance.</p></div></details></section><button class="donebtn" type="button" data-mark="2">Mark Day 2 as done</button><nav class="pager" aria-label="Days"><a href="#day-1"><small>Previous</small>Day 1: Why monitor; Prometheus</a><a class="nx" href="#day-3"><small>Next</small>Day 3: PromQL & recording rules</a></nav></div></section><section class="view" id="day-3" data-title="Monitoring Day 3: PromQL &amp; recording rules | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 3 of 8</p><h1>PromQL basics and recording rules</h1><p class="one">Ask Prometheus real questions about Spice Cart, and save the busy queries as recording rules.</p><ul class="toc"><li><a href="#day-3/m3-select" data-sec="m3-select">Select series</a></li><li><a href="#day-3/m3-rate" data-sec="m3-rate">Counters need rate(), then sum</a></li><li><a href="#day-3/m3-calc" data-sec="m3-calc">Ratios and percentiles</a></li><li><a href="#day-3/m3-rules" data-sec="m3-rules">Recording rules</a></li><li><a href="#day-3/d3-try" data-sec="d3-try">Try it yourself</a></li><li><a href="#day-3/d3-check" data-sec="d3-check">Quick check</a></li></ul></div><section class="sec" id="m3-select"><h2>Select series</h2><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="spicecart_http_requests_total{status=~&quot;4..&quot;}">Copy</button></div><pre>spicecart_http_requests_total{status=~"4.."}</pre></figure><figure class="out"><div class="oc">Result (from the class lab; your numbers will be different)</div><pre>spicecart_http_requests_total{env="production", …, path="unknown", status="404"}  440
+spicecart_http_requests_total{env="staging", …, path="unknown", status="404"}  15</pre></figure><div class="tbl"><table><thead><tr><th>Matcher</th><th>Means</th><th>Example</th></tr></thead><tbody><tr><td>=</td><td>equal</td><td>env="production"</td></tr><tr><td>!=</td><td>not equal</td><td>job!="prometheus"</td></tr><tr><td>=~</td><td>matches a regex</td><td>status=~"4.."</td></tr><tr><td>!~</td><td>does not match</td><td>path!~"/health|unknown"</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>A regex must match the whole value: <code>status=~"4"</code> matches nothing; <code>status=~"4.."</code> matches 400 to 499.</p></div><p>Add a window in [ ] and you get all samples in it (a range vector): <code>[1m]</code> gives 4 samples with 15-second scrapes.</p></section><section class="sec" id="m3-rate"><h2>Counters need rate(), then sum</h2><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="rate(spicecart_http_requests_total{env=&quot;production&quot;}[5m])">Copy</button></div><pre>rate(spicecart_http_requests_total{env="production"}[5m])</pre></figure><figure class="out"><div class="oc">Part of the result: requests per second, over 5 minutes</div><pre>{…, path="/api/products", status="200"}  0.519
+{…, path="/health", status="200"}  0.032
+{…, path="unknown", status="404"}  0.032</pre></figure><div class="tbl"><table><thead><tr><th>Function</th><th>Gives</th></tr></thead><tbody><tr><td>rate(x[5m])</td><td>average per second: the normal choice</td></tr><tr><td>increase(x[1h])</td><td>how many in the window</td></tr><tr><td>irate(x[5m])</td><td>from the last two samples only: too jumpy for alerts</td></tr></tbody></table></div><div class="nb careful"><p class="nbt">Careful</p><p>Make the window at least 4 times the scrape interval: [1m] or more; [5m] is a good default. Use rate() only on counters.</p></div><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="sum by (env) (rate(spicecart_http_requests_total[5m]))">Copy</button></div><pre>sum by (env) (rate(spicecart_http_requests_total[5m]))</pre></figure><figure class="out"><div class="oc">Result (from the class lab; your numbers will be different)</div><pre>{env="production"}  0.582
+{env="staging"}  0.102</pre></figure><div class="tbl"><table><thead><tr><th>Operator</th><th>Does</th></tr></thead><tbody><tr><td>sum, avg, min, max</td><td>add up, average, smallest, biggest</td></tr><tr><td>count</td><td>how many series</td></tr><tr><td>topk(3, …)</td><td>the 3 biggest</td></tr><tr><td>by (a) / without (a)</td><td>keep / drop a label</td></tr></tbody></table></div><div class="nb remember"><p class="nbt">Remember</p><p>Always rate first, then sum: <code>sum(rate(x[5m]))</code>.</p></div></section><section class="sec" id="m3-calc"><h2>Ratios and percentiles</h2><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="sum by (env) (rate(spicecart_http_requests_total{status=~&quot;4..&quot;}[5m]))
+/
+sum by (env) (rate(spicecart_http_requests_total[5m]))">Copy</button></div><pre>sum by (env) (rate(spicecart_http_requests_total{status=~"4.."}[5m]))
+/
+sum by (env) (rate(spicecart_http_requests_total[5m]))</pre></figure><figure class="out"><div class="oc">0.05 means 5% of requests got a 4xx answer</div><pre>{env="production"}  0.0542
+{env="staging"}  0.0345</pre></figure><p>An average hides slow requests. The 95th percentile (p95) means "95% of requests were faster than this":</p><figure class="sh"><div class="shc"><span>Prometheus › Query</span><button class="copy" type="button" data-copy="histogram_quantile(0.95,
+  sum by (le) (rate(spicecart_http_request_duration_seconds_bucket{env=&quot;production&quot;, path=&quot;/api/products&quot;}[5m])))">Copy</button></div><pre>histogram_quantile(0.95,
+  sum by (le) (rate(spicecart_http_request_duration_seconds_bucket{env="production", path="/api/products"}[5m])))</pre></figure><figure class="out"><div class="oc">95% of price lists took under about 10 ms</div><pre>{}  0.0097</pre></figure><div class="tbl"><table><thead><tr><th>Function</th><th>Answers</th></tr></thead><tbody><tr><td>avg_over_time(x[1h])</td><td>average of a gauge over an hour</td></tr><tr><td>predict_linear(x[6h], 86400)</td><td>where will it be in 24 hours?</td></tr><tr><td>absent(x)</td><td>1 when the series does not exist at all</td></tr><tr><td>x offset 1d</td><td>the same value one day ago</td></tr></tbody></table></div></section><section class="sec" id="m3-rules"><h2>Recording rules</h2><div class="nb real"><p class="nbt">In real jobs</p><p>The dashboard has ten graphs, each adding up a histogram every 30 seconds for everyone who opens it. It takes 8 seconds to load. A recording rule does the hard sum once and saves it.</p></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo mkdir -p /etc/prometheus/rules
+sudo vi /etc/prometheus/rules/recording.yml">Copy</button></div><pre>sudo mkdir -p /etc/prometheus/rules
+sudo vi /etc/prometheus/rules/recording.yml</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/rules/recording.yml</b></span><button class="copy" type="button" data-copy="groups:
+  - name: spicecart-recording
+    rules:
+      - record: job:spicecart_http_requests:rate5m
+        expr: sum by (job, env) (rate(spicecart_http_requests_total[5m]))
+
+      - record: job:spicecart_http_errors:ratio_rate5m
+        expr: |
+          sum by (job, env) (rate(spicecart_http_requests_total{status=~&quot;5..&quot;}[5m]))
+          /
+          sum by (job, env) (rate(spicecart_http_requests_total[5m]))
+
+      - record: job:spicecart_http_request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (job, env, le) (rate(spicecart_http_request_duration_seconds_bucket[5m])))">Copy</button></div><pre>groups:
+  - name: spicecart-recording
+    rules:
+      - record: job:spicecart_http_requests:rate5m
+        expr: sum by (job, env) (rate(spicecart_http_requests_total[5m]))
+
+      - record: job:spicecart_http_errors:ratio_rate5m
+        expr: |
+          sum by (job, env) (rate(spicecart_http_requests_total{status=~"5.."}[5m]))
+          /
+          sum by (job, env) (rate(spicecart_http_requests_total[5m]))
+
+      - record: job:spicecart_http_request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (job, env, le) (rate(spicecart_http_request_duration_seconds_bucket[5m])))</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml (top part)</b></span><button class="copy" type="button" data-copy="global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - &quot;rules/*.yml&quot;
+
+scrape_configs:
+  # ... the two jobs from Day 2, unchanged ...">Copy</button></div><pre>global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "rules/*.yml"
+
+scrape_configs:
+  # ... the two jobs from Day 2, unchanged ...</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check rules /etc/prometheus/rules/recording.yml
+promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus">Copy</button></div><pre>promtool check rules /etc/prometheus/rules/recording.yml
+promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus</pre></figure><figure class="out"><div class="oc">The output of promtool check rules is</div><pre>Checking /etc/prometheus/rules/recording.yml
+  SUCCESS: 3 rules found</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool query instant http://localhost:9090 &#x27;job:spicecart_http_request_duration_seconds:p95_5m&#x27;">Copy</button></div><pre>promtool query instant http://localhost:9090 'job:spicecart_http_request_duration_seconds:p95_5m'</pre></figure><figure class="out"><div class="oc">Query the new series from the terminal</div><pre>job:spicecart_http_request_duration_seconds:p95_5m{env="staging", job="spicecart-api"} =&gt; 0.00961111111111111 @[1792072851.286]
+job:spicecart_http_request_duration_seconds:p95_5m{env="production", job="spicecart-api"} =&gt; 0.009657894736842103 @[1792072851.286]</pre></figure><p>Names follow <code>level:metric:operations</code>, like <code>job:spicecart_http_requests:rate5m</code>.</p><div class="tbl"><table><thead><tr><th>Mistake</th><th>Do this</th></tr></thead><tbody><tr><td>graph the raw counter</td><td>rate(x[5m])</td></tr><tr><td>rate(sum(x)[5m])</td><td>sum(rate(x[5m]))</td></tr><tr><td>histogram_quantile without by (le)</td><td>sum by (le)</td></tr><tr><td>status="5.."</td><td>status=~"5.."</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>{label="v"} / =~ / !=</code></td><td>select series</td></tr><tr><td><code>rate(x[5m])</code></td><td>per second, for counters</td></tr><tr><td><code>sum by (env) (…)</code></td><td>add up, keep env</td></tr><tr><td><code>histogram_quantile(0.95, …)</code></td><td>p95</td></tr><tr><td><code>promtool check rules FILE</code></td><td>check a rule file</td></tr><tr><td><code>promtool query instant URL QUERY</code></td><td>a query from the terminal</td></tr></tbody></table></div></section><section class="sec" id="d3-words"><h2>Words to know</h2><dl class="words"><div><dt>Instant vector</dt><dd>the latest value of each series</dd></div><div><dt>Range vector</dt><dd>all samples in a window, like [5m]</dd></div><div><dt>rate()</dt><dd>average increase per second of a counter</dd></div><div><dt>Aggregation</dt><dd>combining series: sum, avg, max, count</dd></div><div><dt>Percentile</dt><dd>"95% were faster than X"</dd></div><div><dt>Recording rule</dt><dd>a query saved as a new series on a schedule</dd></div></dl></section><section class="sec" id="d3-try"><h2>Try it yourself</h2><ol class="steps"><li>How many requests per second does production get, all paths together?</li><li>Which path gets the most requests? Use sum by (path) and topk.</li><li>What part of production requests got a 404, in percent?</li><li>What are the p95 and p50 of /api/products in production?</li><li>Create rules/recording.yml, add rule_files, check and reload. Find the rules on Status › Rule health.</li><li>Break a rule on purpose, run promtool check rules, read the error, fix it.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>rate() for counters.</li><li>rate first, then sum.</li><li>Window ≥ 4 × scrape.</li><li>=~ for patterns.</li></ul></div><section class="sec" id="d3-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Why rate() and not the raw counter?</span></summary><div><p>The raw value only climbs; rate gives the speed.</p></div></details><details class="q"><summary><span>Which is right: sum(rate(x[5m])) or rate(sum(x)[5m])?</span></summary><div><p>sum(rate(x[5m])).</p></div></details><details class="q"><summary><span>What must you keep in sum before histogram_quantile?</span></summary><div><p>The le label: sum by (le).</p></div></details></section><button class="donebtn" type="button" data-mark="3">Mark Day 3 as done</button><nav class="pager" aria-label="Days"><a href="#day-2"><small>Previous</small>Day 2: Scrape configs & targets</a><a class="nx" href="#day-4"><small>Next</small>Day 4: Exporters</a></nav></div></section><section class="view" id="day-4" data-title="Monitoring Day 4: Exporters | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 4 of 8</p><h1>Exporters: node_exporter and blackbox_exporter</h1><p class="one">Watch every VM with node_exporter, keep the target list in a file, and test the shop pages from outside with blackbox_exporter.</p><ul class="toc"><li><a href="#day-4/m4-what" data-sec="m4-what">Exporters</a></li><li><a href="#day-4/m4-node" data-sec="m4-node">node_exporter on every VM</a></li><li><a href="#day-4/m4-promql" data-sec="m4-promql">PromQL for machines</a></li><li><a href="#day-4/m4-bb" data-sec="m4-bb">blackbox_exporter: test from outside</a></li><li><a href="#day-4/d4-try" data-sec="d4-try">Try it yourself</a></li><li><a href="#day-4/d4-check" data-sec="d4-check">Quick check</a></li></ul></div><section class="sec" id="m4-what"><h2>Exporters</h2><p>Linux and PostgreSQL have no /metrics page. An <b>exporter</b> reads their numbers and shows them in the Prometheus format.</p><div class="tbl"><table><thead><tr><th>Exporter</th><th>Watches</th><th>Port</th></tr></thead><tbody><tr><td>node_exporter</td><td>Linux machines: CPU, memory, disk, network</td><td>9100</td></tr><tr><td>blackbox_exporter</td><td>endpoints from outside: HTTP, TCP, ICMP</td><td>9115</td></tr><tr><td>postgres_exporter</td><td>PostgreSQL</td><td>9187</td></tr><tr><td>kube-state-metrics</td><td>Kubernetes objects</td><td>in its Pod</td></tr></tbody></table></div></section><section class="sec" id="m4-node"><h2>node_exporter on every VM</h2><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo useradd --system --no-create-home --shell /sbin/nologin node_exporter
+cd /tmp
+curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.12.1/node_exporter-1.12.1.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.12.1/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf node_exporter-1.12.1.linux-amd64.tar.gz
+sudo cp node_exporter-1.12.1.linux-amd64/node_exporter /usr/local/bin/
+node_exporter --version">Copy</button></div><pre>sudo useradd --system --no-create-home --shell /sbin/nologin node_exporter
+cd /tmp
+curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.12.1/node_exporter-1.12.1.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/node_exporter/releases/download/v1.12.1/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf node_exporter-1.12.1.linux-amd64.tar.gz
+sudo cp node_exporter-1.12.1.linux-amd64/node_exporter /usr/local/bin/
+node_exporter --version</pre></figure><figure class="out"><div class="oc">The checksum line</div><pre>node_exporter-1.12.1.linux-amd64.tar.gz: OK</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/systemd/system/node_exporter.service</b></span><button class="copy" type="button" data-copy="[Unit]
+Description=Prometheus node_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+ExecStart=/usr/local/bin/node_exporter
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target">Copy</button></div><pre>[Unit]
+Description=Prometheus node_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+ExecStart=/usr/local/bin/node_exporter
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo systemctl daemon-reload
+sudo systemctl enable --now node_exporter
+journalctl -u node_exporter --no-pager | grep -E &quot;Starting|Listening|TLS&quot;">Copy</button></div><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now node_exporter
+journalctl -u node_exporter --no-pager | grep -E "Starting|Listening|TLS"</pre></figure><figure class="out"><div class="oc">The first log line</div><pre>Oct 15 18:20:55 docker1 node_exporter[3118]: time=2026-10-15T18:20:55.879+05:30 level=INFO source=node_exporter.go:217 msg="Starting node_exporter" version="(version=1.12.1, branch=HEAD, revision=6044da783597cc3b57aef7580ddcdcff58a4ee99)"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="curl -s localhost:9100/metrics | grep -vc &quot;^#&quot;
+curl -s localhost:9100/metrics | grep -E &quot;^node_(memory_Mem(Total|Available)_bytes|load1 |filesystem_size_bytes.*mountpoint=\&quot;/\&quot;|cpu_seconds_total.*cpu=\&quot;0\&quot;)&quot;">Copy</button></div><pre>curl -s localhost:9100/metrics | grep -vc "^#"
+curl -s localhost:9100/metrics | grep -E "^node_(memory_Mem(Total|Available)_bytes|load1 |filesystem_size_bytes.*mountpoint=\"/\"|cpu_seconds_total.*cpu=\"0\")"</pre></figure><figure class="out"><div class="oc">About 410 samples for one small VM, and a few of them</div><pre>410
+node_cpu_seconds_total{cpu="0",mode="idle"} 19175.48
+node_cpu_seconds_total{cpu="0",mode="iowait"} 87.83
+node_cpu_seconds_total{cpu="0",mode="irq"} 43.91
+node_cpu_seconds_total{cpu="0",mode="nice"} 0
+node_cpu_seconds_total{cpu="0",mode="softirq"} 65.87
+node_cpu_seconds_total{cpu="0",mode="steal"} 21.95
+node_cpu_seconds_total{cpu="0",mode="system"} 701.38
+node_cpu_seconds_total{cpu="0",mode="user"} 1430.65
+node_filesystem_size_bytes{device="/dev/mapper/almalinux-root",device_error="",fstype="xfs",mountpoint="/"} 1.818230784e+10
+node_load1 0.22
+node_memory_MemAvailable_bytes 1.899008e+09
+node_memory_MemTotal_bytes 3.95413504e+09</pre></figure><p>Do the same on control-plane, worker1 and worker2, or let Ansible do it on all three. Put a copy of the unit file above next to the playbook, as ~/ansible/node_exporter.service:</p><figure class="sh file"><div class="shc"><span>File: <b>~/ansible/node_exporter.yml</b></span><button class="copy" type="button" data-copy="- name: Install node_exporter
+  hosts: k8s
+  become: true
+  vars:
+    version: &quot;1.12.1&quot;
+  tasks:
+    - name: Create the node_exporter user
+      ansible.builtin.user:
+        name: node_exporter
+        system: true
+        create_home: false
+        shell: /sbin/nologin
+
+    - name: Download and unpack node_exporter
+      ansible.builtin.unarchive:
+        src: &quot;https://github.com/prometheus/node_exporter/releases/download/v{{ version }}/node_exporter-{{ version }}.linux-amd64.tar.gz&quot;
+        dest: /tmp
+        remote_src: true
+
+    - name: Copy the program to /usr/local/bin
+      ansible.builtin.copy:
+        src: &quot;/tmp/node_exporter-{{ version }}.linux-amd64/node_exporter&quot;
+        dest: /usr/local/bin/node_exporter
+        remote_src: true
+        mode: &quot;0755&quot;
+
+    - name: Copy the systemd unit
+      ansible.builtin.copy:
+        src: node_exporter.service
+        dest: /etc/systemd/system/node_exporter.service
+
+    - name: Start node_exporter now and at boot
+      ansible.builtin.systemd_service:
+        name: node_exporter
+        state: started
+        enabled: true
+        daemon_reload: true">Copy</button></div><pre>- name: Install node_exporter
+  hosts: k8s
+  become: true
+  vars:
+    version: "1.12.1"
+  tasks:
+    - name: Create the node_exporter user
+      ansible.builtin.user:
+        name: node_exporter
+        system: true
+        create_home: false
+        shell: /sbin/nologin
+
+    - name: Download and unpack node_exporter
+      ansible.builtin.unarchive:
+        src: "https://github.com/prometheus/node_exporter/releases/download/v{{ version }}/node_exporter-{{ version }}.linux-amd64.tar.gz"
+        dest: /tmp
+        remote_src: true
+
+    - name: Copy the program to /usr/local/bin
+      ansible.builtin.copy:
+        src: "/tmp/node_exporter-{{ version }}.linux-amd64/node_exporter"
+        dest: /usr/local/bin/node_exporter
+        remote_src: true
+        mode: "0755"
+
+    - name: Copy the systemd unit
+      ansible.builtin.copy:
+        src: node_exporter.service
+        dest: /etc/systemd/system/node_exporter.service
+
+    - name: Start node_exporter now and at boot
+      ansible.builtin.systemd_service:
+        name: node_exporter
+        state: started
+        enabled: true
+        daemon_reload: true</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1, in ~/ansible</span><button class="copy" type="button" data-copy="ansible-playbook -i inventory.ini node_exporter.yml">Copy</button></div><pre>ansible-playbook -i inventory.ini node_exporter.yml</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="for ip in 20 21 22; do curl -s -o /dev/null -w &quot;192.168.56.$ip %{http_code}\n&quot; http://192.168.56.$ip:9100/metrics; done">Copy</button></div><pre>for ip in 20 21 22; do curl -s -o /dev/null -w "192.168.56.$ip %{http_code}\n" http://192.168.56.$ip:9100/metrics; done</pre></figure><figure class="out"><div class="oc">Prometheus can reach all three</div><pre>192.168.56.20 200
+192.168.56.21 200
+192.168.56.22 200</pre></figure><p>With <code>file_sd_configs</code>, the target list lives in its own file, and Prometheus re-reads it when it changes, with no reload:</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo mkdir -p /etc/prometheus/targets
+sudo vi /etc/prometheus/targets/nodes.yml">Copy</button></div><pre>sudo mkdir -p /etc/prometheus/targets
+sudo vi /etc/prometheus/targets/nodes.yml</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/targets/nodes.yml</b></span><button class="copy" type="button" data-copy="- targets: [&quot;192.168.56.10:9100&quot;]
+  labels:
+    role: &quot;docker&quot;
+- targets: [&quot;192.168.56.20:9100&quot;, &quot;192.168.56.21:9100&quot;, &quot;192.168.56.22:9100&quot;]
+  labels:
+    role: &quot;kubernetes&quot;">Copy</button></div><pre>- targets: ["192.168.56.10:9100"]
+  labels:
+    role: "docker"
+- targets: ["192.168.56.20:9100", "192.168.56.21:9100", "192.168.56.22:9100"]
+  labels:
+    role: "kubernetes"</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml (add under scrape_configs)</b></span><button class="copy" type="button" data-copy="  - job_name: &quot;node&quot;
+    file_sd_configs:
+      - files: [&quot;targets/nodes.yml&quot;]">Copy</button></div><pre>  - job_name: "node"
+    file_sd_configs:
+      - files: ["targets/nodes.yml"]</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus">Copy</button></div><pre>promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus</pre></figure><p>After the reload, Status › Target health shows the node pool with four VMs.</p></section><section class="sec" id="m4-promql"><h2>PromQL for machines</h2><div class="tbl"><table><thead><tr><th>Question</th><th>PromQL</th></tr></thead><tbody><tr><td>CPU busy %</td><td>100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])))</td></tr><tr><td>memory used %</td><td>100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)</td></tr><tr><td>disk used on / %</td><td>100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})</td></tr><tr><td>load</td><td>node_load1 (compare with the number of CPUs)</td></tr><tr><td>hours since boot</td><td>(time() - node_boot_time_seconds) / 3600</td></tr></tbody></table></div><div class="nb note"><p class="nbt">Note</p><p>Use MemAvailable, not MemFree: Linux fills spare memory with disk cache, so MemFree looks small. MemAvailable also counts the cache Linux can give back to apps.</p></div><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/rules/recording.yml (add at the end)</b></span><button class="copy" type="button" data-copy="  - name: node-recording
+    rules:
+      - record: instance:node_cpu_utilisation:rate5m
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode=&quot;idle&quot;}[5m]))
+
+      - record: instance:node_memory_utilisation:ratio
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes">Copy</button></div><pre>  - name: node-recording
+    rules:
+      - record: instance:node_cpu_utilisation:rate5m
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))
+
+      - record: instance:node_memory_utilisation:ratio
+        expr: 1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes</pre></figure></section><section class="sec" id="m4-bb"><h2>blackbox_exporter: test from outside</h2><div class="nb real"><p class="nbt">In real jobs</p><p>One evening every metric looked fine, but customers saw an error page: a wrong NGINX config. The API never saw those requests. A test from outside, like a customer, would have caught it.</p></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo useradd --system --no-create-home --shell /sbin/nologin blackbox_exporter
+cd /tmp
+curl -LO https://github.com/prometheus/blackbox_exporter/releases/download/v0.29.0/blackbox_exporter-0.29.0.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/blackbox_exporter/releases/download/v0.29.0/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf blackbox_exporter-0.29.0.linux-amd64.tar.gz
+sudo cp blackbox_exporter-0.29.0.linux-amd64/blackbox_exporter /usr/local/bin/
+sudo mkdir -p /etc/blackbox_exporter
+sudo cp blackbox_exporter-0.29.0.linux-amd64/blackbox.yml /etc/blackbox_exporter/">Copy</button></div><pre>sudo useradd --system --no-create-home --shell /sbin/nologin blackbox_exporter
+cd /tmp
+curl -LO https://github.com/prometheus/blackbox_exporter/releases/download/v0.29.0/blackbox_exporter-0.29.0.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/blackbox_exporter/releases/download/v0.29.0/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf blackbox_exporter-0.29.0.linux-amd64.tar.gz
+sudo cp blackbox_exporter-0.29.0.linux-amd64/blackbox_exporter /usr/local/bin/
+sudo mkdir -p /etc/blackbox_exporter
+sudo cp blackbox_exporter-0.29.0.linux-amd64/blackbox.yml /etc/blackbox_exporter/</pre></figure><figure class="out"><div class="oc">The checksum line of the output is</div><pre>blackbox_exporter-0.29.0.linux-amd64.tar.gz: OK</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/blackbox_exporter/blackbox.yml (top)</b></span><button class="copy" type="button" data-copy="modules:
+  http_2xx:
+    prober: http
+    http:
+      preferred_ip_protocol: &quot;ip4&quot;
+  http_post_2xx:
+    prober: http
+    http:
+      method: POST">Copy</button></div><pre>modules:
+  http_2xx:
+    prober: http
+    http:
+      preferred_ip_protocol: "ip4"
+  http_post_2xx:
+    prober: http
+    http:
+      method: POST</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/systemd/system/blackbox_exporter.service</b></span><button class="copy" type="button" data-copy="[Unit]
+Description=Prometheus blackbox_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=blackbox_exporter
+Group=blackbox_exporter
+ExecStart=/usr/local/bin/blackbox_exporter --config.file=/etc/blackbox_exporter/blackbox.yml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target">Copy</button></div><pre>[Unit]
+Description=Prometheus blackbox_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=blackbox_exporter
+Group=blackbox_exporter
+ExecStart=/usr/local/bin/blackbox_exporter --config.file=/etc/blackbox_exporter/blackbox.yml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo systemctl daemon-reload
+sudo systemctl enable --now blackbox_exporter">Copy</button></div><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now blackbox_exporter</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="curl -s &quot;localhost:9115/probe?target=http://192.168.56.10:8080&amp;module=http_2xx&quot; | grep -v &quot;^#&quot;">Copy</button></div><pre>curl -s "localhost:9115/probe?target=http://192.168.56.10:8080&amp;module=http_2xx" | grep -v "^#"</pre></figure><figure class="out"><div class="oc">The main lines: probe_success 1 means the test passed</div><pre>probe_duration_seconds 0.00127566
+probe_http_status_code 200
+probe_success 1</pre></figure><figure class="fig"><svg viewBox="0 0 720 140" role="img" aria-label="For blackbox, Prometheus asks the exporter to test each site, and relabeling builds that request" class="dg"><defs><marker id="sa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="20" y="60" width="200" height="56" rx="8"/><text x="120.0" y="84.5" class="t n" text-anchor="middle">target in the list</text><text x="120.0" y="101.5" class="t s" text-anchor="middle">http://192.168.56.10:8080</text></g><g class="bx solid"><rect x="270" y="60" width="180" height="56" rx="8"/><text x="360.0" y="84.5" class="t n" text-anchor="middle">Prometheus asks</text><text x="360.0" y="101.5" class="t s" text-anchor="middle">the exporter: /probe</text></g><g class="bx b2"><rect x="500" y="60" width="200" height="56" rx="8"/><text x="600.0" y="84.5" class="t n" text-anchor="middle">blackbox_exporter</text><text x="600.0" y="101.5" class="t s" text-anchor="middle">tests like a customer</text></g><line x1="220" y1="88" x2="268" y2="88" marker-end="url(#sa4)" class="ar "/><line x1="450" y1="88" x2="498" y2="88" marker-end="url(#sa4)" class="ar "/></svg></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml (add under scrape_configs)</b></span><button class="copy" type="button" data-copy="  - job_name: &quot;blackbox-http&quot;
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: [&quot;http://192.168.56.10:8080&quot;]
+        labels:
+          env: &quot;production&quot;
+      - targets: [&quot;http://192.168.56.10:8081&quot;]
+        labels:
+          env: &quot;staging&quot;
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: localhost:9115">Copy</button></div><pre>  - job_name: "blackbox-http"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://192.168.56.10:8080"]
+        labels:
+          env: "production"
+      - targets: ["http://192.168.56.10:8081"]
+        labels:
+          env: "staging"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: localhost:9115</pre></figure><div class="tbl"><table><thead><tr><th>Relabel rule</th><th>Does</th></tr></thead><tbody><tr><td>1</td><td>copies the site address into __param_target, which becomes ?target=… in the URL</td></tr><tr><td>2</td><td>copies it into instance, so results show the site</td></tr><tr><td>3</td><td>sends the scrape to the exporter, localhost:9115</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus">Copy</button></div><pre>promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus</pre></figure><figure class="out"><div class="oc">The output of promtool (on Day 4 there is one rule file)</div><pre>Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/recording.yml
+  SUCCESS: 5 rules found</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>For this job, up only says the exporter answered. <code>probe_success</code> says whether the site works. Alert on <code>probe_success == 0</code>.</p></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>curl -s HOST:9100/metrics</code></td><td>a node_exporter page</td></tr><tr><td><code>file_sd_configs: files: [...]</code></td><td>targets from a file</td></tr><tr><td><code>curl "localhost:9115/probe?target=URL&amp;module=http_2xx"</code></td><td>one probe by hand</td></tr><tr><td><code>probe_success</code></td><td>1 = the test passed</td></tr></tbody></table></div></section><section class="sec" id="d4-words"><h2>Words to know</h2><dl class="words"><div><dt>Exporter</dt><dd>shows another program's numbers in the Prometheus format</dd></div><div><dt>node_exporter</dt><dd>metrics about a Linux machine</dd></div><div><dt>file_sd_configs</dt><dd>targets from a file Prometheus watches</dd></div><div><dt>blackbox_exporter</dt><dd>tests endpoints from outside</dd></div><div><dt>Module (blackbox)</dt><dd>one kind of test, like http_2xx</dd></div><div><dt>Relabeling</dt><dd>changing labels before a scrape</dd></div></dl></section><section class="sec" id="d4-try"><h2>Try it yourself</h2><ol class="steps"><li>Install node_exporter on docker1 and count its samples.</li><li>Install it on the three Kubernetes VMs (by hand or with the playbook) and test them with the loop.</li><li>Create targets/nodes.yml and the node job: 4 targets UP. Add a fifth line with a wrong IP and watch it appear as DOWN.</li><li>Run the CPU, memory, disk and load queries. Which VM is the busiest?</li><li>Install blackbox_exporter, run one probe with curl, add the blackbox-http job.</li><li>Stop the staging web container. Which is 0: up or probe_success? Start it again.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>node_exporter :9100 on every VM.</li><li>file_sd: no reload needed.</li><li>MemAvailable, not MemFree.</li><li>probe_success for sites.</li></ul></div><section class="sec" id="d4-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Which exporter tests the shop from outside?</span></summary><div><p>blackbox_exporter.</p></div></details><details class="q"><summary><span>Why MemAvailable?</span></summary><div><p>It counts the cache Linux gives back; MemFree does not.</p></div></details><details class="q"><summary><span>For the blackbox job, what does up = 1 tell you?</span></summary><div><p>Only that the exporter answered; look at probe_success.</p></div></details></section><button class="donebtn" type="button" data-mark="4">Mark Day 4 as done</button><nav class="pager" aria-label="Days"><a href="#day-3"><small>Previous</small>Day 3: PromQL & recording rules</a><a class="nx" href="#day-5"><small>Next</small>Day 5: Alerting</a></nav></div></section><section class="view" id="day-5" data-title="Monitoring Day 5: Alerting | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 5 of 8</p><h1>Alerting: alert rules and Alertmanager</h1><p class="one">Write alert rules and test them, then let Alertmanager group them and send the right e-mail to the right person.</p><ul class="toc"><li><a href="#day-5/m5-how" data-sec="m5-how">How alerting works</a></li><li><a href="#day-5/m5-rules" data-sec="m5-rules">Alert rules, checked and tested</a></li><li><a href="#day-5/m5-am" data-sec="m5-am">Alertmanager and the e-mails</a></li><li><a href="#day-5/m5-good" data-sec="m5-good">Silences and good alerts</a></li><li><a href="#day-5/d5-try" data-sec="d5-try">Try it yourself</a></li><li><a href="#day-5/d5-check" data-sec="d5-check">Quick check</a></li></ul></div><section class="sec" id="m5-how"><h2>How alerting works</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart set an alert on "CPU above 70%". It woke the team four nights a week, always for a harmless backup. Soon nobody read the alerts and they missed the real one.</p></div><figure class="fig"><svg viewBox="0 0 720 178" role="img" aria-label="A rule is true, waits for: in pending, then fires; Alertmanager decides who gets the e-mail" class="dg"><defs><marker id="sa5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="20" y="60" width="150" height="56" rx="8"/><text x="95.0" y="84.5" class="t n" text-anchor="middle">alert rule</text><text x="95.0" y="101.5" class="t s" text-anchor="middle">expr + for:</text></g><g class="bx b0"><rect x="215" y="10" width="120" height="44" rx="8"/><text x="275.0" y="37.0" class="t n" text-anchor="middle">inactive</text></g><g class="bx b3"><rect x="215" y="66" width="120" height="44" rx="8"/><text x="275.0" y="93.0" class="t n" text-anchor="middle">pending</text></g><g class="bx bad"><rect x="215" y="122" width="120" height="44" rx="8"/><text x="275.0" y="149.0" class="t n" text-anchor="middle">firing</text></g><g class="bx solid"><rect x="370" y="66" width="200" height="56" rx="8"/><text x="470.0" y="90.5" class="t n" text-anchor="middle">Alertmanager</text><text x="470.0" y="107.5" class="t s" text-anchor="middle">group, route, inhibit, silence</text></g><g class="bx b2"><rect x="600" y="40" width="110" height="44" rx="8"/><text x="655.0" y="67.0" class="t n" text-anchor="middle">oncall e-mail</text></g><g class="bx b2"><rect x="600" y="104" width="110" height="44" rx="8"/><text x="655.0" y="131.0" class="t n" text-anchor="middle">team e-mail</text></g><line x1="170" y1="88" x2="213" y2="88" marker-end="url(#sa5)" class="ar "/><line x1="275" y1="110" x2="275" y2="120" marker-end="url(#sa5)" class="ar "/><line x1="335" y1="144" x2="368" y2="104" marker-end="url(#sa5)" class="ar "/><line x1="570" y1="86" x2="598" y2="62" marker-end="url(#sa5)" class="ar "/><line x1="570" y1="102" x2="598" y2="126" marker-end="url(#sa5)" class="ar "/></svg></figure></section><section class="sec" id="m5-rules"><h2>Alert rules, checked and tested</h2><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/rules/alerts.yml</b></span><button class="copy" type="button" data-copy="groups:
+  - name: availability
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;{{ $labels.instance }} is down&quot;
+          description: &quot;Prometheus could not scrape {{ $labels.instance }} (job {{ $labels.job }}) for more than 1 minute.&quot;
+
+      - alert: SiteDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;{{ $labels.instance }} is not answering&quot;
+          description: &quot;The blackbox probe to {{ $labels.instance }} has failed for more than 1 minute.&quot;
+
+  - name: spicecart
+    rules:
+      - alert: SpiceCartHighErrorRate
+        expr: job:spicecart_http_errors:ratio_rate5m &gt; 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;Spice Cart {{ $labels.env }}: {{ $value | humanizePercentage }} of requests fail&quot;
+          description: &quot;More than 5% of API requests answered with a 5xx error for 2 minutes.&quot;
+
+  - name: hosts
+    rules:
+      - alert: HostHighCpu
+        expr: instance:node_cpu_utilisation:rate5m &gt; 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: &quot;{{ $labels.instance }}: CPU {{ $value | humanizePercentage }} busy&quot;
+          description: &quot;CPU has been more than 80% busy for 5 minutes.&quot;
+
+      - alert: HostDiskAlmostFull
+        expr: node_filesystem_avail_bytes{fstype!=&quot;tmpfs&quot;} / node_filesystem_size_bytes{fstype!=&quot;tmpfs&quot;} &lt; 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: &quot;{{ $labels.instance }}: disk {{ $labels.mountpoint }} has only {{ $value | humanizePercentage }} free&quot;
+          description: &quot;Less than 15% free space left. Clean up or grow the disk.&quot;">Copy</button></div><pre>groups:
+  - name: availability
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} is down"
+          description: "Prometheus could not scrape {{ $labels.instance }} (job {{ $labels.job }}) for more than 1 minute."
+
+      - alert: SiteDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} is not answering"
+          description: "The blackbox probe to {{ $labels.instance }} has failed for more than 1 minute."
+
+  - name: spicecart
+    rules:
+      - alert: SpiceCartHighErrorRate
+        expr: job:spicecart_http_errors:ratio_rate5m &gt; 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Spice Cart {{ $labels.env }}: {{ $value | humanizePercentage }} of requests fail"
+          description: "More than 5% of API requests answered with a 5xx error for 2 minutes."
+
+  - name: hosts
+    rules:
+      - alert: HostHighCpu
+        expr: instance:node_cpu_utilisation:rate5m &gt; 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: CPU {{ $value | humanizePercentage }} busy"
+          description: "CPU has been more than 80% busy for 5 minutes."
+
+      - alert: HostDiskAlmostFull
+        expr: node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"} &lt; 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: disk {{ $labels.mountpoint }} has only {{ $value | humanizePercentage }} free"
+          description: "Less than 15% free space left. Clean up or grow the disk."</pre></figure><div class="tbl"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>alert:</td><td>the name (the alertname label)</td></tr><tr><td>expr:</td><td>PromQL: every series it returns is one alert</td></tr><tr><td>for:</td><td>stay true this long before firing</td></tr><tr><td>labels: severity</td><td>used to route the alert</td></tr><tr><td>annotations:</td><td>text for people: summary, description</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check rules /etc/prometheus/rules/alerts.yml">Copy</button></div><pre>promtool check rules /etc/prometheus/rules/alerts.yml</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>Checking /etc/prometheus/rules/alerts.yml
+  SUCCESS: 5 rules found</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/tests/alerts_test.yml</b></span><button class="copy" type="button" data-copy="rule_files:
+  - ../rules/alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: &#x27;up{job=&quot;node&quot;, instance=&quot;192.168.56.22:9100&quot;}&#x27;
+        values: &#x27;1 1 0 0 0 0&#x27;
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: InstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: node
+              instance: 192.168.56.22:9100
+            exp_annotations:
+              summary: &quot;192.168.56.22:9100 is down&quot;
+              description: &quot;Prometheus could not scrape 192.168.56.22:9100 (job node) for more than 1 minute.&quot;">Copy</button></div><pre>rule_files:
+  - ../rules/alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node", instance="192.168.56.22:9100"}'
+        values: '1 1 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: InstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: node
+              instance: 192.168.56.22:9100
+            exp_annotations:
+              summary: "192.168.56.22:9100 is down"
+              description: "Prometheus could not scrape 192.168.56.22:9100 (job node) for more than 1 minute."</pre></figure><p>Put tests like this in Git next to the rules, and run them in your CI pipeline.</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo mkdir -p /etc/prometheus/tests
+sudo vi /etc/prometheus/tests/alerts_test.yml
+promtool test rules /etc/prometheus/tests/alerts_test.yml">Copy</button></div><pre>sudo mkdir -p /etc/prometheus/tests
+sudo vi /etc/prometheus/tests/alerts_test.yml
+promtool test rules /etc/prometheus/tests/alerts_test.yml</pre></figure><figure class="out"><div class="oc">The test passed: the alert fires exactly when expected</div><pre>  SUCCESS</pre></figure><p>Reload Prometheus (<code>sudo systemctl reload prometheus</code>) and open Alerts: all five rules are green (inactive). Now stop node_exporter on worker2 and watch: first <b>pending</b> (true, waiting for <code>for: 1m</code>), then <b>firing</b>.</p><figure class="sh"><div class="shc"><span>Terminal: worker2</span><button class="copy" type="button" data-copy="sudo systemctl stop node_exporter">Copy</button></div><pre>sudo systemctl stop node_exporter</pre></figure></section><section class="sec" id="m5-am"><h2>Alertmanager and the e-mails</h2><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo useradd --system --no-create-home --shell /sbin/nologin alertmanager
+cd /tmp
+curl -LO https://github.com/prometheus/alertmanager/releases/download/v0.34.1/alertmanager-0.34.1.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/alertmanager/releases/download/v0.34.1/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf alertmanager-0.34.1.linux-amd64.tar.gz
+sudo cp alertmanager-0.34.1.linux-amd64/{alertmanager,amtool} /usr/local/bin/
+sudo mkdir -p /etc/alertmanager /var/lib/alertmanager
+sudo chown alertmanager:alertmanager /var/lib/alertmanager
+alertmanager --version | head -n 1">Copy</button></div><pre>sudo useradd --system --no-create-home --shell /sbin/nologin alertmanager
+cd /tmp
+curl -LO https://github.com/prometheus/alertmanager/releases/download/v0.34.1/alertmanager-0.34.1.linux-amd64.tar.gz
+curl -LO https://github.com/prometheus/alertmanager/releases/download/v0.34.1/sha256sums.txt
+sha256sum --check --ignore-missing sha256sums.txt
+tar xzf alertmanager-0.34.1.linux-amd64.tar.gz
+sudo cp alertmanager-0.34.1.linux-amd64/{alertmanager,amtool} /usr/local/bin/
+sudo mkdir -p /etc/alertmanager /var/lib/alertmanager
+sudo chown alertmanager:alertmanager /var/lib/alertmanager
+alertmanager --version | head -n 1</pre></figure><figure class="out"><div class="oc">The checksum line</div><pre>alertmanager-0.34.1.linux-amd64.tar.gz: OK</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/systemd/system/alertmanager.service</b></span><button class="copy" type="button" data-copy="[Unit]
+Description=Prometheus Alertmanager
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=alertmanager
+Group=alertmanager
+ExecStart=/usr/local/bin/alertmanager \
+  --config.file=/etc/alertmanager/alertmanager.yml \
+  --storage.path=/var/lib/alertmanager \
+  --cluster.listen-address=
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target">Copy</button></div><pre>[Unit]
+Description=Prometheus Alertmanager
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=alertmanager
+Group=alertmanager
+ExecStart=/usr/local/bin/alertmanager \
+  --config.file=/etc/alertmanager/alertmanager.yml \
+  --storage.path=/var/lib/alertmanager \
+  --cluster.listen-address=
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></figure><p>Gmail needs an <b>app password</b>: open myaccount.google.com/apppasswords (2-Step Verification must be on), make one called alertmanager and copy the 16 letters.</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="echo &quot;abcd efgh ijkl mnop&quot; | sudo tee /etc/alertmanager/gmail-app-password &gt; /dev/null
+sudo chown root:alertmanager /etc/alertmanager/gmail-app-password
+sudo chmod 640 /etc/alertmanager/gmail-app-password">Copy</button></div><pre>echo "abcd efgh ijkl mnop" | sudo tee /etc/alertmanager/gmail-app-password &gt; /dev/null
+sudo chown root:alertmanager /etc/alertmanager/gmail-app-password
+sudo chmod 640 /etc/alertmanager/gmail-app-password</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>The app password opens your whole Gmail. Keep it only in that file, never in Git, and delete it when the course ends.</p></div><figure class="sh file"><div class="shc"><span>File: <b>/etc/alertmanager/alertmanager.yml</b></span><button class="copy" type="button" data-copy="global:
+  smtp_smarthost: &quot;smtp.gmail.com:587&quot;
+  smtp_from: &quot;yourname@gmail.com&quot;
+  smtp_auth_username: &quot;yourname@gmail.com&quot;
+  smtp_auth_password_file: &quot;/etc/alertmanager/gmail-app-password&quot;
+  smtp_require_tls: true
+
+route:
+  receiver: team-email
+  group_by: [&quot;alertname&quot;, &quot;env&quot;]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity = &quot;critical&quot;
+      receiver: oncall-email
+      repeat_interval: 1h
+
+receivers:
+  - name: team-email
+    email_configs:
+      - to: &quot;yourname+team@gmail.com&quot;
+        send_resolved: true
+
+  - name: oncall-email
+    email_configs:
+      - to: &quot;yourname+oncall@gmail.com&quot;
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers:
+      - alertname = &quot;SiteDown&quot;
+    target_matchers:
+      - alertname = &quot;SpiceCartHighErrorRate&quot;
+    equal: [&quot;env&quot;]">Copy</button></div><pre>global:
+  smtp_smarthost: "smtp.gmail.com:587"
+  smtp_from: "yourname@gmail.com"
+  smtp_auth_username: "yourname@gmail.com"
+  smtp_auth_password_file: "/etc/alertmanager/gmail-app-password"
+  smtp_require_tls: true
+
+route:
+  receiver: team-email
+  group_by: ["alertname", "env"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity = "critical"
+      receiver: oncall-email
+      repeat_interval: 1h
+
+receivers:
+  - name: team-email
+    email_configs:
+      - to: "yourname+team@gmail.com"
+        send_resolved: true
+
+  - name: oncall-email
+    email_configs:
+      - to: "yourname+oncall@gmail.com"
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers:
+      - alertname = "SiteDown"
+    target_matchers:
+      - alertname = "SpiceCartHighErrorRate"
+    equal: ["env"]</pre></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>route: group_by</td><td>alerts with the same alertname and env go in one message</td></tr><tr><td>routes: matchers</td><td>the first match wins: critical → oncall-email</td></tr><tr><td>receivers:</td><td>who gets it, and how</td></tr><tr><td>inhibit_rules:</td><td>if the site is down, do not also send "high error rate"</td></tr></tbody></table></div><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="amtool check-config /etc/alertmanager/alertmanager.yml">Copy</button></div><pre>amtool check-config /etc/alertmanager/alertmanager.yml</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 1 inhibit rules
+ - 2 receivers
+ - 0 templates</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="amtool config routes --config.file=/etc/alertmanager/alertmanager.yml">Copy</button></div><pre>amtool config routes --config.file=/etc/alertmanager/alertmanager.yml</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>Routing tree:
+.
+└── default-route  receiver: team-email
+    └── {severity="critical"}  receiver: oncall-email</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="amtool config routes test --config.file=/etc/alertmanager/alertmanager.yml severity=critical alertname=InstanceDown
+amtool config routes test --config.file=/etc/alertmanager/alertmanager.yml severity=warning alertname=HostHighCpu">Copy</button></div><pre>amtool config routes test --config.file=/etc/alertmanager/alertmanager.yml severity=critical alertname=InstanceDown
+amtool config routes test --config.file=/etc/alertmanager/alertmanager.yml severity=warning alertname=HostHighCpu</pre></figure><figure class="out"><div class="oc">Where would an alert go?</div><pre>oncall-email
+team-email</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo systemctl daemon-reload
+sudo systemctl enable --now alertmanager
+sudo firewall-cmd --permanent --add-port=9093/tcp
+sudo firewall-cmd --reload">Copy</button></div><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now alertmanager
+sudo firewall-cmd --permanent --add-port=9093/tcp
+sudo firewall-cmd --reload</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/prometheus/prometheus.yml (parts)</b></span><button class="copy" type="button" data-copy="alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [&quot;localhost:9093&quot;]
+
+rule_files:
+  - &quot;rules/*.yml&quot;
+
+scrape_configs:
+  # ... the jobs from Days 1-4 ...
+
+  - job_name: &quot;alertmanager&quot;
+    static_configs:
+      - targets: [&quot;localhost:9093&quot;]">Copy</button></div><pre>alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["localhost:9093"]
+
+rule_files:
+  - "rules/*.yml"
+
+scrape_configs:
+  # ... the jobs from Days 1-4 ...
+
+  - job_name: "alertmanager"
+    static_configs:
+      - targets: ["localhost:9093"]</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus">Copy</button></div><pre>promtool check config /etc/prometheus/prometheus.yml
+sudo systemctl reload prometheus</pre></figure><p>Start node_exporter on worker2 again, then stop it once more. After about 1.5 minutes (15 s to notice, for: 1m, group_wait: 30s) the e-mail arrives, with a subject like <code>[FIRING:1] InstanceDown …</code>. Start node_exporter again and a <code>[RESOLVED]</code> e-mail follows.</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="amtool alert query --alertmanager.url=http://localhost:9093">Copy</button></div><pre>amtool alert query --alertmanager.url=http://localhost:9093</pre></figure><figure class="out"><div class="oc">An example from the game day (the database test): the alerts Alertmanager has</div><pre>Alertname               Starts At                Summary                                         State   
+SpiceCartHighErrorRate  2026-10-15 13:33:10 UTC  Spice Cart production: 87.55% of requests fail  active  </pre></figure></section><section class="sec" id="m5-good"><h2>Silences and good alerts</h2><p>Planned work? A <b>silence</b> mutes matching alerts for a while:</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="amtool silence add alertname=HostHighCpu instance=192.168.56.21:9100 --duration=2h \
+  --author=sreejith --comment=&quot;Load test on worker1&quot; --alertmanager.url=http://localhost:9093
+amtool silence query --alertmanager.url=http://localhost:9093">Copy</button></div><pre>amtool silence add alertname=HostHighCpu instance=192.168.56.21:9100 --duration=2h \
+  --author=sreejith --comment="Load test on worker1" --alertmanager.url=http://localhost:9093
+amtool silence query --alertmanager.url=http://localhost:9093</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>b41530dc-9528-4416-ae0c-6c8004371e87
+ID                                    Matchers                                               Ends At                  Created By  Comment               
+b41530dc-9528-4416-ae0c-6c8004371e87  alertname="HostHighCpu" instance="192.168.56.21:9100"  2026-10-15 15:36:19 UTC  sreejith    Load test on worker1  </pre></figure><div class="nb tip"><p class="nbt">Tip</p><p>Always write a comment and keep silences short. A forgotten 30-day silence is how real outages go unnoticed.</p></div><div class="tbl"><table><thead><tr><th>Good alert habit</th><th>Why</th></tr></thead><tbody><tr><td>alert on what users feel</td><td>high CPU alone is not a problem</td></tr><tr><td>every alert needs an action</td><td>otherwise make it a dashboard</td></tr><tr><td>use for:</td><td>short blips should not wake anyone</td></tr><tr><td>two or three severities</td><td>critical now, warning today</td></tr><tr><td>add a runbook_url</td><td>what to do at 3 a.m.</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>promtool check rules / test rules FILE</code></td><td>check and test rules</td></tr><tr><td><code>amtool check-config FILE</code></td><td>check alertmanager.yml</td></tr><tr><td><code>amtool config routes test … LABELS</code></td><td>which receiver?</td></tr><tr><td><code class="long">amtool alert query --alertmanager.url=http://localhost:9093</code></td><td>alerts now</td></tr><tr><td><code>amtool silence add … --duration=2h</code></td><td>mute for a while</td></tr><tr><td><code class="long">amtool silence expire ID --alertmanager.url=http://localhost:9093</code></td><td>end a silence</td></tr></tbody></table></div></section><section class="sec" id="d5-words"><h2>Words to know</h2><dl class="words"><div><dt>Alert rule</dt><dd>PromQL that fires when it returns a series</dd></div><div><dt>for:</dt><dd>how long it must stay true</dd></div><div><dt>Pending / firing</dt><dd>waiting / sent to Alertmanager</dd></div><div><dt>Alertmanager</dt><dd>groups, silences and routes alerts</dd></div><div><dt>Receiver</dt><dd>who gets the message, and how</dd></div><div><dt>Silence</dt><dd>mutes matching alerts for a time</dd></div><div><dt>Inhibition</dt><dd>one alert hides another</dd></div></dl></section><section class="sec" id="d5-try"><h2>Try it yourself</h2><ol class="steps"><li>Write rules/alerts.yml, check it and reload. Five rules on the Alerts page.</li><li>Write the InstanceDown test and run it. Change for: 1m to for: 5m and read the failure.</li><li>Install Alertmanager and make the Gmail app password file.</li><li>Write alertmanager.yml, check it, print the routes, test two label sets.</li><li>Add alerting: to prometheus.yml and reload. Stop node_exporter on worker2: pending → firing → e-mail. Start it: resolved e-mail.</li><li>Add a silence for HostHighCpu with amtool, list it, expire it.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Prometheus decides; Alertmanager tells.</li><li>for: stops blips.</li><li>Put rule tests in Git and CI.</li><li>Short silences with comments.</li></ul></div><section class="sec" id="d5-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>What does for: 1m do?</span></summary><div><p>The rule must stay true for 1 minute before it fires.</p></div></details><details class="q"><summary><span>Which program sends the e-mail?</span></summary><div><p>Alertmanager.</p></div></details><details class="q"><summary><span>Two alerts with the same alertname and env. How many e-mails?</span></summary><div><p>One: group_by puts them together.</p></div></details></section><button class="donebtn" type="button" data-mark="5">Mark Day 5 as done</button><nav class="pager" aria-label="Days"><a href="#day-4"><small>Previous</small>Day 4: Exporters</a><a class="nx" href="#day-6"><small>Next</small>Day 6: Grafana</a></nav></div></section><section class="view" id="day-6" data-title="Monitoring Day 6: Grafana | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 6 of 8</p><h1>Grafana fundamentals: install it and connect Prometheus</h1><p class="one">Install Grafana, connect it to Prometheus, and build the first Spice Cart dashboard everyone can read.</p><ul class="toc"><li><a href="#day-6/m6-why" data-sec="m6-why">Why Grafana?</a></li><li><a href="#day-6/m6-install" data-sec="m6-install">Install Grafana and connect Prometheus</a></li><li><a href="#day-6/m6-dash" data-sec="m6-dash">Your first dashboard</a></li><li><a href="#day-6/d6-try" data-sec="d6-try">Try it yourself</a></li><li><a href="#day-6/d6-check" data-sec="d6-check">Quick check</a></li></ul></div><section class="sec" id="m6-why"><h2>Why Grafana?</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart has a TV on the office wall. The team wants one page everyone understands from across the room: is the shop up, how busy is it, is anything red?</p></div><div class="tbl"><table><thead><tr><th></th><th>Prometheus web UI</th><th>Grafana</th></tr></thead><tbody><tr><td>Made for</td><td>trying a query</td><td>dashboards people keep and share</td></tr><tr><td>Many graphs on a page</td><td>no</td><td>yes</td></tr><tr><td>Data from</td><td>this Prometheus only</td><td>Prometheus, Elasticsearch, CloudWatch …</td></tr><tr><td>Users</td><td>no login</td><td>Viewer, Editor, Admin</td></tr></tbody></table></div><div class="nb note"><p class="nbt">Note</p><p>Grafana stores no metrics. Each time a panel draws, the Grafana server sends its PromQL to Prometheus.</p></div></section><section class="sec" id="m6-install"><h2>Install Grafana and connect Prometheus</h2><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="cd /tmp
+curl -fsSLo gpg.key https://rpm.grafana.com/gpg.key
+sudo rpm --import gpg.key
+sudo vi /etc/yum.repos.d/grafana.repo">Copy</button></div><pre>cd /tmp
+curl -fsSLo gpg.key https://rpm.grafana.com/gpg.key
+sudo rpm --import gpg.key
+sudo vi /etc/yum.repos.d/grafana.repo</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/yum.repos.d/grafana.repo</b></span><button class="copy" type="button" data-copy="[grafana]
+name=grafana
+baseurl=https://rpm.grafana.com
+repo_gpgcheck=1
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.grafana.com/gpg.key
+sslverify=1">Copy</button></div><pre>[grafana]
+name=grafana
+baseurl=https://rpm.grafana.com
+repo_gpgcheck=1
+enabled=1
+gpgcheck=1
+gpgkey=https://rpm.grafana.com/gpg.key
+sslverify=1</pre></figure><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo dnf install -y grafana
+sudo systemctl daemon-reload
+sudo systemctl enable --now grafana-server
+sudo firewall-cmd --permanent --add-port=3000/tcp
+sudo firewall-cmd --reload
+systemctl status grafana-server --no-pager">Copy</button></div><pre>sudo dnf install -y grafana
+sudo systemctl daemon-reload
+sudo systemctl enable --now grafana-server
+sudo firewall-cmd --permanent --add-port=3000/tcp
+sudo firewall-cmd --reload
+systemctl status grafana-server --no-pager</pre></figure><figure class="out"><div class="oc">The first lines of the output are similar to this</div><pre>● grafana-server.service - Grafana instance
+     Loaded: loaded (/usr/lib/systemd/system/grafana-server.service; enabled; preset: disabled)
+     Active: active (running) since Thu 2026-10-15 19:42:10 IST; 6s ago</pre></figure><ol class="steps"><li>Open <code>http://192.168.56.10:3000</code>, sign in as admin / admin, and set a new strong password.</li><li>Go to Connections › Add new connection › Prometheus › Add new data source.</li><li>Prometheus server URL: <code>http://localhost:9090</code>; Scrape interval: 15s.</li><li>Click Save &amp; test: "Successfully queried the Prometheus API."</li></ol><div class="nb tip"><p class="nbt">Tip</p><p>If the test fails: is Prometheus running? Does <code>curl http://localhost:9090/-/ready</code> work on docker1?</p></div></section><section class="sec" id="m6-dash"><h2>Your first dashboard</h2><p>In <b>Explore</b> (Code mode), try <code>sum by (env) (rate(spicecart_http_requests_total[$__rate_interval]))</code> with Legend <code>{{env}}</code>. <code>$__rate_interval</code> is a Grafana variable: a window that fits the zoom and is always at least 4 × the scrape interval.</p><p>Then Dashboards › New › New dashboard, and build five panels:</p><div class="tbl"><table><thead><tr><th>Panel</th><th>Type</th><th>Query</th><th>Settings</th></tr></thead><tbody><tr><td>Requests per second</td><td>Time series</td><td>sum by (env) (rate(spicecart_http_requests_total[$__rate_interval]))</td><td>legend {{env}}, unit requests/sec</td></tr><tr><td>Errors (5xx)</td><td>Time series</td><td>job:spicecart_http_errors:ratio_rate5m</td><td>unit percent (0.0-1.0)</td></tr><tr><td>p95 response time</td><td>Time series</td><td>job:spicecart_http_request_duration_seconds:p95_5m</td><td>unit seconds</td></tr><tr><td>API version</td><td>Stat</td><td>spicecart_build_info{env="production"}</td><td>legend {{version}}; Text mode: Name</td></tr><tr><td>Targets up</td><td>Stat</td><td>sum(up)</td><td>green threshold</td></tr></tbody></table></div><p>Save it as <b>Spice Cart</b>. Then import a ready-made one: Dashboards › New › Import, type <b>1860</b> (Node Exporter Full), choose your Prometheus.</p><div class="tbl"><table><thead><tr><th>Visualization</th><th>For</th></tr></thead><tbody><tr><td>Time series</td><td>how a number changes</td></tr><tr><td>Stat</td><td>one big number</td></tr><tr><td>Gauge</td><td>a number between min and max</td></tr><tr><td>Table</td><td>many labels and values</td></tr><tr><td>State timeline</td><td>when something was up or down</td></tr></tbody></table></div><div class="nb tip"><p class="nbt">Tip</p><p>Set a unit on every panel: "12.3 ms" or "1.2%" is clear; "0.0123" is not.</p></div><div class="tbl"><table><thead><tr><th>Role</th><th>Can</th></tr></thead><tbody><tr><td>Viewer</td><td>look at dashboards</td></tr><tr><td>Editor</td><td>make and change dashboards</td></tr><tr><td>Admin</td><td>everything, including users and data sources</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo dnf install -y grafana</code></td><td>install Grafana OSS</td></tr><tr><td><code>sudo systemctl enable --now grafana-server</code></td><td>start it now and at boot</td></tr><tr><td><code>http://192.168.56.10:3000</code></td><td>the web UI (first login admin / admin)</td></tr><tr><td><code>curl http://localhost:9090/-/ready</code></td><td>is Prometheus ready?</td></tr><tr><td><code>Dashboards › New › Import, ID 1860</code></td><td>a ready-made node dashboard</td></tr></tbody></table></div></section><section class="sec" id="d6-words"><h2>Words to know</h2><dl class="words"><div><dt>Grafana</dt><dd>draws dashboards from data sources</dd></div><div><dt>Data source</dt><dd>where Grafana gets data, like Prometheus</dd></div><div><dt>Panel</dt><dd>one graph or number on a dashboard</dd></div><div><dt>$__rate_interval</dt><dd>a window that fits the zoom level</dd></div><div><dt>Unit</dt><dd>seconds, percent, requests/sec …</dd></div></dl></section><section class="sec" id="d6-try"><h2>Try it yourself</h2><ol class="steps"><li>Add the Grafana repository, install grafana, start it, open port 3000.</li><li>Sign in as admin and set a new password.</li><li>Add the Prometheus data source with scrape interval 15s; Save & test.</li><li>In Explore, run requests per second by env in Code and Builder mode.</li><li>Build the five-panel Spice Cart dashboard with units and a red threshold at 5%.</li><li>Import dashboard 1860. Create a user with the Viewer role (Administration › Users and access › Users › New user) and check it cannot edit.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Grafana stores no metrics.</li><li>URL: http://localhost:9090 (from the server).</li><li>Units on every panel.</li><li>One user per person.</li></ul></div><section class="sec" id="d6-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Who sends the queries to Prometheus: the browser or the Grafana server?</span></summary><div><p>The Grafana server.</p></div></details><details class="q"><summary><span>What is $__rate_interval for?</span></summary><div><p>A rate window that fits the zoom and is never too short.</p></div></details><details class="q"><summary><span>Which role only looks at dashboards?</span></summary><div><p>Viewer.</p></div></details></section><button class="donebtn" type="button" data-mark="6">Mark Day 6 as done</button><nav class="pager" aria-label="Days"><a href="#day-5"><small>Previous</small>Day 5: Alerting</a><a class="nx" href="#day-7"><small>Next</small>Day 7: Dashboards as code</a></nav></div></section><section class="view" id="day-7" data-title="Monitoring Day 7: Dashboards as code | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 7 of 8</p><h1>Advanced dashboards and dashboards as code</h1><p class="one">Make one dashboard work for every environment and VM, then keep it as code in Git so Grafana loads it by itself.</p><ul class="toc"><li><a href="#day-7/m7-vars" data-sec="m7-vars">Variables, repeats, thresholds and annotations</a></li><li><a href="#day-7/m7-code" data-sec="m7-code">Dashboards as code</a></li><li><a href="#day-7/d7-try" data-sec="d7-try">Try it yourself</a></li><li><a href="#day-7/d7-check" data-sec="d7-check">Quick check</a></li></ul></div><section class="sec" id="m7-vars"><h2>Variables, repeats, thresholds and annotations</h2><div class="nb real"><p class="nbt">In real jobs</p><p>The team copied the dashboard for staging and for each VM. Six months later there were ten copies, each a little different. With variables you keep one.</p></div><div class="tbl"><table><thead><tr><th>Variable</th><th>Label</th><th>Query</th></tr></thead><tbody><tr><td>env</td><td>Environment</td><td>label values of env from spicecart_<wbr>http_<wbr>requests_<wbr>total</td></tr><tr><td>instance</td><td>VM</td><td>label values of instance from node_<wbr>uname_<wbr>info</td></tr></tbody></table></div><p>With several values chosen, always match with <code>=~</code>: <code>env=~"$env"</code> becomes <code>env=~"production|staging"</code>.</p><div class="tbl"><table><thead><tr><th>Feature</th><th>Example</th></tr></thead><tbody><tr><td>Repeat a panel</td><td>one CPU gauge per chosen VM</td></tr><tr><td>Thresholds</td><td>green, orange from 70, red from 85</td></tr><tr><td>Value mappings</td><td>1 shows UP, 0 shows DOWN</td></tr><tr><td>Annotations</td><td>ALERTS{alertstate="firing"} draws red marks where alerts fired</td></tr></tbody></table></div></section><section class="sec" id="m7-code"><h2>Dashboards as code</h2><p>A dashboard made by clicking lives only inside Grafana. If the VM dies it is gone, and nobody can review a change. Every dashboard is one JSON document (Export › Export as code), and Grafana can load JSON and YAML files when it starts: this is <b>provisioning</b>.</p><div class="tbl"><table><thead><tr><th>JSON key</th><th>Means</th></tr></thead><tbody><tr><td>uid</td><td>the fixed ID in the URL: keep it the same</td></tr><tr><td>templating.list</td><td>the variables</td></tr><tr><td>panels[]</td><td>each panel: type, title, position, queries, units</td></tr></tbody></table></div><figure class="sh file"><div class="shc"><span>File: <b>/etc/grafana/provisioning/datasources/prometheus.yaml</b></span><button class="copy" type="button" data-copy="apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s">Copy</button></div><pre>apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>/etc/grafana/provisioning/dashboards/spicecart.yaml</b></span><button class="copy" type="button" data-copy="apiVersion: 1
+
+providers:
+  - name: spicecart
+    folder: Spice Cart
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards/spicecart">Copy</button></div><pre>apiVersion: 1
+
+providers:
+  - name: spicecart
+    folder: Spice Cart
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards/spicecart</pre></figure><div class="nb careful"><p class="nbt">Careful</p><p>Remove the data source you made by hand on Day 6 first: two data sources cannot have the same name.</p></div><p>Export your dashboard: Export › Export as code, under Advanced options choose <b>Classic</b> model, and save it as <code>~/spicecart/monitoring/grafana/spicecart-overview.json</code>. In it, every panel should use the data source uid <code>prometheus</code>; if it shows another uid, replace it with prometheus in the file (for example in vi). Then copy it and restart Grafana:</p><figure class="sh"><div class="shc"><span>Terminal: docker1 (your AlmaLinux VM)</span><button class="copy" type="button" data-copy="sudo mkdir -p /var/lib/grafana/dashboards/spicecart
+sudo cp ~/spicecart/monitoring/grafana/spicecart-overview.json /var/lib/grafana/dashboards/spicecart/
+sudo chown -R grafana:grafana /var/lib/grafana/dashboards
+sudo systemctl restart grafana-server
+sudo grep -i provisioning /var/log/grafana/grafana.log | tail -n 3">Copy</button></div><pre>sudo mkdir -p /var/lib/grafana/dashboards/spicecart
+sudo cp ~/spicecart/monitoring/grafana/spicecart-overview.json /var/lib/grafana/dashboards/spicecart/
+sudo chown -R grafana:grafana /var/lib/grafana/dashboards
+sudo systemctl restart grafana-server
+sudo grep -i provisioning /var/log/grafana/grafana.log | tail -n 3</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>Keep it all in Git, next to the app</b></span><button class="copy" type="button" data-copy="spicecart/
+└── monitoring/
+    ├── prometheus/
+    │   ├── prometheus.yml
+    │   ├── rules/recording.yml
+    │   ├── rules/alerts.yml
+    │   ├── tests/alerts_test.yml
+    │   └── targets/nodes.yml
+    ├── alertmanager/alertmanager.yml
+    └── grafana/
+        ├── provisioning/datasources/prometheus.yaml
+        ├── provisioning/dashboards/spicecart.yaml
+        └── spicecart-overview.json">Copy</button></div><pre>spicecart/
+└── monitoring/
+    ├── prometheus/
+    │   ├── prometheus.yml
+    │   ├── rules/recording.yml
+    │   ├── rules/alerts.yml
+    │   ├── tests/alerts_test.yml
+    │   └── targets/nodes.yml
+    ├── alertmanager/alertmanager.yml
+    └── grafana/
+        ├── provisioning/datasources/prometheus.yaml
+        ├── provisioning/dashboards/spicecart.yaml
+        └── spicecart-overview.json</pre></figure><p>A change is now a commit: review it, let CI run promtool and amtool checks, then copy the files to the server and reload.</p><h3>Other ways to load dashboards</h3><p>Scripts and CI jobs can also send dashboards to Grafana through its HTTP API, with a service-account token. In this module we use provisioning files.</p><div class="tbl"><table><thead><tr><th>Way</th><th>Good for</th></tr></thead><tbody><tr><td>provisioning files</td><td>a few Grafana servers you manage</td></tr><tr><td>HTTP API</td><td>scripts and CI jobs</td></tr><tr><td>Terraform grafana provider</td><td>teams that use Terraform for everything</td></tr><tr><td>ConfigMaps + sidecar</td><td>Grafana in Kubernetes (Day 8)</td></tr></tbody></table></div><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>env=~"$env"</code></td><td>use a multi-value variable</td></tr><tr><td><code>Export › Export as code</code></td><td>the dashboard JSON</td></tr><tr><td><code>/etc/grafana/provisioning/</code></td><td>data sources and dashboards from files</td></tr><tr><td><code>sudo systemctl restart grafana-server</code></td><td>load new provisioning files</td></tr></tbody></table></div></section><section class="sec" id="d7-words"><h2>Words to know</h2><dl class="words"><div><dt>Dashboard variable</dt><dd>a drop-down that changes every query</dd></div><div><dt>Repeat</dt><dd>one panel drawn for each value</dd></div><div><dt>Value mapping</dt><dd>show text for a value</dd></div><div><dt>Annotation</dt><dd>marks on the graphs, like firing alerts</dd></div><div><dt>Provisioning</dt><dd>Grafana loads data sources and dashboards from files</dd></div><div><dt>JSON model</dt><dd>the whole dashboard as one JSON document</dd></div></dl></section><section class="sec" id="d7-try"><h2>Try it yourself</h2><ol class="steps"><li>Add env and instance variables and use =~"$env" in every query.</li><li>Make the CPU gauge with $instance and repeat it.</li><li>Add the Firing alerts annotation; stop node_exporter on worker2 for 3 minutes.</li><li>Export the dashboard (Export as code, Classic model) and commit it to ~/spicecart/monitoring/grafana/.</li><li>Write the two provisioning files, copy the JSON, restart Grafana.</li><li>Change a panel title in the copy Grafana reads, <code>/var/lib/grafana/<wbr>dashboards/<wbr>spicecart/<wbr>spicecart-overview.json</code> (and the same in your Git copy); within about 30 seconds see it in Grafana (Grafana checks the folder every 30 seconds: updateIntervalSeconds). Push the monitoring/ folder.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>One dashboard, variables.</li><li>=~ for multi-value.</li><li>Git is the source of truth.</li><li>Keep the uid fixed.</li></ul></div><section class="sec" id="d7-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>Why =~"$env" and not ="$env"?</span></summary><div><p>With several values chosen, Grafana sends a regex like production|staging.</p></div></details><details class="q"><summary><span>Where does Grafana read provisioning files?</span></summary><div><p>Under /etc/grafana/provisioning/.</p></div></details><details class="q"><summary><span>Why keep dashboards in Git?</span></summary><div><p>They survive a lost VM, and every change can be reviewed.</p></div></details></section><button class="donebtn" type="button" data-mark="7">Mark Day 7 as done</button><nav class="pager" aria-label="Days"><a href="#day-6"><small>Previous</small>Day 6: Grafana</a><a class="nx" href="#day-8"><small>Next</small>Day 8: kube-prometheus-stack</a></nav></div></section><section class="view" id="day-8" data-title="Monitoring Day 8: kube-prometheus-stack | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Day 8 of 8</p><h1>kube-prometheus-stack on Kubernetes, and the capstone project</h1><p class="one">Install the whole monitoring stack in the cluster with one Helm chart, scrape your app with a ServiceMonitor, and prove it all on game day.</p><ul class="toc"><li><a href="#day-8/m8-why" data-sec="m8-why">Monitoring inside Kubernetes</a></li><li><a href="#day-8/m8-install" data-sec="m8-install">Install kube-prometheus-stack with Helm</a></li><li><a href="#day-8/m8-crd" data-sec="m8-crd">ServiceMonitor and PrometheusRule</a></li><li><a href="#day-8/m8-cap" data-sec="m8-cap">Capstone: game day</a></li><li><a href="#day-8/d8-try" data-sec="d8-try">Try it yourself</a></li><li><a href="#day-8/d8-check" data-sec="d8-check">Quick check</a></li></ul></div><section class="sec" id="m8-why"><h2>Monitoring inside Kubernetes</h2><div class="nb real"><p class="nbt">In real jobs</p><p>In Kubernetes, Pods get new IPs on every restart and scale up and down all the time. A hand-written target list is wrong within minutes. Prometheus must ask Kubernetes.</p></div><figure class="fig"><svg viewBox="0 0 720 186" role="img" aria-label="kube-prometheus-stack: you create Kubernetes objects; the operator turns them into Prometheus config" class="dg"><defs><marker id="sa6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arh"/></marker></defs><g class="bx b1"><rect x="20" y="70" width="170" height="60" rx="8"/><text x="105.0" y="96.5" class="t n" text-anchor="middle">ServiceMonitor</text><text x="105.0" y="113.5" class="t s" text-anchor="middle">PrometheusRule</text></g><g class="bx solid"><rect x="250" y="70" width="190" height="60" rx="8"/><text x="345.0" y="96.5" class="t n" text-anchor="middle">Prometheus Operator</text><text x="345.0" y="113.5" class="t s" text-anchor="middle">writes the config</text></g><g class="bx b2"><rect x="490" y="10" width="220" height="44" rx="8"/><text x="600.0" y="37.0" class="t n" text-anchor="middle">Prometheus, Alertmanager</text></g><g class="bx b3"><rect x="490" y="70" width="220" height="44" rx="8"/><text x="600.0" y="97.0" class="t n" text-anchor="middle">Grafana, dashboards</text></g><g class="bx b0"><rect x="490" y="126" width="220" height="52" rx="8"/><text x="600.0" y="148.5" class="t n" text-anchor="middle">node-exporter</text><text x="600.0" y="165.5" class="t s" text-anchor="middle">kube-state-metrics</text></g><line x1="190" y1="100" x2="248" y2="100" marker-end="url(#sa6)" class="ar "/><line x1="440" y1="90" x2="488" y2="32" marker-end="url(#sa6)" class="ar "/><line x1="440" y1="100" x2="488" y2="92" marker-end="url(#sa6)" class="ar "/><line x1="440" y1="110" x2="488" y2="150" marker-end="url(#sa6)" class="ar "/></svg></figure><div class="tbl"><table><thead><tr><th>Part</th><th>Is</th></tr></thead><tbody><tr><td>Prometheus Operator</td><td>You create objects (like a ServiceMonitor); the Operator runs Prometheus and Alertmanager and writes their config from those objects</td></tr><tr><td>Prometheus, Alertmanager, Grafana</td><td>the same programs as on docker1</td></tr><tr><td>node-exporter</td><td>a DaemonSet: one Pod per node</td></tr><tr><td>kube-state-metrics</td><td>metrics about Kubernetes objects</td></tr><tr><td>rules</td><td>many ready-made alert rules</td></tr></tbody></table></div></section><section class="sec" id="m8-install"><h2>Install kube-prometheus-stack with Helm</h2><p>On the control plane: <code>mkdir -p ~/monitoring &amp;&amp; cd ~/monitoring</code>.</p><figure class="sh"><div class="shc"><span>Terminal: control-plane</span><button class="copy" type="button" data-copy="helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm search repo prometheus-community/kube-prometheus-stack">Copy</button></div><pre>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm search repo prometheus-community/kube-prometheus-stack</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>"prometheus-community" has been added to your repositories
+Hang tight while we grab the latest from your chart repositories...
+...Successfully got an update from the "prometheus-community" chart repository
+Update Complete. ⎈Happy Helming!⎈
+NAME                                      	CHART VERSION	APP VERSION	DESCRIPTION                                       
+prometheus-community/kube-prometheus-stack	92.8.0       	v0.94.1    	kube-prometheus-stack collects Kubernetes manif...</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>kps-values.yaml</b></span><button class="copy" type="button" data-copy="# kube-prometheus-stack settings for the class cluster
+grafana:
+  adminPassword: &quot;Grafana@Lab2026&quot;     # lab only: use a Secret in real life
+  service:
+    type: LoadBalancer                 # MetalLB gives Grafana an address
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # use every ServiceMonitor and PrometheusRule, not only ours
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+# node_exporter from Day 4 already uses port 9100 on every node
+prometheus-node-exporter:
+  service:
+    port: 9101
+    targetPort: 9101">Copy</button></div><pre># kube-prometheus-stack settings for the class cluster
+grafana:
+  adminPassword: "Grafana@Lab2026"     # lab only: use a Secret in real life
+  service:
+    type: LoadBalancer                 # MetalLB gives Grafana an address
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    # use every ServiceMonitor and PrometheusRule, not only ours
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+# node_exporter from Day 4 already uses port 9100 on every node
+prometheus-node-exporter:
+  service:
+    port: 9101
+    targetPort: 9101</pre></figure><div class="nb note"><p class="nbt">Note</p><p>The chart puts its own node-exporter on every node. Your node_exporter from Day 4 already uses port 9100 there, so the chart's copy uses 9101.</p></div><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl create namespace monitoring
+helm install kps prometheus-community/kube-prometheus-stack --version 92.8.0 \
+  --namespace monitoring -f kps-values.yaml">Copy</button></div><pre>kubectl create namespace monitoring
+helm install kps prometheus-community/kube-prometheus-stack --version 92.8.0 \
+  --namespace monitoring -f kps-values.yaml</pre></figure><figure class="out"><div class="oc">The first lines</div><pre>NAME: kps
+LAST DEPLOYED: Thu Oct 22 10:14:24 2026
+NAMESPACE: monitoring
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None</pre></figure><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl get pods -n monitoring">Copy</button></div><pre>kubectl get pods -n monitoring</pre></figure><figure class="out"><div class="oc">After about a minute</div><pre>NAME                                                    READY   STATUS    RESTARTS   AGE
+alertmanager-kps-kube-prometheus-stack-alertmanager-0   2/2     Running   0          80s
+kps-grafana-5b466c5c49-fcxsw                            3/3     Running   0          81s
+kps-kube-prometheus-stack-operator-bfb4898b4-rtjnw      1/1     Running   0          81s
+kps-kube-state-metrics-64d444855b-zmt4k                 1/1     Running   0          81s
+kps-prometheus-node-exporter-2w2nw                      1/1     Running   0          81s
+kps-prometheus-node-exporter-pv4g6                      1/1     Running   0          81s
+kps-prometheus-node-exporter-r7nlj                      1/1     Running   0          81s
+prometheus-kps-kube-prometheus-stack-prometheus-0       2/2     Running   0          81s</pre></figure><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl get svc -n monitoring">Copy</button></div><pre>kubectl get svc -n monitoring</pre></figure><figure class="out"><div class="oc">The first lines: Grafana got an address from MetalLB</div><pre>NAME                                     TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)                      AGE
+alertmanager-operated                    ClusterIP      None             &lt;none&gt;          9093/TCP,9094/TCP,9094/UDP   79s
+kps-grafana                              LoadBalancer   10.102.216.24    192.168.56.31   80:30885/TCP                 80s</pre></figure><p>Open Grafana on its MetalLB address and sign in as admin with the password from the values file (or read it from the Secret):</p><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl --namespace monitoring get secrets kps-grafana -o jsonpath=&quot;{.data.admin-password}&quot; | base64 -d ; echo">Copy</button></div><pre>kubectl --namespace monitoring get secrets kps-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo</pre></figure><figure class="out"><div class="oc">You will see this</div><pre>Grafana@Lab2026</pre></figure><p>Prometheus has no LoadBalancer; use a port-forward and open <code>http://192.168.56.20:9090</code>:</p><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl -n monitoring port-forward --address 0.0.0.0 svc/kps-kube-prometheus-stack-prometheus 9090">Copy</button></div><pre>kubectl -n monitoring port-forward --address 0.0.0.0 svc/kps-kube-prometheus-stack-prometheus 9090</pre></figure><div class="nb note"><p class="nbt">Note</p><p>On a kubeadm cluster some targets are DOWN at first (controller-manager, scheduler, etcd, kube-proxy): kubeadm makes them listen only on 127.0.0.1.</p></div></section><section class="sec" id="m8-crd"><h2>ServiceMonitor and PrometheusRule</h2><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl get crd | grep -E "NAME|monitoring.coreos.com"">Copy</button></div><pre>kubectl get crd | grep -E "NAME|monitoring.coreos.com"</pre></figure><figure class="out"><div class="oc">The first lines: the new kinds of objects</div><pre>NAME                                        CREATED AT
+alertmanagerconfigs.monitoring.coreos.com   2026-10-22T04:44:24Z
+alertmanagers.monitoring.coreos.com         2026-10-22T04:44:25Z
+podmonitors.monitoring.coreos.com           2026-10-22T04:44:25Z
+probes.monitoring.coreos.com                2026-10-22T04:44:25Z</pre></figure><div class="tbl"><table><thead><tr><th>Kind</th><th>Says</th></tr></thead><tbody><tr><td>ServiceMonitor</td><td>scrape the Services with these labels</td></tr><tr><td>PodMonitor</td><td>scrape Pods directly</td></tr><tr><td>PrometheusRule</td><td>recording and alert rules</td></tr><tr><td>AlertmanagerConfig</td><td>routes for one namespace</td></tr></tbody></table></div><p>We monitor podinfo, the app from Kubernetes II (Helm release demo):</p><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl get svc demo-podinfo --show-labels">Copy</button></div><pre>kubectl get svc demo-podinfo --show-labels</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>NAME           TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)             AGE   LABELS
+demo-podinfo   ClusterIP   10.97.25.71   &lt;none&gt;        9898/TCP,9999/TCP   93s   app.kubernetes.io/managed-by=Helm,app.kubernetes.io/name=demo-podinfo,app.kubernetes.io/version=6.15.0,helm.sh/chart=podinfo-6.15.0</pre></figure><figure class="sh file"><div class="shc"><span>File: <b>podinfo-servicemonitor.yaml</b></span><button class="copy" type="button" data-copy="apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-podinfo     # the Service&#x27;s label
+  endpoints:
+    - port: http                               # the Service port&#x27;s NAME
+      path: /metrics
+      interval: 15s">Copy</button></div><pre>apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-podinfo     # the Service's label
+  endpoints:
+    - port: http                               # the Service port's NAME
+      path: /metrics
+      interval: 15s</pre></figure><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl apply -f podinfo-servicemonitor.yaml
+kubectl get servicemonitors -n default">Copy</button></div><pre>kubectl apply -f podinfo-servicemonitor.yaml
+kubectl get servicemonitors -n default</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>servicemonitor.monitoring.coreos.com/podinfo created
+NAME      AGE
+podinfo   0s</pre></figure><div class="nb careful"><p class="nbt">Careful</p><code>selector.matchLabels</code> matches labels on the Service, and <code>port</code> is the Service port's name (http), not its number.</div><figure class="sh file"><div class="shc"><span>File: <b>podinfo-alerts.yaml</b></span><button class="copy" type="button" data-copy="apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: podinfo-alerts
+  namespace: default
+spec:
+  groups:
+    - name: podinfo
+      rules:
+        - alert: PodinfoDown
+          expr: up{job=&quot;demo-podinfo&quot;} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: &quot;podinfo Pod {{ $labels.pod }} is not answering&quot;
+        - alert: PodinfoHighErrorRate
+          expr: sum(rate(http_requests_total{job=&quot;demo-podinfo&quot;, status=~&quot;5..&quot;}[5m])) / sum(rate(http_requests_total{job=&quot;demo-podinfo&quot;}[5m])) &gt; 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: &quot;podinfo answers more than 5% errors&quot;">Copy</button></div><pre>apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: podinfo-alerts
+  namespace: default
+spec:
+  groups:
+    - name: podinfo
+      rules:
+        - alert: PodinfoDown
+          expr: up{job="demo-podinfo"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "podinfo Pod {{ $labels.pod }} is not answering"
+        - alert: PodinfoHighErrorRate
+          expr: sum(rate(http_requests_total{job="demo-podinfo", status=~"5.."}[5m])) / sum(rate(http_requests_total{job="demo-podinfo"}[5m])) &gt; 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "podinfo answers more than 5% errors"</pre></figure><figure class="sh"><div class="shc"><span>Terminal: control-plane, in ~/monitoring</span><button class="copy" type="button" data-copy="kubectl apply -f podinfo-alerts.yaml
+kubectl get prometheusrules -n default">Copy</button></div><pre>kubectl apply -f podinfo-alerts.yaml
+kubectl get prometheusrules -n default</pre></figure><figure class="out"><div class="oc">You will see something like this</div><pre>prometheusrule.monitoring.coreos.com/podinfo-alerts created
+NAME             AGE
+podinfo-alerts   0s</pre></figure><p>Scale podinfo to 0 (<code>kubectl scale deployment demo-podinfo --replicas=0</code>): its targets disappear, so <code>up</code> has no podinfo series and an "up == 0" rule never fires. Alert on <code>absent(…)</code> when "no data" is the problem.</p></section><section class="sec" id="m8-cap"><h2>Capstone: game day</h2><div class="nb real"><p class="nbt">In real jobs</p><p>Spice Cart hired you to make sure the team hears about problems before customers do. Prove it: a working setup in Git, and a game day where you break things on purpose.</p></div><div class="tbl"><table><thead><tr><th>Test</th><th>How</th><th>You must see</th></tr></thead><tbody><tr><td>a VM stops reporting</td><td>stop node_exporter on worker2</td><td>InstanceDown e-mail to oncall, red mark on the dashboard</td></tr><tr><td>the shop page breaks</td><td>docker stop spicecart-prod-web-1</td><td>SiteDown e-mail</td></tr><tr><td>the database refuses connections</td><td>docker stop spicecart-prod-db-1</td><td>SpiceCartHighErrorRate e-mail in about 3 minutes</td></tr><tr><td>CPU load</td><td>stress-ng --cpu 2 --timeout 600s on worker1 (install: sudo dnf install -y epel-release &amp;&amp; sudo dnf install -y stress-ng)</td><td>HostHighCpu warning to the team</td></tr><tr><td>planned work</td><td>silence HostHighCpu first</td><td>no e-mail; silenced in Alertmanager</td></tr><tr><td>the app disappears in Kubernetes</td><td>kubectl scale deployment demo-podinfo --replicas=0</td><td>your absent() rule fires</td></tr></tbody></table></div><p>Hand in: the GitHub link to the monitoring/ folder, a short game-day report with screenshots, and a 5-minute demo.</p><h3>What you can do now</h3><div class="tbl"><table><thead><tr><th>Days</th><th>You can now</th></tr></thead><tbody><tr><td>1–2</td><td>run Prometheus and make an app measurable</td></tr><tr><td>3–4</td><td>ask PromQL questions and watch machines and sites</td></tr><tr><td>5</td><td>send the right alert to the right person</td></tr><tr><td>6–8</td><td>build dashboards as code, and monitor Kubernetes</td></tr></tbody></table></div><p>Next is the ELK stack: metrics tell you that something is wrong; logs tell you why.</p><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code class="long">helm install kps prometheus-community/kube-prometheus-stack</code></td><td>the whole stack</td></tr><tr><td><code>kubectl get servicemonitors</code></td><td>scrape objects</td></tr><tr><td><code>kubectl get prometheusrules</code></td><td>rule objects</td></tr><tr><td><code>kubectl -n monitoring port-forward svc/… 9090</code></td><td>open Prometheus</td></tr><tr><td><code>absent(up{job="…"})</code></td><td>alert when a series disappears</td></tr></tbody></table></div></section><section class="sec" id="d8-words"><h2>Words to know</h2><dl class="words"><div><dt>kube-prometheus-stack</dt><dd>one Helm chart with Prometheus, Alertmanager, Grafana and more</dd></div><div><dt>Prometheus Operator</dt><dd>turns Kubernetes objects into Prometheus config</dd></div><div><dt>ServiceMonitor</dt><dd>which Services to scrape</dd></div><div><dt>PrometheusRule</dt><dd>rules as a Kubernetes object</dd></div><div><dt>kube-state-metrics</dt><dd>metrics about Kubernetes objects</dd></div><div><dt>Game day</dt><dd>breaking things on purpose to test monitoring</dd></div></dl></section><section class="sec" id="d8-try"><h2>Try it yourself</h2><ol class="steps"><li>Write kps-values.yaml and install kube-prometheus-stack 92.8.0 as kps in monitoring.</li><li>Open Grafana on its MetalLB address and the "Kubernetes / Compute Resources / Namespace (Pods)" dashboard.</li><li>Port-forward Prometheus. Which targets are DOWN, and why?</li><li>Create the podinfo ServiceMonitor; graph requests per second per Pod.</li><li>Create the PrometheusRule; scale podinfo to 0 and back; add an absent() rule.</li><li>Capstone: put all config in ~/spicecart/monitoring/, push it, run the game day.</li></ol></section><div class="nb remember"><p class="nbt">Remember from today</p><ul><li>Objects in, config out.</li><li>ServiceMonitor matches Service labels.</li><li>Port by name.</li><li>absent() for missing data.</li></ul></div><section class="sec" id="d8-check"><h2>Quick check</h2><p>Answer in your head first, then tap to see the answer.</p><details class="q"><summary><span>What does the Prometheus Operator do?</span></summary><div><p>It runs Prometheus and Alertmanager and writes their config from custom resources.</p></div></details><details class="q"><summary><span>A ServiceMonitor matches labels on what?</span></summary><div><p>On the Service, not the Pod.</p></div></details><details class="q"><summary><span>Why did "up == 0" not fire when podinfo was scaled to 0?</span></summary><div><p>The series disappeared; use absent().</p></div></details></section><button class="donebtn" type="button" data-mark="8">Mark Day 8 as done</button><nav class="pager" aria-label="Days"><a href="#day-7"><small>Previous</small>Day 7: Dashboards as code</a><a class="nx" href="#ref"><small>Next</small>Quick reference</a></nav></div></section><section class="view ref" id="ref" data-title="Monitoring quick reference | Student notes"><div class="wrap"><div class="dhead"><p class="dn">Quick reference</p><h1>Everything on one page</h1><p class="one">The command tables and every word from the eight days.</p></div><h2>Day 1: Why monitor; Prometheus</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>promtool check config FILE</code></td><td>check prometheus.yml</td></tr><tr><td><code>systemctl status prometheus</code></td><td>is it running?</td></tr><tr><td><code>journalctl -u prometheus</code></td><td>its log</td></tr><tr><td><code>curl -s localhost:9090/metrics</code></td><td>its own metrics page</td></tr><tr><td><code>sudo systemctl reload prometheus</code></td><td>read the config again</td></tr></tbody></table></div><h2>Day 2: Scrape configs & targets</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>static_configs: targets: [...]</code></td><td>a fixed list of targets</td></tr><tr><td><code>labels: { env: production }</code></td><td>add labels to a target group</td></tr><tr><td><code>scrape_timeout</code></td><td>give up after this (10 s)</td></tr><tr><td><code>metrics_path</code></td><td>the page path (/metrics)</td></tr><tr><td><code>curl -s HOST:PORT/metrics</code></td><td>check a target by hand</td></tr></tbody></table></div><h2>Day 3: PromQL & recording rules</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>{label="v"} / =~ / !=</code></td><td>select series</td></tr><tr><td><code>rate(x[5m])</code></td><td>per second, for counters</td></tr><tr><td><code>sum by (env) (…)</code></td><td>add up, keep env</td></tr><tr><td><code>histogram_quantile(0.95, …)</code></td><td>p95</td></tr><tr><td><code>promtool check rules FILE</code></td><td>check a rule file</td></tr><tr><td><code>promtool query instant URL QUERY</code></td><td>a query from the terminal</td></tr></tbody></table></div><h2>Day 4: Exporters</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>curl -s HOST:9100/metrics</code></td><td>a node_exporter page</td></tr><tr><td><code>file_sd_configs: files: [...]</code></td><td>targets from a file</td></tr><tr><td><code>curl "localhost:9115/probe?target=URL&amp;module=http_2xx"</code></td><td>one probe by hand</td></tr><tr><td><code>probe_success</code></td><td>1 = the test passed</td></tr></tbody></table></div><h2>Day 5: Alerting</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>promtool check rules / test rules FILE</code></td><td>check and test rules</td></tr><tr><td><code>amtool check-config FILE</code></td><td>check alertmanager.yml</td></tr><tr><td><code>amtool config routes test … LABELS</code></td><td>which receiver?</td></tr><tr><td><code class="long">amtool alert query --alertmanager.url=http://localhost:9093</code></td><td>alerts now</td></tr><tr><td><code>amtool silence add … --duration=2h</code></td><td>mute for a while</td></tr><tr><td><code class="long">amtool silence expire ID --alertmanager.url=http://localhost:9093</code></td><td>end a silence</td></tr></tbody></table></div><h2>Day 6: Grafana</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sudo dnf install -y grafana</code></td><td>install Grafana OSS</td></tr><tr><td><code>sudo systemctl enable --now grafana-server</code></td><td>start it now and at boot</td></tr><tr><td><code>http://192.168.56.10:3000</code></td><td>the web UI (first login admin / admin)</td></tr><tr><td><code>curl http://localhost:9090/-/ready</code></td><td>is Prometheus ready?</td></tr><tr><td><code>Dashboards › New › Import, ID 1860</code></td><td>a ready-made node dashboard</td></tr></tbody></table></div><h2>Day 7: Dashboards as code</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>env=~"$env"</code></td><td>use a multi-value variable</td></tr><tr><td><code>Export › Export as code</code></td><td>the dashboard JSON</td></tr><tr><td><code>/etc/grafana/provisioning/</code></td><td>data sources and dashboards from files</td></tr><tr><td><code>sudo systemctl restart grafana-server</code></td><td>load new provisioning files</td></tr></tbody></table></div><h2>Day 8: kube-prometheus-stack</h2><div class="tbl cmdt"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code class="long">helm install kps prometheus-community/kube-prometheus-stack</code></td><td>the whole stack</td></tr><tr><td><code>kubectl get servicemonitors</code></td><td>scrape objects</td></tr><tr><td><code>kubectl get prometheusrules</code></td><td>rule objects</td></tr><tr><td><code>kubectl -n monitoring port-forward svc/… 9090</code></td><td>open Prometheus</td></tr><tr><td><code>absent(up{job="…"})</code></td><td>alert when a series disappears</td></tr></tbody></table></div><h2>All the words</h2><dl class="words"><div><dt>$__rate_interval <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>a window that fits the zoom level</dd></div><div><dt>Aggregation <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>combining series: sum, avg, max, count</dd></div><div><dt>Alert rule <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>PromQL that fires when it returns a series</dd></div><div><dt>Alertmanager <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>groups, silences and routes alerts</dd></div><div><dt>Annotation <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>marks on the graphs, like firing alerts</dd></div><div><dt>blackbox_exporter <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>tests endpoints from outside</dd></div><div><dt>Counter <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a number that only goes up</dd></div><div><dt>Dashboard variable <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>a drop-down that changes every query</dd></div><div><dt>Data source <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>where Grafana gets data, like Prometheus</dd></div><div><dt>Exporter <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>shows another program's numbers in the Prometheus format</dd></div><div><dt>file_sd_configs <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>targets from a file Prometheus watches</dd></div><div><dt>for: <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>how long it must stay true</dd></div><div><dt>Game day <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>breaking things on purpose to test monitoring</dd></div><div><dt>Gauge <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a number that goes up and down</dd></div><div><dt>Grafana <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>draws dashboards from data sources</dd></div><div><dt>High cardinality <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>too many label values; too many series</dd></div><div><dt>Histogram <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>counts of observations in buckets</dd></div><div><dt>Inhibition <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>one alert hides another</dd></div><div><dt>Instance <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>one target, host:port</dd></div><div><dt>Instant vector <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>the latest value of each series</dd></div><div><dt>Instrumenting <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>adding code so an app counts and measures</dd></div><div><dt>Job <small style="color:var(--muted);font-weight:400">(Day 2)</small></dt><dd>a named group of targets</dd></div><div><dt>JSON model <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>the whole dashboard as one JSON document</dd></div><div><dt>kube-prometheus-stack <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>one Helm chart with Prometheus, Alertmanager, Grafana and more</dd></div><div><dt>kube-state-metrics <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>metrics about Kubernetes objects</dd></div><div><dt>Label <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a key="value" that says which one</dd></div><div><dt>Metric <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a number measured over time</dd></div><div><dt>Module (blackbox) <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>one kind of test, like http_2xx</dd></div><div><dt>node_exporter <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>metrics about a Linux machine</dd></div><div><dt>Panel <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>one graph or number on a dashboard</dd></div><div><dt>Pending / firing <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>waiting / sent to Alertmanager</dd></div><div><dt>Percentile <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>"95% were faster than X"</dd></div><div><dt>Prometheus Operator <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>turns Kubernetes objects into Prometheus config</dd></div><div><dt>PrometheusRule <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>rules as a Kubernetes object</dd></div><div><dt>PromQL <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>the query language of Prometheus</dd></div><div><dt>Provisioning <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>Grafana loads data sources and dashboards from files</dd></div><div><dt>Range vector <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>all samples in a window, like [5m]</dd></div><div><dt>rate() <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>average increase per second of a counter</dd></div><div><dt>Receiver <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>who gets the message, and how</dd></div><div><dt>Recording rule <small style="color:var(--muted);font-weight:400">(Day 3)</small></dt><dd>a query saved as a new series on a schedule</dd></div><div><dt>Relabeling <small style="color:var(--muted);font-weight:400">(Day 4)</small></dt><dd>changing labels before a scrape</dd></div><div><dt>Repeat <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>one panel drawn for each value</dd></div><div><dt>Scrape <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>one visit to a target's /metrics page</dd></div><div><dt>ServiceMonitor <small style="color:var(--muted);font-weight:400">(Day 8)</small></dt><dd>which Services to scrape</dd></div><div><dt>Silence <small style="color:var(--muted);font-weight:400">(Day 5)</small></dt><dd>mutes matching alerts for a time</dd></div><div><dt>Target <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>something Prometheus scrapes</dd></div><div><dt>Time series <small style="color:var(--muted);font-weight:400">(Day 1)</small></dt><dd>a metric name with labels and its samples</dd></div><div><dt>Unit <small style="color:var(--muted);font-weight:400">(Day 6)</small></dt><dd>seconds, percent, requests/sec …</dd></div><div><dt>Value mapping <small style="color:var(--muted);font-weight:400">(Day 7)</small></dt><dd>show text for a value</dd></div></dl></div></section></main><footer class="foot"><div class="in"><span class="logo" role="img" aria-label="Synnefo Solutions logo"></span><span>Monitoring · Student notes · DevOps Infrastructure Specialist · Prepared by <b>Sreejith MS</b>, Synnefo Solutions</span></div></footer><script>
+(function(){
+  var P = 'st-mon.';
+  function get(k){ try { return localStorage.getItem(P + k); } catch(e) { return null; } }
+  function put(k, v){ try { if (v === null) localStorage.removeItem(P + k); else localStorage.setItem(P + k, v); } catch(e) {} }
+  var root = document.documentElement, tb = document.getElementById('themeBtn');
+  function cur(){ var t = root.getAttribute('data-theme'); if (t) return t; return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  function apply(t){ if (t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme'); tb.textContent = cur() === 'dark' ? 'Light mode' : 'Dark mode'; }
+  apply(get('theme'));
+  tb.addEventListener('click', function(){ var n = cur() === 'dark' ? 'light' : 'dark'; put('theme', n); apply(n); });
+  var views = [].slice.call(document.querySelectorAll('.view')), links = [].slice.call(document.querySelectorAll('.strip a'));
+  function show(id, sec){
+    var v = document.getElementById(id); if (!v || !v.classList.contains('view')) v = document.getElementById('home');
+    views.forEach(function(x){ x.classList.toggle('on', x === v); });
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + v.id);
+      if (a.classList.contains('on')) { try { a.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch(e) {} } });
+    document.title = v.getAttribute('data-title');
+    var el = sec ? document.getElementById(sec) : null;
+    function go(){ if (el) el.scrollIntoView(); else window.scrollTo(0, 0); }
+    go(); setTimeout(go, 0);
+  }
+  function route(){
+    var h = decodeURIComponent(location.hash.slice(1)) || 'home', parts = h.split('/');
+    var el = document.getElementById(parts[0]);
+    if (el && !el.classList.contains('view')) { var v = el.closest('.view'); if (v) { show(v.id, parts[0]); return; } }
+    show(parts[0], parts[1]);
+  }
+  window.addEventListener('hashchange', route);
+  document.querySelectorAll('a[data-sec]').forEach(function(a){
+    a.addEventListener('click', function(e){ var el = document.getElementById(a.getAttribute('data-sec'));
+      if (el) { e.preventDefault(); el.scrollIntoView({behavior: 'smooth'}); history.replaceState(null, '', a.getAttribute('href')); } });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.copy'); if (!b) return;
+    var txt = b.getAttribute('data-copy');
+    function ok(){ b.textContent = 'Copied'; b.classList.add('ok'); setTimeout(function(){ b.textContent = 'Copy'; b.classList.remove('ok'); }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ fb(txt); ok(); }); else { fb(txt); ok(); }
+  });
+  function fb(t){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch(e) {} document.body.removeChild(a); }
+  var N = 8;
+  function state(){
+    var n = 0;
+    for (var d = 1; d <= N; d++) {
+      var done = get('day.' + d) === '1'; if (done) n++;
+      document.querySelectorAll('[data-day="' + d + '"]').forEach(function(x){ x.classList.toggle('done', done); });
+      var b = document.querySelector('.donebtn[data-mark="' + d + '"]');
+      if (b) { b.classList.toggle('is', done); b.textContent = done ? '✓ Day ' + d + ' done' : 'Mark Day ' + d + ' as done'; }
+    }
+    var pb = document.getElementById('progBar'); if (pb) pb.style.width = Math.round(n * 100 / N) + '%';
+    var pt = document.getElementById('progTxt'); if (pt) pt.textContent = n + ' of ' + N + ' days done';
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest('.donebtn'); if (!b) return;
+    var d = b.getAttribute('data-mark'); put('day.' + d, get('day.' + d) === '1' ? null : '1'); state(); });
+  state(); route();
+  window.addEventListener('load', function(){ setTimeout(route, 0); });
+})();
+</script></body></html>
