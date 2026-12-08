@@ -23,3 +23,7 @@ Open `index.html` for the landing page. It links to every module in the order yo
 | 15 | Capstone project | not published yet |
 
 Every page is a single HTML file and works offline in any browser.
+
+## Website
+
+`.github/workflows/pages.yml` publishes the notes to GitHub Pages on every push to `main`. It first checks that every link on the landing page points to a real file. One-time setup: **Settings → Pages → Source: GitHub Actions**.

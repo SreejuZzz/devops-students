@@ -1,0 +1,62 @@
+# Publish the student notes to GitHub Pages on every push to main.
+name: Publish notes to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only the rights this workflow needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel one that is running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Check that every link on the landing page points to a real file
+        run: |
+          missing=0
+          while read -r f; do
+            if [ ! -f "$f" ]; then
+              echo "::error file=index.html::Link to missing file: $f"
+              missing=1
+            fi
+          done < <(grep -o 'href="[^"#:]*\.html"' index.html | cut -d'"' -f2 | sort -u)
+          [ -f assets/synnefo-logo.png ] || { echo "::error::assets/synnefo-logo.png is missing"; missing=1; }
+          exit $missing
+
+      - name: Copy only the website files into _site
+        run: |
+          mkdir _site
+          cp index.html devops-student-notes-*.html _site/
+          cp -r assets _site/
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
